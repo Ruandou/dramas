@@ -226,3 +226,42 @@ from PIL import Image
 def sig(im): return list(im.convert('L').resize((32, 32)).getdata())
 # 对线上下载图与本地图分别求 sig，逐像素绝对差求和；距离 0 即同一张
 ```
+
+## 11. 已发表文章修改（封面 1:1）
+
+```js
+// 首页已发表行：找到「还可以修改N次」的编辑按钮
+const row = [...document.querySelectorAll('.weui-desktop-mass-media')]
+  .find(r => r.innerText.includes('还可以修改N次'));
+// 行内非 disabled 的 primary 图标：第一个常用 icon 是赞赏（disabled），
+// 修改图标通常是没有 disabled 的 weui-desktop-opr-btn_primary
+const btn = [...row.querySelectorAll('button')]
+  .find(b => b.className.includes('weui-desktop-opr-btn_primary')
+          && !b.className.includes('disabled'));
+btn.click(); // 会开新标签：masssendmodify?action=edit_new&appmsgid=...&modify_version=1
+```
+
+```js
+// 修改页：点封面 → 「替换」→「从图片库选择」→ 上传 → 确定
+document.querySelector('.appmsg_modify_cd__cover').click();
+// 弹层按钮文字：裁剪 / 替换；替换后二级菜单：从正文选择 / 从图片库选择 / 微信扫码上传
+```
+
+```js
+// 编辑封面里切到 1:1，并把 900×383 的裁切框居中
+const card = [...document.querySelectorAll('.cover-preview-card')]
+  .find(c => c.innerText.includes('1:1'));
+card.querySelector('.card-content').click();
+const jc = window.jQuery('.crop-img').data('Jcrop');
+jc.setSelect([170.5, 0, 423.5, 253]); // holder 594×253
+// 确认后核对：
+// coverDialog.articleData.crop_list（JSON 字符串）里的 1_1
+// 居中应为 x1≈0.286、x2≈0.712；x1=0、x2≈0.4256 是左对齐，会切字
+```
+
+```js
+// 提交修改前：核对「修改记录」只列本次改动
+document.body.innerText.includes('已修改封面 1/1');
+// 提交 → 确定提交修改 → 管理员扫码 → 回首页/接口取新的 pic_cdn_url_1_1
+// 下载 383×383 目检居中；原链接与阅读数不变
+```
