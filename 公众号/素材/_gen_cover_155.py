@@ -1,0 +1,61 @@
+"""Render the 900x383 cover for article 155."""
+
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont
+
+
+WIDTH, HEIGHT = 900, 383
+TOP = (42, 33, 28)
+BOTTOM = (62, 48, 40)
+CREAM = (244, 238, 228)
+ACCENT = (180, 71, 47)
+LABEL = (216, 191, 168)
+MUTED = (166, 142, 122)
+
+HIRAGINO = Path("/System/Library/Fonts/Hiragino Sans GB.ttc")
+SONGTI = Path("/System/Library/Fonts/Supplemental/Songti.ttc")
+NOTO = Path("/usr/share/fonts/opentype/noto")
+OUTPUT = Path(__file__).with_name("封面_155_返工_20261129_900x383.png")
+
+
+def font(size, *, title=False, bold=False):
+    if title and SONGTI.is_file():
+        return ImageFont.truetype(str(SONGTI), size, index=0)
+    if HIRAGINO.is_file():
+        return ImageFont.truetype(str(HIRAGINO), size, index=2 if bold else 0)
+    family = "Serif" if title else "Sans"
+    weight = "Bold" if title or bold else "Regular"
+    return ImageFont.truetype(str(NOTO / f"Noto{family}CJK-{weight}.ttc"), size, index=2)
+
+
+def main():
+    image = Image.new("RGB", (WIDTH, HEIGHT), TOP)
+    draw = ImageDraw.Draw(image)
+    for y in range(HEIGHT):
+        ratio = y / (HEIGHT - 1)
+        color = tuple(round(TOP[i] + (BOTTOM[i] - TOP[i]) * ratio) for i in range(3))
+        draw.line((0, y, WIDTH, y), fill=color)
+
+    ring = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
+    ring_draw = ImageDraw.Draw(ring)
+    for radius in (132, 214, 296):
+        ring_draw.ellipse(
+            (450 - radius, 190 - radius, 450 + radius, 190 + radius),
+            outline=(180, 71, 47, 26), width=2,
+        )
+    image = Image.alpha_composite(image.convert("RGBA"), ring).convert("RGB")
+    draw = ImageDraw.Draw(image)
+
+    draw.text((450, 56), "《三星堆：未来往事》 · 2.5 年", font=font(18), fill=LABEL, anchor="mm")
+    draw.text((450, 130), "5 次大改", font=font(60, bold=True), fill=ACCENT, anchor="mm")
+    draw.text((450, 198), "100+ 次小改", font=font(50, bold=True), fill=CREAM, anchor="mm")
+    draw.line((385, 238, 515, 238), fill=ACCENT, width=2)
+    draw.text((450, 286), "AI长片最贵的不是生成，是返工", font=font(19), fill=MUTED, anchor="mm")
+    draw.text((450, 340), "千万级投资，100 分钟约 10 万元/分钟", font=font(16), fill=LABEL, anchor="mm")
+
+    image.save(OUTPUT, optimize=True)
+
+
+if __name__ == "__main__":
+    main()
