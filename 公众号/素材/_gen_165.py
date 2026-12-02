@@ -189,7 +189,7 @@ def main():
     )
     draw.text(
         (64, band_top + 188),
-        "1.6亿月活 ≠ 1.6亿人天天看",
+        "月活看规模，日活看频率",
         font=font(26, title=True),
         fill="#E9B9A8",
         anchor="lt",
@@ -221,7 +221,7 @@ def main():
     cd.text((450, 74), "1.6亿月活", font=font(56, title=True), fill=PAPER, anchor="mt")
     cd.text((450, 146), "2170万日活", font=font(38, title=True), fill=ACCENT, anchor="mt")
     cd.line((330, 198, 570, 198), fill=ACCENT, width=3)
-    cd.text((450, 210), "月活不等于天天看", font=font(18), fill="#C7CFD1", anchor="mt")
+    cd.text((450, 210), "月活看规模，日活看频率", font=font(18), fill="#C7CFD1", anchor="mt")
     cd.text((450, 240), "QuestMobile 2026年10月", font=font(13), fill=LABEL, anchor="mt")
     cd.text((450, 266), "DAU/MAU ≈ 13.6%", font=font(14), fill="#C7CFD1", anchor="mt")
     cover.save(COVER, optimize=True)
@@ -267,13 +267,13 @@ def main():
         ("2025年10月为按同比折算的约数，不是官方绝对值", font(14), 950),
         ("绿泡泡1.6亿为约数；DAU/MAU只作频率参考，不是留存率", font(14), 950),
         ("据QuestMobile《2026年微信小程序行业洞察》转引；本号复算", font(13), 950),
-        ("1.6亿月活 ≠ 1.6亿人天天看", font(26, title=True), 950),
+        ("月活看规模，日活看频率", font(26, title=True), 950),
         ("一人短剧厂牌整理｜图表为本号本地绘制，未复用报道配图", font(13), 950),
         ("一人短剧厂牌 · 数据复核", font(15), 383),
         ("绿泡泡短剧", font(22), 383),
         ("1.6亿月活", font(56, title=True), 383),
         ("2170万日活", font(38, title=True), 383),
-        ("月活不等于天天看", font(18), 383),
+        ("月活看规模，日活看频率", font(18), 383),
         ("QuestMobile 2026年10月", font(13), 383),
         ("DAU/MAU ≈ 13.6%", font(14), 383),
     ]
