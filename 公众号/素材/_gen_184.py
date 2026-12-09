@@ -79,14 +79,14 @@ def org_chart(d):
     top = (128, 116, 188, 154)
     d.rounded_rectangle(top, radius=8, outline=SOFT, width=3)
     d.line((158, 154, 158, 172), fill=SOFT, width=3)
-    d.line((92, 172, 218, 172), fill=SOFT, width=3)
-    for i, x in enumerate((70, 140, 210)):
-        d.line((x + 22, 172, x + 22, 190), fill=SOFT, width=3)
-        d.rounded_rectangle((x, 190, x + 44, 220), radius=6, outline=SOFT, width=3)
-        d.rectangle((x + 8, 224, x + 36, 231), fill=(GREEN, AMBER, GOLD)[i])
+    d.line((88, 172, 228, 172), fill=SOFT, width=3)
+    for i, cx in enumerate((88, 158, 228)):
+        d.line((cx, 172, cx, 190), fill=SOFT, width=3)
+        d.rounded_rectangle((cx - 22, 190, cx + 22, 220), radius=6, outline=SOFT, width=3)
+        d.rectangle((cx - 14, 224, cx + 14, 231), fill=(GREEN, AMBER, GOLD)[i])
     for k in range(2):
         yy = 250 + k * 18
-        d.line((70, yy, 254, yy), fill='#3A4F4A', width=3)
+        d.line((66, yy, 250, yy), fill='#3A4F4A', width=3)
 
 
 def chips(d):
