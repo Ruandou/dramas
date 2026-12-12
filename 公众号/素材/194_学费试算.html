@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+  <title>交多少份试稿，才能抵回学费？｜一人短剧厂牌</title>
+  <style>
+    :root {
+      --paper: #f6f2e8;
+      --card: #fffdf7;
+      --ink: #142e46;
+      --sub: #506374;
+      --rule: #d8d7cb;
+      --gold: #ffc061;
+      --ochre: #924614;
+      --muted: #bfd0dc;
+      --line: #41576a;
+    }
+    * { box-sizing: border-box }
+    body {
+      margin: 0; background: var(--paper); color: var(--ink);
+      font: 16px/1.6 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    main { max-width: 1040px; padding: 32px; margin: 0 auto }
+    header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 14px; border-bottom: 2px solid var(--ink) }
+    .brand { font-weight: 700; letter-spacing: .06em }
+    .brand::before { content: ""; display: inline-block; width: 9px; height: 15px; background: #d6782b; margin-right: 9px; transform: skewX(-16deg); vertical-align: -1px }
+    .edition { color: var(--sub); font-size: 13px; letter-spacing: .05em }
+    h1 { margin: 31px 0 12px; font: 700 clamp(25px, 4.3vw, 44px)/1.34 "Songti SC", "STSong", "SimSun", serif; text-wrap: balance }
+    p { margin: 0 }
+    .intro { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 10px; color: var(--sub); font-size: 15px }
+    .tag { padding: 3px 10px; border-radius: 5px; background: #ffdc9e; color: #64330d; font-size: 14px; font-weight: 700 }
+    .sheet { margin: 25px 0 20px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.16fr); border-radius: 20px; box-shadow: 0 12px 35px #142e460c }
+    .inputs, .results { padding: clamp(20px, 3vw, 32px); min-width: 0 }
+    .inputs { background: var(--card); border-radius: 20px 0 0 20px; border: 1px solid var(--rule); border-right: 0 }
+    h2 { margin: 0; font-size: 18px; line-height: 1.4 }
+    .bar { display: flex; align-items: center; justify-content: space-between; gap: 8px }
+    button, input { color: inherit; font: inherit; font-variant-numeric: tabular-nums }
+    button { cursor: pointer; touch-action: manipulation; background: transparent; border: 0; border-radius: 6px; min-height: 40px; padding: 4px 8px; font-weight: 600 }
+    button:focus-visible { outline: 3px solid #bf661f; outline-offset: 2px }
+    button:hover:not(:disabled) { background: #fff0d2 }
+    button:disabled { color: #9daab4; cursor: default }
+    #reset { font-size: 14px; color: var(--ochre); margin-right: -6px }
+    .fields { display: grid; gap: 15px; margin-top: 15px }
+    label { display: block; font-size: 15px; font-weight: 600; margin-bottom: 5px }
+    .box { display: flex; align-items: center; border: 1px solid #bdc7c8; border-radius: 9px; background: white; padding: 0 12px; gap: 7px }
+    .box:focus-within { outline: 3px solid #ffce84; border-color: var(--ochre) }
+    input { background: transparent; width: 100%; min-width: 0; padding: 8px 0; line-height: 1.35; border: 0; outline: none; font-size: 21px; font-weight: 600 }
+    .box span { color: var(--sub); white-space: nowrap; font-size: 14px }
+    .count { padding: 0 3px }
+    .count input { text-align: right; appearance: textfield; -moz-appearance: textfield }
+    .count input::-webkit-inner-spin-button, .count input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0 }
+    .count button { width: 44px; font-size: 22px; flex-shrink: 0; line-height: 1 }
+    .count span { flex: 1 0 auto; min-width: 31% }
+    .note, footer { color: var(--sub); font-size: 14px; line-height: 1.75 }
+    .note { margin-top: 15px }
+    #error { color: #a13d1f; font-size: 14px; font-weight: 600 }
+    #error:not(:empty) { margin-top: 10px }
+    .results { background: var(--ink); color: var(--card); border-radius: 0 20px 20px 0; display: flex; flex-direction: column; justify-content: space-between; gap: 20px }
+    .results h2 { font-size: 16px }
+    .results small { color: var(--muted); font-size: 14px }
+    .strip { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; margin: 13px 0 8px }
+    .strip i { display: block; height: 22px; border-radius: 4px; background: #395067; border: 1px solid #728799 }
+    .strip i.paid { background: var(--gold); border-color: var(--gold) }
+    .legend { display: flex; flex-wrap: wrap; gap: 4px 18px; color: #d1dee8; font-size: 14px }
+    .legend span:first-child { color: var(--gold) }
+    .amount { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 7px; color: var(--gold); margin: 6px 0 }
+    output { font-weight: 700; line-height: 1.1; overflow-wrap: anywhere; min-width: 0 }
+    #balance { font-size: clamp(38px, 6vw, 60px); letter-spacing: -.035em }
+    #math, #verdict { font-size: 15px; color: var(--muted); overflow-wrap: anywhere }
+    .totals { border-top: 1px solid var(--line); padding-top: 19px }
+    .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 15px 0 12px }
+    .stats small { display: block; margin-bottom: 5px }
+    .stats output { font-size: clamp(24px, 3.1vw, 33px); margin-right: 3px }
+    .stats div { font-size: 14px; overflow-wrap: anywhere }
+    #verdict { color: #f5dfba }
+    footer { border-top: 1px solid var(--rule); padding: 15px 0 10px }
+    footer b { color: var(--ink) }
+    @media (max-width: 760px) {
+      main { padding: 18px 16px }
+      h1 { margin: 19px 0 10px }
+      .intro { display: block; font-size: 14px; line-height: 1.85 }
+      .tag { margin-right: 6px; white-space: nowrap }
+      .sheet { margin: 16px 0; grid-template-columns: minmax(0, 1fr) }
+      .inputs, .results { padding: 16px }
+      .inputs { border-radius: 16px 16px 0 0; border: 1px solid var(--rule); border-bottom: 0; padding-top: 9px }
+      .results { border-radius: 0 0 16px 16px; gap: 16px }
+      .fields { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 7px; gap: 11px 12px }
+      label { font-size: 14px }
+      input { font-size: 18px }
+      .box { padding: 0 8px; gap: 4px }
+      .count { padding: 0 2px; gap: 0 }
+      .count button { width: 33px; font-size: 20px }
+      .count span { min-width: 0; padding: 0 4px }
+      .count input { text-align: center }
+      .note { margin-top: 10px; font-size: 13px }
+      .totals { padding-top: 15px }
+      .strip { margin-top: 10px; gap: 4px }
+      .strip i { height: 17px }
+      .stats { margin: 10px 0 }
+    }
+    @media (max-width: 370px) {
+      main { padding: 13px 10px }
+      .inputs, .results { padding-left: 12px; padding-right: 12px }
+      .fields { column-gap: 8px }
+      label { font-size: 13px }
+      .edition, .stats small { font-size: 12px }
+      .count span { display: none }
+      .stats { gap: 6px }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <header><span class="brand">一人短剧厂牌</span><span class="edition">194　/　学费试算</span></header>
+  <h1>交多少份试稿，才能抵回学费？</h1>
+  <p class="intro"><span class="tag">假设试算</span>按课程全价试算。单价、成本和结清份数均为举例。每组交 10 份试稿。</p>
+  <div class="sheet">
+    <section class="inputs" aria-labelledby="input-heading">
+      <div class="bar">
+        <h2 id="input-heading">换成你的条件</h2>
+        <button id="reset" type="button">重置示例</button>
+      </div>
+      <div class="fields">
+        <div>
+          <label for="tuition">课程总价</label>
+          <div class="box"><input id="tuition" type="number" min="0" step="0.01" inputmode="decimal" value="5980" required><span>元</span></div>
+        </div>
+        <div>
+          <label for="price">每份结清实收</label>
+          <div class="box"><input id="price" type="number" min="0" step="0.01" inputmode="decimal" value="100" required><span>元</span></div>
+        </div>
+        <div>
+          <label for="cost">每份成本（含返工）</label>
+          <div class="box"><input id="cost" type="number" min="0" step="0.01" inputmode="decimal" value="30" aria-describedby="cost-note" required><span>元</span></div>
+        </div>
+        <div>
+          <label for="settled">每组结清份数</label>
+          <div class="box count">
+            <button type="button" id="minus" aria-label="减少一份结清稿">−</button>
+            <input id="settled" type="number" min="0" max="10" step="1" inputmode="numeric" value="6" aria-describedby="cost-note" required>
+            <span>份</span>
+            <button type="button" id="plus" aria-label="增加一份结清稿">+</button>
+          </div>
+        </div>
+      </div>
+      <p class="note" id="cost-note">同一任务改几版都算一份。10 份都算成本，落选的也算。结清份数只填已采用且收齐钱的稿件数，多份合并打款也按份数填。</p>
+      <p id="error" role="alert"></p>
+    </section>
+
+    <section class="results" aria-label="试算结果" aria-live="polite" aria-atomic="true">
+      <div>
+        <div class="bar"><h2>每组交稿</h2><small>每格 1 份</small></div>
+        <div class="strip" id="strip" aria-hidden="true"></div>
+        <p class="legend"><span id="paidLabel"></span><span id="unpaidLabel"></span></p>
+      </div>
+      <div>
+        <h2>每组结余</h2>
+        <div class="amount"><output id="balance" for="price cost settled">—</output> 元</div>
+        <p id="math"></p>
+      </div>
+      <div class="totals">
+        <h2>覆盖学费，按整组向上取整</h2>
+        <div class="stats">
+          <div><small>至少需要</small><output id="groups">—</output> 组</div>
+          <div><small>累计交稿</small><output id="submissions">—</output> 份</div>
+          <div><small>累计结清</small><output id="payments">—</output> 份</div>
+        </div>
+        <p id="verdict"></p>
+      </div>
+    </section>
+  </div>
+  <footer>
+    <p><b>怎么算</b>　每组结余等于结清份数乘每份实收，再减去全部 10 份的直接费用。假设各组条件相同，整组做完再计入。</p>
+    <p><b>没算什么</b>　未计个人工时和固定开支。试算不保证能接到订单，也不预测到款时间。</p>
+  </footer>
+  <noscript>请启用 JavaScript 以便在本机完成试算。</noscript>
+</main>
+<script>
+  'use strict';
+  const byId = id => document.getElementById(id);
+  const inputs = ['tuition', 'price', 'cost', 'settled'].map(byId);
+  const cells = Array.from({length: 10}, () => byId('strip').appendChild(document.createElement('i')));
+  const put = (id, value) => { byId(id).textContent = String(value); };
+  const whole = n => n.toLocaleString('zh-CN');
+
+  // 金额以整数分计算，避免小数舍入让整除的结果多出一组。
+  function cents(value) {
+    const parts = value.split('.');
+    return BigInt(parts[0] || '0') * 100n + BigInt((parts[1] || '').padEnd(2, '0'));
+  }
+  function money(fen) {
+    const n = fen < 0n ? -fen : fen;
+    const fraction = n % 100n;
+    return (fen < 0n ? '−' : '') + whole(n / 100n) +
+      (fraction ? '.' + String(fraction).padStart(2, '0') : '');
+  }
+  function totals(groups) {
+    put('groups', groups === null ? '—' : whole(groups));
+    put('submissions', groups === null ? '—' : whole(groups * 10n));
+    put('payments', groups === null ? '—' : whole(groups * BigInt(byId('settled').valueAsNumber)));
+  }
+  function render() {
+    const count = byId('settled').valueAsNumber;
+    const countOK = Number.isInteger(count) && count >= 0 && count <= 10;
+    const moneyOK = inputs.slice(0, 3).map(input =>
+      /^(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/.test(input.value) && Number.isFinite(input.valueAsNumber)
+    );
+    inputs.forEach((input, i) => input.setAttribute('aria-invalid', String(!(i === 3 ? countOK : moneyOK[i]))));
+    byId('minus').disabled = !countOK || count === 0;
+    byId('plus').disabled = !countOK || count === 10;
+    cells.forEach((cell, i) => cell.classList.toggle('paid', countOK && i < count));
+    put('paidLabel', countOK ? '已结清 ' + count + ' 份' : '已结清 —');
+    put('unpaidLabel', countOK ? '未收款 ' + (10 - count) + ' 份' : '未收款 —');
+    const error = !countOK ? '每组结清份数请填 0 到 10 的整数。' :
+      !moneyOK.every(Boolean) ? '金额请填 0 或正数，最多保留两位小数。' : '';
+    put('error', error);
+    if (error) {
+      put('balance', '—');
+      put('math', '请检查输入值');
+      totals(null);
+      put('verdict', '');
+      return;
+    }
+    const [fee, price, cost] = inputs.slice(0, 3).map(input => cents(input.value));
+    const income = BigInt(count) * price;
+    const expense = 10n * cost;
+    const net = income - expense;
+    put('balance', money(net));
+    put('math', '本组实收 ' + money(income) + ' 元，支出 ' + money(expense) + ' 元。');
+    if (fee === 0n) {
+      totals(0n);
+      put('verdict', '学费为 0 元，无需靠交稿覆盖学费。');
+    } else if (net <= 0n) {
+      totals(null);
+      put('verdict', net === 0n ? '每组收支持平，无法覆盖学费。' :
+        '每组亏损 ' + money(-net) + ' 元，按这个条件继续交稿也无法覆盖学费。');
+    } else {
+      const groups = (fee + net - 1n) / net;
+      totals(groups);
+      const left = groups * net - fee;
+      put('verdict', left === 0n ? '刚好抵完学费，剩余 0 元。' :
+        '抵完 ' + money(fee) + ' 元学费后，剩余 ' + money(left) + ' 元。');
+    }
+  }
+  inputs.forEach(input => input.addEventListener('input', render));
+  byId('minus').addEventListener('click', () => { byId('settled').stepDown(); render(); });
+  byId('plus').addEventListener('click', () => { byId('settled').stepUp(); render(); });
+  byId('reset').addEventListener('click', () => {
+    inputs.forEach(input => { input.value = input.defaultValue; });
+    render();
+  });
+  render();
+</script>
+</body>
+</html>
