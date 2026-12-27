@@ -21,6 +21,7 @@ import os
 import time
 from pathlib import Path
 from typing import Any
+from urllib.parse import unquote, urlsplit
 
 # 注：远程对账的方舟任务列表由 ark_seedance_video 的 list_tasks() 直接获取后传入比对，
 # 本模块不直接发 HTTP 请求（避免两套鉴权/路径逻辑）。
@@ -142,18 +143,27 @@ def video_media_urls_from_segment(seg: dict) -> list[str]:
                 u = _norm(iu.get("url"))
                 if u:
                     urls.append(u)
-    # api.content_roles 是 file key（如 CHAR-001-L01），不是稳定的 url，
-    # 远程比对不可靠；用得是 file key 的话，相同 key 列表也纳入指纹代替
+    # 没有构造 body 时旧指纹用逻辑 ID。显式选图的非基准角度和状态必须区分；
+    # 仅补写 front / main 且文件名没变，不应令旧归档失效而重复扣费。
     if not urls:
         api = seg.get("api") or {}
-        keys = []
+        assets = seg.get("assets") or {}
+        selected = {}
+        if assets.get("view_refs"):
+            if __package__:
+                from .view_refs import pinned_urls
+            else:
+                from view_refs import pinned_urls
+            selected = pinned_urls(seg)
         for role_spec in api.get("content_roles") or []:
             if isinstance(role_spec, dict):
                 fk = _norm(role_spec.get("file"))
                 if fk:
-                    keys.append(fk)
-        if keys:
-            urls = ["local:" + k for k in keys]
+                    ref = selected.get(fk)
+                    if ref and unquote(Path(urlsplit(ref).path).stem) not in (fk, fk + "-mesh"):
+                        urls.append(ref)
+                    else:
+                        urls.append("local:" + fk)
     # 兜底：直接字段
     for k in ("image_urls", "image_url"):
         v = seg.get(k)
@@ -162,22 +172,41 @@ def video_media_urls_from_segment(seg: dict) -> list[str]:
     return _sorted_urls(urls)
 
 
-def fingerprint_segment(seg: dict, *, model: str | None = None) -> str:
+def fingerprint_segment(seg: dict, *, model: str | None = None, duration: int | None = None,
+                        ratio: str | None = None, resolution: str | None = None) -> str:
     """算 segment 指纹。
 
     ⚠ 必须与 build_segment 在 cmd_segments/cmd_shots 里构 body 时的默认一致，
     否则同内容两次会被算出不同指纹 → 去重失效。当前 build 默认 ratio="9:16"、
     resolution="720p"，故 seg 缺这俩字段时这里也补同样默认。"""
-    ratio = seg.get("ratio") or "9:16"
-    resolution = seg.get("resolution") or "720p"
-    return fingerprint_video(
+    params = dict(
         prompt=video_text_from_segment(seg),
         model=model or seg.get("model") or DEFAULT_VIDEO_MODEL,
-        duration=seg.get("duration"),
-        ratio=ratio,
-        resolution=resolution,
-        media_urls=video_media_urls_from_segment(seg),
+        duration=seg.get("duration") if duration is None else duration,
+        ratio=ratio or seg.get("ratio") or "9:16",
+        resolution=resolution or seg.get("resolution") or "720p",
     )
+    current = fingerprint_video(**params, media_urls=video_media_urls_from_segment(seg))
+    assets = seg.get("assets") or {}
+    views = assets.get("view_refs")
+    if not views or any(v not in ("front", "main") for v in views.values()):
+        return current
+    # 旧归档只有 local:SCENE-###，无法判断当时是否已经用了同一张状态图。
+    # 两个有状态的新稿按真实指纹区分；与旧稿相遇时保留旧指纹用于双向防重。
+    old = dict(seg, assets=dict(assets, view_refs={}))
+    legacy = fingerprint_video(**params, media_urls=video_media_urls_from_segment(old))
+    return current if current == legacy else f"{current}:legacy={legacy}"
+
+
+def has_new_angle(item: dict) -> bool:
+    """仅新角度采用最终请求指纹。主图沿用原规则，防止旧档被当作未提交。"""
+    choices = (item.get("assets") or {}).get("view_refs") or {}
+    return any(v not in ("front", "main") for v in choices.values())
+
+
+def primary_fingerprint(fp: str) -> str:
+    """远端只按实际内容比对，历史保护标记仅用于本地归档。"""
+    return fp.partition(":legacy=")[0]
 
 
 # ---------------------------------------------------------------------------
@@ -345,7 +374,8 @@ def local_lookup(
     返回 dict 命中信息。策略（防重复优先于防漏拦）：
     - 本地无指纹的旧条目（旧脚本生成的归档）→ 身份命中即视为已提交拦下（保守）
     - 本地有指纹且与新指纹一致 → 命中拦下
-    - 本地有指纹但与新指纹不同 → 改稿放行（identity_found=True，matched=False）
+    - 旧逻辑 ID 指纹命中且新稿含状态图 → 状态不明，阻止自动提交，等待人工核验
+    - 本地有指纹但与新指纹不同且无上述歧义 → 改稿放行（identity_found=True，matched=False）
     - submitting 占位 → 拦下交调用方处理（视频远程回写/图片拒重发）
     非 failed/cancelled 的 status（含旧归档常用的 pending）均视为"已发"。
     """
@@ -358,6 +388,7 @@ def local_lookup(
             "fingerprint_change": False,
         }
     has_fingerprint_diff = False  # 至少一条本地有指纹且与新不同
+    ambiguous = None
     for t in hits:
         lfp = _norm((t.get("params") or {}).get("fingerprint"))
         status = _norm(t.get("status"))
@@ -383,7 +414,7 @@ def local_lookup(
                 "kind": "submitted",
                 "no_fingerprint": True,  # 旧条目
             }
-        if fingerprint and lfp == fingerprint:
+        if fingerprint and primary_fingerprint(lfp) == primary_fingerprint(fingerprint):
             return {
                 "matched": True,
                 "existing_task": t,
@@ -391,8 +422,20 @@ def local_lookup(
                 "fingerprint_change": False,
                 "kind": "submitted",
             }
+        if fingerprint and (lfp == fingerprint.partition(":legacy=")[2]
+                            or fingerprint == lfp.partition(":legacy=")[2]):
+            ambiguous = t
         if fingerprint and lfp and lfp != fingerprint:
             has_fingerprint_diff = True
+    if ambiguous is not None:
+        return {
+            "matched": True,
+            "existing_task": ambiguous,
+            "identity_found": True,
+            "fingerprint_change": False,
+            "kind": "legacy_view_conflict",
+            "reason": "历史任务只记录逻辑 ID，场景状态不明；请核实原任务的参考图后再决定是否重投",
+        }
     # 所有命中条目都有指纹且都≠新指纹 → 改稿放行
     return {
         "matched": False,

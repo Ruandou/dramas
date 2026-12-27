@@ -528,7 +528,8 @@ def _download_to_bytes(url_or_path: str, project_root: Path | None = None) -> tu
     if s.startswith(("http://", "https://")):
         # URL 中非 ASCII 字符（中文等）需要 percent-encode
         parts = urlsplit(s)
-        encoded_path = quote(parts.path, safe="/")
+        # 登记表允许原始中文或已转义路径。保留合法 %XX，避免二次转义成 %25XX。
+        encoded_path = quote(re.sub(r"%(?![0-9a-fA-F]{2})", "%25", parts.path), safe="/%")
         encoded_url = urlunsplit((parts.scheme, parts.netloc, encoded_path, parts.query, parts.fragment))
         req = urllib.request.Request(encoded_url, headers={"User-Agent": "gpt-image-cli/1.0"})
         with urllib.request.urlopen(req, timeout=120) as resp:

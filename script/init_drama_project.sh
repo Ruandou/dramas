@@ -18,7 +18,7 @@
 #      子目录 → 退出。
 #   2. 剧名不得为空、不得含 `/` 或 `..`（防路径穿越）、不得与现存项目重名（防覆盖）。
 #   3. 创建位置永远是 <repo_root>/dramas/<剧名>/，不受当前工作目录影响。
-#   4. 仅生成空目录骨架 + 一个 制片规范.md 占位 + 一个 工作计划.md 占位，后续内容由
+#   4. 生成目录骨架、资产模板、制片规范和工作计划占位，后续内容由
 #      production-planner 填充。
 set -euo pipefail
 
@@ -105,6 +105,7 @@ if [ "$DRY_RUN" -eq 1 ]; then
   echo "dry-run: 将创建 $PROJ_ROOT 含以下子目录："
   for d in "${DIRS[@]}"; do echo "  $PROJ_ROOT/$d"; done
   echo "dry-run: 将创建占位文件 制片规范.md、工作计划.md"
+  echo "dry-run: 将复制剧本、双 YAML、四视图和角色制板模板，新项目 asset_views: four"
   exit 0
 fi
 
@@ -123,7 +124,7 @@ else
 fi
 
 # 复制 YAML 格式模板到新项目
-for yaml_tmpl in "_模板_shots.yaml" "_模板_segments.yaml"; do
+for yaml_tmpl in "_模板_shots.yaml" "_模板_segments.yaml" "_模板_四视图.yaml" "_模板_角色制板.yaml"; do
   SRC="script/$yaml_tmpl"
   if [ -f "$SRC" ]; then
     cp "$SRC" "$PROJ_ROOT/资产/$yaml_tmpl"
@@ -144,6 +145,7 @@ cat > "$PROJ_ROOT/制片规范.md" <<EOF
 
 episode_profile: $PROFILE
 aspect_ratio: "$RATIO"
+asset_views: four
 EOF
 
 cat > "$PROJ_ROOT/工作计划.md" <<EOF

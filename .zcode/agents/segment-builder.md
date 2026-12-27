@@ -15,6 +15,8 @@ tools: [Read, Write, Grep, Glob, Bash]
 
 你**不创作内容**——你只忠实转译分集剧本中已有的信息，并按照制片规范补充 API 所需的结构化字段。
 
+创作知识库（`knowledge/`）止于剧本轨。禁止查卡补戏、改对白、改镜头或时长；卡号、示例、评审推理不写入 YAML 或生成提示词。发现剧本缺漏按原流程回报源头处理。
+
 ---
 
 # 工作流位置
@@ -301,7 +303,7 @@ segments:
 # api 结构化块构建规则（主推，P2 起新集数必须使用）
 
 > 自 2026-08-09 起，`api` 块改为**平台无关结构化数据**（subjects/shots/soundscape/music），最终 text 由 CLI 按引擎渲染：
-> - minimax（H3 默认）→ `prompt_renderer._render_ref2va`：官方 Ref2VA 六段式，含 **LOCK FACE 锁脸声明** + `<d>` 内嵌对白（修复人脸漂移/嘴型不同步）
+> - minimax（H3 默认）→ `prompt_renderer._render_ref2va`：官方 Ref2VA 六段式，含 **LOCK FACE 锁脸声明** + `<d>` 内嵌对白（修复人脸漂移/嘴型不同步）。背面参考改锁后脑发型、体态和服装背面；背影镜头不要求露面或闭唇。
 > - seedance → `prompt_renderer._render_legacy`：旧【图N】格式（逐字等价）
 > - 旧 `api.text` 字段**废弃**（CLI 渲染生成），存量 YAML 保留作兼容兜底（render 无结构化块时原样回退）
 > - 渲染器：`mcps/shared/prompt_renderer.py`（单一真相源，禁止在 YAML 手写引擎特有语法）
@@ -483,8 +485,16 @@ api:
 
 # 参考图选择规则
 
+**四格角色设定板**：本集已配置 `资产/角色制板.yaml` 时，正式双 YAML 校验通过后运行 `python3 -B script/board_routing.py EP01 --project-root dramas/<剧名>`（替换集号，默认只读 JSON），在导演台 `#routing` 核对出场形象、逐镜需求和每段每人最高要求（G 独立分图 > I 有锚板换独立脸 > H 有锚直出）。同级缺板只能向上复用，不得降级、用纯卡或裁脸顶替。自动选板交付前加 `--strict` 复核，非零则列出具体缺口交导演处理，禁止自动补图。
+
+**提交边界**：正式 YAML 仍按下述单角规则，不写入板图。方案确认后仅 MiniMax H3 现有 `shots` / `segments` 可用 `--auto-boards --dry-run` 预演，核对每人一图、图序和原素材；显式非 front 选角与 mesh 仍用单图。设定板不得作首尾帧。只有导演核实用户授权后才可显式带 `--auto-boards` 提交，未启用时和 `sheet-trial` 试拍组保持原流程。
+
+**四视图选图**：遵循 `docs/四视图制作.md`。按单集剧本的实际机位、演员朝向、手持细节与状态，在每镜和每段的 `assets.view_refs` 写逻辑 ID 到角度。每个 ID 仅一张；段内切角选支配空间或关键动作的图，其他机位用原镜表描述。无法兼顾时回报，不改剧本、不强拆动作。保持原有状态、图序、角色映射与 6 图上限；严禁传审阅拼图或四角一起传。执行 `python3 mcps/shared/view_refs.py --project-root dramas/<剧名> --input <草稿>` 取正式登记地址，缺角阻断，不得静默改回正面。G5 用 `scripts/yaml_check.py --type both` 核对。
+
+旧集迁移先在 `docs/EP##_选图预案.yaml` 逐镜逐段列选角，运行 `python3 script/episode_views.py --project-root dramas/<剧名> --ep EP## --strict` 核对原绑定和缺图，禁止改写已交付稿。仅确认、验收、登记齐全后在新草稿转译。主图批次、预案本身都不能提交为视频任务。 可用 `python3 script/episode_views.py --project-root dramas/<剧名> --ep EP## --drafts EP##_四视图_v1` 生成项目 docs 下全新目录的双草稿，核对原稿差异及正式放行后再交 G5，禁止在正式目录直接试跑。段引用逐一回查出场镜：只出现背影的人不选正面；正背混合优先锁脸可见的关键镜，并说明另一面的服装锚点，不得擅自让未出镜人物入画。
+
 当为视频生成引擎（video_gen）API 配置 `content_roles` 时：
-- 角色参考图（`assets/looks/CHAR-*-L##.png`）必须是 Character Sheet 格式（正面全身白底）
+- 正式 YAML 的角色参考图必须是同一造型的单人全身白底单视图；正面主图或获验收的左右面、背面，不能用审阅板
 - 场景参考图（`assets/scenes/SCENE-*.png`）必须是空场景（无人物）
 - 道具参考图（`assets/props/PROP-*.png`）必须是单物体拍摄（无人物无手部，丝绸/宣纸底色）
 - 如果发现参考图不符合上述要求（如角色图有背景、场景图有人），应在输出中标注警告并建议重新生成

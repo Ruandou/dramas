@@ -1,0 +1,258 @@
+{
+  "method": "内置 imagegen 独立首次静帧。A 主图、B 逐镜选角，S05 共用 A、S06 C 只换场景。提示和每镜图序固定，无锁种子。1=清楚符合，0=可判断的冲突或在可见区域缺失，null=被遮挡或景别不可判断。主指标按双方可判交集计；另列全部项命中率。不是人脸识别或成片复测。",
+  "shots": {
+    "S04": {
+      "title": "让出门缝",
+      "prompt": "Use case: historical-scene. One realistic cinematic live-action film still, portrait 9:16, shoulder-level lens, restrained early morning light, warm wheat, smoky grey and earthy tones. A modest ancient Chinese working market. No writing, subtitles, panels or watermark. Match the people, clothing, tools and architecture in the reference photos. No white studio backdrop, no extras. Capture a candid instant mid-action, keeping the location legible in depth and enough headroom to see the two lintels.\nCamera just outside EAST door aimed WEST through a very short shop with two aligned doorways. Two pale patch marks on near lintel, one dark square peg on far lintel, iron hooks on screen right, door leaves on left. Tea stall outside at far end. Image 1: shopkeeper, image 2: baker, image 3: location, image 4: flatbread on plate. Medium shot. On screen left the shopkeeper in green kerchief turns in profile to press the door leaf flat with her shoulder, leaving just enough room. The baker in brown, back to camera, hair in bun, both sleeves rolled, apron strings tied behind, is entering past her, supporting the plate with both hands, heading into the shop.",
+      "refs": {
+        "A": [
+          "../assets/looks/CHAR-001-L01.png",
+          "../assets/looks/CHAR-003-L01.png",
+          "../assets/scenes/SCENE-001.png",
+          "../assets/props/PROP-003.png"
+        ],
+        "B": [
+          "EP01_补角/CHAR-001-L01-v-left.png",
+          "EP01_补角/CHAR-003-L01-v-back.png",
+          "../assets/scenes/SCENE-001.png",
+          "../assets/props/PROP-003.png"
+        ]
+      },
+      "checks": {
+        "people": [
+          {
+            "label": "阿芥绿头巾和灰褐短衣"
+          },
+          {
+            "label": "阿芥侧身让门"
+          },
+          {
+            "label": "田酥背向、棕衣紧髻"
+          },
+          {
+            "label": "身后细带打结且没有白色后裙片"
+          },
+          {
+            "label": "田酥露出的袖口卷起"
+          }
+        ],
+        "scene": [
+          {
+            "label": "两门同轴、短通道"
+          },
+          {
+            "label": "近梁两浅榫"
+          },
+          {
+            "label": "远梁单暗栓"
+          },
+          {
+            "label": "铁钩在画右"
+          },
+          {
+            "label": "门扇在画左"
+          },
+          {
+            "label": "尽头见茶棚桌"
+          }
+        ]
+      }
+    },
+    "S05": {
+      "title": "双门套茶桌",
+      "prompt": "Use case: historical-scene. One realistic cinematic live-action film still, portrait 9:16, shoulder-level lens, restrained early morning light, warm wheat, smoky grey and earthy tones. A modest ancient Chinese working market. No writing, subtitles, panels or watermark. Match the people, clothing, tools and architecture in the reference photos. No white studio backdrop, no extras. Capture a candid instant mid-action, keeping the location legible in depth and enough headroom to see the two lintels.\nCamera just outside EAST door aimed WEST through a very short shop with two aligned doorways. Two pale patch marks on near lintel, one dark square peg on far lintel, iron hooks on screen right, door leaves on left. Tea stall outside at far end. Image 1: shopkeeper, image 2: baker, image 3: location, image 4: flatbread on plate. Medium shot from behind, two women walking away into the shop. The baker in brown with rolled sleeves carries the hot plate in both hands. The green-kerchief shopkeeper a stride ahead leans into the far door on the left. A small bare table is framed by both doorways.",
+      "refs": {
+        "A": [
+          "../assets/looks/CHAR-001-L01.png",
+          "../assets/looks/CHAR-003-L01.png",
+          "../assets/scenes/SCENE-001.png",
+          "../assets/props/PROP-003.png"
+        ]
+      },
+      "checks": {
+        "people": [],
+        "scene": []
+      }
+    },
+    "S06": {
+      "title": "烫手的饼角",
+      "prompt": "Use case: historical-scene. One realistic cinematic live-action film still, portrait 9:16, shoulder-level lens, restrained early morning light, warm wheat, smoky grey and earthy tones. A modest ancient Chinese working market. No writing, subtitles, panels or watermark. Match the people, clothing, tools and architecture in the reference photos. No white studio backdrop, no extras. Capture a candid instant mid-action, keeping the location legible in depth and enough headroom to see the two lintels.\nReverse camera at WEST door looking EAST through the very short shop to bakery. Single dark square peg on near lintel, two pale patch marks on far lintel, iron hooks screen left, door leaves right; edge of bakery stove outside at far end. Image 1: baker, image 2: stout customer, image 3: older porter, image 4: location, image 5: notched flatbread on plate. Intimate close foreground action over the customer's back shoulder. The customer with small topknot in wheat-grey robe at extreme left seen FROM BEHIND pinches off a piece with his right hand over his left palm. Facing us the brown-clad baker with rolled sleeves holds the hot grey plate with BOTH hands. Small in the deep background through the second door the older porter raises his EMPTY oval wicker basket with one arch handle. Show the shop frame around their heads.",
+      "refs": {
+        "A": [
+          "../assets/looks/CHAR-003-L01.png",
+          "../assets/looks/CHAR-GRP-01-L01.png",
+          "../assets/looks/CHAR-002-L01.png",
+          "../assets/scenes/SCENE-001.png",
+          "../assets/props/PROP-003.png"
+        ],
+        "B": [
+          "../assets/looks/CHAR-003-L01.png",
+          "EP01_补角/CHAR-GRP-01-L01-v-back.png",
+          "../assets/looks/CHAR-002-L01.png",
+          "EP01_补角/SCENE-001-v-reverse.png",
+          "EP01_补角/PROP-003-v-detail.png"
+        ],
+        "C": [
+          "../assets/looks/CHAR-003-L01.png",
+          "../assets/looks/CHAR-GRP-01-L01.png",
+          "../assets/looks/CHAR-002-L01.png",
+          "EP01_补角/SCENE-001-v-reverse.png",
+          "../assets/props/PROP-003.png"
+        ]
+      },
+      "checks": {
+        "people": [
+          {
+            "label": "田酥正对镜头、棕衣圆脸"
+          },
+          {
+            "label": "田酥本人右眉留面粉"
+          },
+          {
+            "label": "田酥两手仍承盘、卷袖"
+          },
+          {
+            "label": "茶客背肩入画、麦灰袍小髻"
+          },
+          {
+            "label": "鲁七在深处举空篮"
+          }
+        ],
+        "scene": [
+          {
+            "label": "两门同轴、短通道"
+          },
+          {
+            "label": "近梁单暗栓"
+          },
+          {
+            "label": "远梁两浅榫"
+          },
+          {
+            "label": "铁钩在画左"
+          },
+          {
+            "label": "门扇在画右"
+          },
+          {
+            "label": "尽头见炉口或烤盘"
+          }
+        ]
+      }
+    },
+    "S13": {
+      "title": "担头碰门",
+      "prompt": "Use case: historical-scene. One realistic cinematic live-action film still, portrait 9:16, shoulder-level lens, restrained early morning light, warm wheat, smoky grey and earthy tones. A modest ancient Chinese working market. No writing, subtitles, panels or watermark. Match the people, clothing, tools and architecture in the reference photos. No white studio backdrop, no extras. Capture a candid instant mid-action, keeping the location legible in depth and enough headroom to see the two lintels.\nReverse camera at WEST door looking EAST through the very short shop to bakery. Single dark square peg on near lintel, two pale patch marks on far lintel, iron hooks screen left, door leaves right; edge of bakery stove outside at far end. Image 1: shopkeeper, image 2: young porter woman, image 3: location, image 4: one loaded carrying pole. Medium two-shot down the passage. Green kerchief shopkeeper has turned toward camera at the far doorway at the sound of a clink, making space. Just outside the far doorway the young woman porter is side-on facing screen RIGHT, low ponytail, padded anatomical RIGHT shoulder nearest us under her ochre vest just brushing the doorframe. She balances the pole on that shoulder. BOTH cylindrical tea baskets hang outside on the street, one tied parcel per basket. Nothing on the floor.",
+      "refs": {
+        "A": [
+          "../assets/looks/CHAR-001-L01.png",
+          "../assets/looks/CHAR-004-L01.png",
+          "../assets/scenes/SCENE-001.png",
+          "../assets/props/PROP-004-tea.png"
+        ],
+        "B": [
+          "../assets/looks/CHAR-001-L01.png",
+          "EP01_补角/CHAR-004-L01-v-right.png",
+          "EP01_补角/SCENE-001-v-reverse.png",
+          "../assets/props/PROP-004-tea.png"
+        ]
+      },
+      "checks": {
+        "people": [
+          {
+            "label": "阿芥绿头巾、灰褐衣"
+          },
+          {
+            "label": "阿芥向镜头回身"
+          },
+          {
+            "label": "石榴赭背心搭灰袖"
+          },
+          {
+            "label": "石榴低发束"
+          },
+          {
+            "label": "石榴仅右肩可辨深垫"
+          }
+        ],
+        "scene": [
+          {
+            "label": "两门同轴、短通道"
+          },
+          {
+            "label": "近梁单暗栓"
+          },
+          {
+            "label": "远梁两浅榫"
+          },
+          {
+            "label": "铁钩在画左"
+          },
+          {
+            "label": "门扇在画右"
+          },
+          {
+            "label": "尽头见炉口或烤盘"
+          }
+        ]
+      }
+    },
+    "S19": {
+      "title": "一担只算一次",
+      "prompt": "Use case: historical-scene. One realistic cinematic live-action film still, portrait 9:16, shoulder-level lens, restrained early morning light, warm wheat, smoky grey and earthy tones. A modest ancient Chinese working market. No writing, subtitles, panels or watermark. Match the people, clothing, tools and architecture in the reference photos. No white studio backdrop, no extras. Capture a candid instant mid-action, keeping the location legible in depth and enough headroom to see the two lintels.\nCamera just outside EAST door aimed WEST through a very short shop with two aligned doorways. Two pale patch marks on near lintel, one dark square peg on far lintel, iron hooks on screen right, door leaves on left. Tea stall outside at far end. Image 1: shopkeeper, image 2: young porter woman, image 3: location, image 4: one loaded carrying pole. A close conversational two-shot in the east doorway. Young woman porter on left in right profile facing screen RIGHT with low ponytail, resting one near-level bamboo yoke on her padded anatomical right shoulder. Green-kerchief shopkeeper opposite in left profile points at that same pole between the two baskets. Both ends of the pole readable, staggered diagonally in depth. Each end suspends one round basket with one tea parcel in it.",
+      "refs": {
+        "A": [
+          "../assets/looks/CHAR-001-L01.png",
+          "../assets/looks/CHAR-004-L01.png",
+          "../assets/scenes/SCENE-001.png",
+          "../assets/props/PROP-004-tea.png"
+        ],
+        "B": [
+          "EP01_补角/CHAR-001-L01-v-left.png",
+          "EP01_补角/CHAR-004-L01-v-right.png",
+          "../assets/scenes/SCENE-001.png",
+          "../assets/props/PROP-004-tea.png"
+        ]
+      },
+      "checks": {
+        "people": [
+          {
+            "label": "阿芥绿头巾、灰褐衣"
+          },
+          {
+            "label": "阿芥本人左侧朝镜、指担"
+          },
+          {
+            "label": "石榴赭背心搭灰袖"
+          },
+          {
+            "label": "石榴低发束"
+          },
+          {
+            "label": "石榴仅右肩可辨深垫"
+          }
+        ],
+        "scene": [
+          {
+            "label": "两门同轴、短通道"
+          },
+          {
+            "label": "近梁两浅榫"
+          },
+          {
+            "label": "远梁单暗栓"
+          },
+          {
+            "label": "铁钩在画右"
+          },
+          {
+            "label": "门扇在画左"
+          },
+          {
+            "label": "尽头见茶棚桌"
+          }
+        ]
+      }
+    }
+  }
+}

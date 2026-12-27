@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>正反打对比 · 这间铺子只卖近路 · EP01</title>
+<style>
+:root{color-scheme:dark;--ink:#f1eadd;--ink2:#bdbdb5;--gold:#ecbf7e;--good:#99d3bf;--bad:#f0a489;--line:#373b37;--paper:#191c1b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#111312;color:var(--ink);font:14px/1.6 "PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1430px,96%);margin:auto;padding:16px 0 30px}
+a{color:var(--ink2);text-underline-offset:.28em}
+h1,h2,p,figure{margin:0}
+h1,h2{font-size:16px}
+button{border:1px solid var(--line);border-radius:6px;cursor:pointer;padding:6px 11px;background:#222623;font:inherit;color:inherit}
+button[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#161914;font-weight:600}
+button:hover,a:hover,summary:hover{border-color:var(--gold);color:var(--gold)}
+button[aria-pressed=true]:hover{color:black}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+.gold,.stamp{color:var(--gold)}
+.flex,.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.row{justify-content:space-between}
+.stamp{display:inline-grid;place-items:center;width:30px;height:30px;border:1px solid;border-radius:4px;font:19px "Songti SC",serif}
+.dim,small,footer,.note{color:var(--ink2);font-size:13px}
+.card,dialog{border-radius:11px;background:var(--paper);border:1px solid var(--line);padding:14px}
+.card+.card,nav,section,footer{margin-top:12px}
+nav button{flex:1;padding:9px}
+nav b{margin-left:8px}
+.grid{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(345px,1fr);gap:14px;align-items:start}
+#frames,.metrics,.refGrid{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#frames{margin:10px auto;max-width:calc(76vh + 10px)}
+#frames.one{grid-template-columns:1fr;max-width:38vh}
+.frame{display:block;position:relative;background:#0d0e0d;aspect-ratio:9/16;overflow:hidden;border-radius:7px;cursor:zoom-in;padding:0;width:100%}
+.frame img{display:block;width:100%;height:100%;object-fit:contain}
+figcaption{display:flex;justify-content:space-between;margin-bottom:6px;align-items:center;font-weight:600}
+figcaption small{font-weight:400}
+.controls button{font-size:13px}
+#direction{font-size:13px;color:var(--gold);letter-spacing:.04em}
+.details{margin-top:11px}
+summary{cursor:pointer;color:var(--gold)}
+.metrics{margin:10px 0}
+.metric{border-radius:6px;background:#111512;padding:10px}
+.metric strong{display:block;font-size:19px}
+.metric span{font-size:13px}
+.plus,.yes{color:var(--good)}
+.minus,.no{color:var(--bad)}
+.skip,.muted{color:var(--ink2)}
+.metrics small{display:block;font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:13px;line-height:1.45}
+th,td{padding:6px 2px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--gold);padding-top:12px}
+th:not(:first-child),td:not(:first-child){text-align:center;width:42px;font-weight:500}
+tbody tr.muted{background:#121413}
+tbody tr.muted td{color:#aaa}
+td span{font-size:11px;display:inline-block;padding-left:5px}
+#note{margin-top:10px;white-space:pre-line}
+#prompt{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:14px;padding:12px;border-radius:7px;background:#101411;color:var(--ink2);font-size:13px}
+.refGrid{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));font-size:12px;margin-top:10px}
+.refGrid a{display:flex;gap:6px;align-items:center;overflow-wrap:anywhere;text-decoration:none}
+.refGrid img{width:46px;flex:none;aspect-ratio:9/16;object-fit:contain}
+.refs{margin-top:15px}
+.refs b{color:var(--gold)}
+dialog{width:fit-content;max-width:98vw;max-height:98vh;color:var(--ink)}
+dialog::backdrop{background:#000d}
+#large{display:block;max-height:82vh;max-width:90vw;object-fit:contain;margin-top:10px}
+#explanation p+p{margin-top:7px}
+#explanation{margin-top:12px}
+#byPair{margin-bottom:10px}
+#byPair th,#byPair td{width:auto;font-size:12px}
+#scope{font-size:12px}
+@media(max-width:1000px){
+ .grid{grid-template-columns:1fr}
+ #frames{max-width:calc(70vh + 10px)}
+ #frames.one{max-width:35vh}
+ .metrics strong{display:inline;margin-right:10px}
+}
+@media(max-width:700px){
+ body{font-size:13px}
+ main{width:94%;padding-top:12px}
+ .card{padding:10px}
+ .keys,.brand,.enlarge{display:none}
+ nav{gap:5px!important}
+ nav b{margin:2px 0 0;display:block;white-space:nowrap;letter-spacing:-.03em}
+ nav button{padding:5px 1px;font-size:12px}
+ h1,h2{font-size:15px}
+ .dim,small,footer,.note{font-size:12px}
+ .grid,#frames,.metrics{gap:7px}
+ .metrics strong{display:block;font-size:17px}
+ #frames.one{max-width:min(55vw,36vh)}
+ .controls{gap:4px}
+ .controls button{font-size:12px;padding:5px 8px}
+ .metric{padding:8px}
+ .metric span{display:block;font-size:12px}
+ .frame{border-radius:4px}
+ .stamp{width:24px;height:24px;font-size:16px}
+ .refGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+<main>
+<header class="row">
+ <div class="flex"><span class="stamp">镜</span><h1>正反打对比</h1><span class="dim brand">这间铺子只卖近路 · EP01</span></div>
+ <div class="flex dim"><a href="EP01_正反打/实验记录.md">实验记录</a><a href="EP01_导演台.html">回导演台 ↗</a></div>
+</header>
+<nav class="flex" id="groups" aria-label="选择实验">
+ <button>送饼穿门<b>S04 ↔ S06</b></button>
+ <button>茶担过门<b>S13 ↔ S19</b></button>
+ <button>只换背景<b>S05 → S06</b></button>
+</nav>
+<section class="grid">
+ <div class="card">
+  <div class="row"><h2 id="shot" aria-live="polite"></h2><div class="flex controls" id="switches"><button id="first"></button><button id="last"></button></div></div>
+  <div class="row"><span id="direction"></span><small id="sequence"></small></div>
+  <div id="frames"></div>
+  <div class="row">
+   <div id="modes" class="flex controls"><button>并排</button><button>只看 A</button><button></button><button id="flip">切换版本</button></div>
+   <small class="keys">← → 切镜　V 切换版本　D 并排</small>
+  </div>
+  <details class="details" id="sources"><summary>核对输入图及本镜提示词</summary><div id="refs"></div><p id="prompt"></p></details>
+ </div>
+ <aside>
+  <div class="card">
+   <div class="row"><h2 id="heading"></h2><span class="dim" id="scope"></span></div>
+   <div class="metrics" id="totals"></div>
+   <p id="summary"></p>
+   <details id="explanation"><summary>分组结果和计分口径</summary><div class="details">
+    <table id="byPair"><thead><tr><th>镜号</th><th>人物 A → B</th><th>背景 A → B</th></tr></thead><tbody></tbody></table>
+    <p id="people"></p><p id="scene"></p>
+    <p class="dim">逐项比对两边都能看清的画面。命中率差为后者减 A，按核对项合计，不按镜头平均；任一边看不清，该项两边都不计。非独立小样本，不代表脸部相似率或成片稳定性。</p></div>
+   </details>
+  </div>
+  <div class="card">
+   <div class="row"><h2 id="current"></h2><span class="dim" id="legend"></span></div>
+   <div id="checks"></div><p class="note" id="note"></p>
+  </div>
+ </aside>
+</section>
+<footer>静帧试拍 · 点图放大。各镜独立生成，换向抽看不等于实际剪辑；S05 是共用起点，不参与统计。</footer>
+</main>
+<dialog aria-label="放大查看">
+ <div class="row"><b id="caption"></b><div class="flex"><a id="origin" target="_blank" rel="noopener">查看原图 ↗</a><button id="close">关闭</button></div></div>
+ <img id="large" alt="">
+</dialog>
+<script type="application/json" id="payload">{"shots":{"S04":{"title":"让出门缝","prompt":"Use case: historical-scene. One realistic cinematic live-action film still, portrait 9:16, shoulder-level lens, restrained early morning light, warm wheat, smoky grey and earthy tones. A modest ancient Chinese working market. No writing, subtitles, panels or watermark. Match the people, clothing, tools and architecture in the reference photos. No white studio backdrop, no extras. Capture a candid instant mid-action, keeping the location legible in depth and enough headroom to see the two lintels.\nCamera just outside EAST door aimed WEST through a very short shop with two aligned doorways. Two pale patch marks on near lintel, one dark square peg on far lintel, iron hooks on screen right, door leaves on left. Tea stall outside at far end. Image 1: shopkeeper, image 2: baker, image 3: location, image 4: flatbread on plate. Medium shot. On screen left the shopkeeper in green kerchief turns in profile to press the door leaf flat with her shoulder, leaving just enough room. The baker in brown, back to camera, hair in bun, both sleeves rolled, apron strings tied behind, is entering past her, supporting the plate with both hands, heading into the shop.","refs":{"A":["../assets/looks/CHAR-001-L01.png","../assets/looks/CHAR-003-L01.png","../assets/scenes/SCENE-001.png","../assets/props/PROP-003.png"],"B":["EP01_补角/CHAR-001-L01-v-left.png","EP01_补角/CHAR-003-L01-v-back.png","../assets/scenes/SCENE-001.png","../assets/props/PROP-003.png"]},"checks":{"people":[{"label":"阿芥绿头巾和灰褐短衣","A":1,"B":1},{"label":"阿芥侧身让门","A":1,"B":1},{"label":"田酥背向、棕衣紧髻","A":1,"B":1},{"label":"身后细带打结且没有白色后裙片","A":0,"B":1},{"label":"田酥露出的袖口卷起","A":1,"B":1}],"scene":[{"label":"两门同轴、短通道","A":1,"B":1},{"label":"近梁两浅榫","A":1,"B":1},{"label":"远梁单暗栓","A":1,"B":1},{"label":"铁钩在画右","A":1,"B":1},{"label":"门扇在画左","A":1,"B":1},{"label":"尽头见茶棚桌","A":1,"B":1}]},"notes":"看田酥的腰。A 在后面多画了浅色围裙，B 只留细带和短结。B 的阿芥几乎贴门站正，顶门的发力感不及 A。这不是所有细节同时改善。"},"S05":{"title":"双门套茶桌","prompt":"Use case: historical-scene. One realistic cinematic live-action film still, portrait 9:16, shoulder-level lens, restrained early morning light, warm wheat, smoky grey and earthy tones. A modest ancient Chinese working market. No writing, subtitles, panels or watermark. Match the people, clothing, tools and architecture in the reference photos. No white studio backdrop, no extras. Capture a candid instant mid-action, keeping the location legible in depth and enough headroom to see the two lintels.\nCamera just outside EAST door aimed WEST through a very short shop with two aligned doorways. Two pale patch marks on near lintel, one dark square peg on far lintel, iron hooks on screen right, door leaves on left. Tea stall outside at far end. Image 1: shopkeeper, image 2: baker, image 3: location, image 4: flatbread on plate. Medium shot from behind, two women walking away into the shop. The baker in brown with rolled sleeves carries the hot plate in both hands. The green-kerchief shopkeeper a stride ahead leans into the far door on the left. A small bare table is framed by both doorways.","refs":{"A":["../assets/looks/CHAR-001-L01.png","../assets/looks/CHAR-003-L01.png","../assets/scenes/SCENE-001.png","../assets/props/PROP-003.png"]},"checks":{"people":[],"scene":[]},"notes":"共用起点：两人背向西棚，两道门框套住茶桌。两种接法共用这张图，不另给缺少背图的阿芥补图，也不把它计入总分。"},"S06":{"title":"烫手的饼角","prompt":"Use case: historical-scene. One realistic cinematic live-action film still, portrait 9:16, shoulder-level lens, restrained early morning light, warm wheat, smoky grey and earthy tones. A modest ancient Chinese working market. No writing, subtitles, panels or watermark. Match the people, clothing, tools and architecture in the reference photos. No white studio backdrop, no extras. Capture a candid instant mid-action, keeping the location legible in depth and enough headroom to see the two lintels.\nReverse camera at WEST door looking EAST through the very short shop to bakery. Single dark square peg on near lintel, two pale patch marks on far lintel, iron hooks screen left, door leaves right; edge of bakery stove outside at far end. Image 1: baker, image 2: stout customer, image 3: older porter, image 4: location, image 5: notched flatbread on plate. Intimate close foreground action over the customer's back shoulder. The customer with small topknot in wheat-grey robe at extreme left seen FROM BEHIND pinches off a piece with his right hand over his left palm. Facing us the brown-clad baker with rolled sleeves holds the hot grey plate with BOTH hands. Small in the deep background through the second door the older porter raises his EMPTY oval wicker basket with one arch handle. Show the shop frame around their heads.","refs":{"A":["../assets/looks/CHAR-003-L01.png","../assets/looks/CHAR-GRP-01-L01.png","../assets/looks/CHAR-002-L01.png","../assets/scenes/SCENE-001.png","../assets/props/PROP-003.png"],"B":["../assets/looks/CHAR-003-L01.png","EP01_补角/CHAR-GRP-01-L01-v-back.png","../assets/looks/CHAR-002-L01.png","EP01_补角/SCENE-001-v-reverse.png","EP01_补角/PROP-003-v-detail.png"],"C":["../assets/looks/CHAR-003-L01.png","../assets/looks/CHAR-GRP-01-L01.png","../assets/looks/CHAR-002-L01.png","EP01_补角/SCENE-001-v-reverse.png","../assets/props/PROP-003.png"]},"checks":{"people":[{"label":"田酥正对镜头、棕衣圆脸","A":1,"B":1,"C":1},{"label":"田酥本人右眉留面粉","A":1,"B":1,"C":1},{"label":"田酥两手仍承盘、卷袖","A":1,"B":1,"C":1},{"label":"茶客背肩入画、麦灰袍小髻","A":1,"B":1,"C":1},{"label":"鲁七在深处举空篮","A":null,"B":1,"C":1}],"scene":[{"label":"两门同轴、短通道","A":1,"B":1,"C":1},{"label":"近梁单暗栓","A":1,"B":1,"C":1},{"label":"远梁两浅榫","A":1,"B":1,"C":1},{"label":"铁钩在画左","A":1,"B":1,"C":1},{"label":"门扇在画右","A":1,"B":1,"C":1},{"label":"尽头见炉口或烤盘","A":1,"B":1,"C":1}]},"notes":"两组都拍到炉口。A 的炉子跑到画右，三只钩挤在近处，空篮举得太高，无法确认篮内；B 的炉盘回到画左，近远各一钩。预先只规定可见炉口和钩所在一侧，位置与数量另记，不追补分。"},"S13":{"title":"担头碰门","prompt":"Use case: historical-scene. One realistic cinematic live-action film still, portrait 9:16, shoulder-level lens, restrained early morning light, warm wheat, smoky grey and earthy tones. A modest ancient Chinese working market. No writing, subtitles, panels or watermark. Match the people, clothing, tools and architecture in the reference photos. No white studio backdrop, no extras. Capture a candid instant mid-action, keeping the location legible in depth and enough headroom to see the two lintels.\nReverse camera at WEST door looking EAST through the very short shop to bakery. Single dark square peg on near lintel, two pale patch marks on far lintel, iron hooks screen left, door leaves right; edge of bakery stove outside at far end. Image 1: shopkeeper, image 2: young porter woman, image 3: location, image 4: one loaded carrying pole. Medium two-shot down the passage. Green kerchief shopkeeper has turned toward camera at the far doorway at the sound of a clink, making space. Just outside the far doorway the young woman porter is side-on facing screen RIGHT, low ponytail, padded anatomical RIGHT shoulder nearest us under her ochre vest just brushing the doorframe. She balances the pole on that shoulder. BOTH cylindrical tea baskets hang outside on the street, one tied parcel per basket. Nothing on the floor.","refs":{"A":["../assets/looks/CHAR-001-L01.png","../assets/looks/CHAR-004-L01.png","../assets/scenes/SCENE-001.png","../assets/props/PROP-004-tea.png"],"B":["../assets/looks/CHAR-001-L01.png","EP01_补角/CHAR-004-L01-v-right.png","EP01_补角/SCENE-001-v-reverse.png","../assets/props/PROP-004-tea.png"]},"checks":{"people":[{"label":"阿芥绿头巾、灰褐衣","A":1,"B":1},{"label":"阿芥向镜头回身","A":1,"B":1},{"label":"石榴赭背心搭灰袖","A":1,"B":1},{"label":"石榴低发束","A":1,"B":1},{"label":"石榴仅右肩可辨深垫","A":1,"B":1}],"scene":[{"label":"两门同轴、短通道","A":0,"B":1},{"label":"近梁单暗栓","A":1,"B":1},{"label":"远梁两浅榫","A":1,"B":1},{"label":"铁钩在画左","A":1,"B":1},{"label":"门扇在画右","A":1,"B":1},{"label":"尽头见炉口或烤盘","A":1,"B":1}]},"notes":"A 的浅榫跑到了街对面屋檐，铺子只剩一道完整门。B 保住两框和炉位，但前篮局部被门柱遮住，不能直接当成展示两篮的交付镜头。"},"S19":{"title":"一担只算一次","prompt":"Use case: historical-scene. One realistic cinematic live-action film still, portrait 9:16, shoulder-level lens, restrained early morning light, warm wheat, smoky grey and earthy tones. A modest ancient Chinese working market. No writing, subtitles, panels or watermark. Match the people, clothing, tools and architecture in the reference photos. No white studio backdrop, no extras. Capture a candid instant mid-action, keeping the location legible in depth and enough headroom to see the two lintels.\nCamera just outside EAST door aimed WEST through a very short shop with two aligned doorways. Two pale patch marks on near lintel, one dark square peg on far lintel, iron hooks on screen right, door leaves on left. Tea stall outside at far end. Image 1: shopkeeper, image 2: young porter woman, image 3: location, image 4: one loaded carrying pole. A close conversational two-shot in the east doorway. Young woman porter on left in right profile facing screen RIGHT with low ponytail, resting one near-level bamboo yoke on her padded anatomical right shoulder. Green-kerchief shopkeeper opposite in left profile points at that same pole between the two baskets. Both ends of the pole readable, staggered diagonally in depth. Each end suspends one round basket with one tea parcel in it.","refs":{"A":["../assets/looks/CHAR-001-L01.png","../assets/looks/CHAR-004-L01.png","../assets/scenes/SCENE-001.png","../assets/props/PROP-004-tea.png"],"B":["EP01_补角/CHAR-001-L01-v-left.png","EP01_补角/CHAR-004-L01-v-right.png","../assets/scenes/SCENE-001.png","../assets/props/PROP-004-tea.png"]},"checks":{"people":[{"label":"阿芥绿头巾、灰褐衣","A":1,"B":1},{"label":"阿芥本人左侧朝镜、指担","A":1,"B":1},{"label":"石榴赭背心搭灰袖","A":1,"B":1},{"label":"石榴低发束","A":1,"B":1},{"label":"石榴仅右肩可辨深垫","A":1,"B":1}],"scene":[{"label":"两门同轴、短通道","A":1,"B":1},{"label":"近梁两浅榫","A":1,"B":1},{"label":"远梁单暗栓","A":1,"B":1},{"label":"铁钩在画右","A":1,"B":1},{"label":"门扇在画左","A":1,"B":1},{"label":"尽头见茶棚桌","A":1,"B":1}]},"notes":"两组都保住了人物朝向和肩垫。A 的右侧多了一个钩，近篮吊点也离肩很近；B 的两端受力更好读。本表只核钩的方位，不把多钩事后加成评分项。"}},"summary":"四镜各修好一处服装和空间错误：田酥腰后的围裙、变成露天院子的门洞。只看本次静帧，不能外推到整集。","people":"人物按服装、姿态、动作判定，不是人脸相似度。原方案 S06 篮口太高，双方剔除该项；若按全部 20 项的清晰命中，18 → 20。","scene":"背景主要看两门结构和方位。S13 原方案缺第二重门框；S06 的炉子换边和多钩问题不在判据中。S06 每组限 5 图，空篮只用文字。"}</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const data=JSON.parse($("payload").textContent),shots=data.shots;
+const pairs=[["S04","S06"],["S13","S19"],["S05","S06"]];
+const directions={S04:"东门 → 西棚",S05:"穿铺 → 西门",S06:"西门 → 东炉",S13:"铺内 → 东街",S19:"东门 → 铺内"};
+const names={A:"原主图",B:"逐镜选角",C:"只换背景"};
+const kinds={people:"人物",scene:"背景"};
+let group=0,index=1,mode=0;
+function el(tag,text,cls){
+ const e=document.createElement(tag);
+ if(text!==undefined)e.textContent=text;
+ if(cls)e.className=cls;
+ return e
+}
+function press(list,n){
+ Array.from(list.children).forEach((button,i)=>button.setAttribute("aria-pressed",String(n===i)))
+}
+function valid(v){return v===1||v===0}
+function joint(row,arm){return valid(row.A)&&valid(row[arm])}
+function counts(rows,arm){
+ const kept=rows.filter(r=>joint(r,arm));
+ const a=kept.filter(r=>r.A===1).length,b=kept.filter(r=>r[arm]===1).length;
+ const n=kept.length;
+ return {a,b,n,d:n?100*(b-a)/n:null}
+}
+function score(c){
+ return c.n?c.a+"/"+c.n+" → "+c.b+"/"+c.n:"无共同可判项"
+}
+function metric(kind,ids,arm){
+ const rows=ids.flatMap(id=>shots[id].checks[kind]);
+ const c=counts(rows,arm),box=el("div",undefined,"metric");
+ box.append(el("small",kinds[kind]+" · A → "+arm),el("strong",score(c)));
+ if(c.n)box.append(el("span",(c.d>0?"+":"")+Number(c.d.toFixed(1))+" 个百分点",c.d>0?"plus":c.d<0?"minus":""));
+ if(c.n<rows.length)box.append(el("small","未计 "+(rows.length-c.n)+" 项"));
+ return box
+}
+function details(kind,shot,arm){
+ const rows=shot.checks[kind],table=el("table"),thead=table.createTHead().insertRow();
+ thead.append(el("th",kinds[kind]+"　"+score(counts(rows,arm))),el("th","A"),el("th",arm));
+ const body=table.createTBody();
+ for(const r of rows){
+  const tr=body.insertRow(),t=tr.insertCell();
+  t.textContent=r.label;
+  if(!joint(r,arm)){tr.className="muted";t.append(el("span","未计"))}
+  for(const k of ["A",arm]){
+   const v=r[k],td=tr.insertCell();
+   td.textContent=v===1?"✓":v===0?"×":"—";
+   td.title=v===1?"符合":v===0?"不符":"看不清";
+   td.className=v===1?"yes":v===0?"no":"skip"
+  }
+ }
+ return table
+}
+const popup=document.querySelector("dialog");
+function zoom(id,k){
+ const src="EP01_正反打/"+id+"-"+k+".png";
+ $("large").src=src;$("origin").href=src;
+ $("caption").textContent=$("large").alt=id+" · "+k+" "+names[k];
+ if(!popup.open)popup.showModal()
+}
+function frame(id,k,shared){
+ const fig=el("figure"),title=el("figcaption");
+ title.append(el("span",shared?"S05 · 共用起点":k+" · "+names[k],k==="A"?"":"gold"),el("small","点击放大","enlarge"));
+ const b=el("button",undefined,"frame"),pic=el("img");
+ pic.alt=id+" "+names[k]+"静帧";pic.src="EP01_正反打/"+id+"-"+k+".png";
+ pic.onerror=()=>{b.textContent="图片未找到："+id+"-"+k;b.disabled=true};
+ b.onclick=()=>zoom(id,k);b.append(pic);fig.append(title,b);
+ return fig
+}
+function inputs(shot,k,shared){
+ const section=el("div",undefined,"refs"),grid=el("div",undefined,"refGrid");
+ section.append(el("b",shared?"共用起点":k+" · "+names[k]),grid);
+ shot.refs[k].forEach((src,i)=>{
+  if(!/^(?:\.\.\/assets\/(?:props|looks|scenes)\/|(?:\.\/)?EP01_补角\/)[\w-]+\.png$/.test(src)){
+   grid.append(el("span","图 "+(i+1)+" · 非项目图片"));return
+  }
+  const a=el("a"),img=el("img"),label=src.split("/").pop().slice(0,-4);
+  a.href=src;a.target="_blank";a.rel="noopener";
+  img.src=src;img.alt="";img.loading="lazy";
+  a.append(img,el("span","图 "+(i+1)+" · "+label,k!=="A"&&src!==shot.refs.A[i]?"gold":""));grid.append(a)
+ });
+ return section
+}
+function render(){
+ const ids=pairs[group],id=ids[index],shot=shots[id],control=group===2,shared=id==="S05",arm=control?"C":"B";
+ const choices=shared?["A"]:["A",arm];
+ const displayed=shared||!mode?choices:[choices[mode-1]];
+ press($("groups"),group);press($("switches"),index);
+ $("first").textContent=ids[0];$("last").textContent=ids[1];
+ $("shot").textContent=id+" · "+shot.title;
+ $("direction").textContent=directions[id];
+ $("sequence").textContent=control?"共用起点 → 单换背景":"同轴反向抽看 · 非连续剪接";
+ $("frames").classList.toggle("one",displayed.length===1);
+ $("frames").replaceChildren(...displayed.map(k=>frame(id,k,shared)));
+ $("modes").hidden=shared;$("modes").children[2].textContent="只看 "+arm;
+ press($("modes"),mode);$("flip").removeAttribute("aria-pressed");
+ $("refs").replaceChildren(...choices.map(k=>inputs(shot,k,shared)));
+ $("prompt").textContent=shot.prompt;
+ $("heading").textContent=control?"仅 S06 · A 对 C":"四镜合计 · A 对 B";
+ $("scope").textContent=control?"不计入主结果":"S04 / S06 / S13 / S19";
+ $("byPair").hidden=control;
+ $("totals").replaceChildren(...Object.keys(kinds).map(k=>metric(k,control?["S06"]:pairs[0].concat(pairs[1]),arm)));
+ $("summary").textContent=control?"C 只把小铺主图换成反打图，人物和道具仍用 A 的参考图。独立生成还有随机差异，单次结果不能证明因果。":data.summary;
+ for(const k of Object.keys(kinds)){$(k).hidden=control;$(k).textContent=data[k]}
+ $("current").textContent=id+(shared?" · 仅看走位":" · 逐项核对");
+ $("legend").textContent=shared?"不计分":"✓ 符合　× 不符　— 看不清";
+ $("checks").replaceChildren(...(shared?[]:Object.keys(kinds).map(k=>details(k,shot,arm))));
+ $("note").textContent=shared||!control?shot.notes:"请对照钩与门扇是否换边，近梁暗栓、远梁浅榫是否还在原位。";
+}
+function choose(n){group=n;index=1;mode=0;render()}
+function move(n){index=n;render()}
+function change(n){
+ if(pairs[group][index]==="S05")return;
+ mode=n;render()
+}
+function flip(){change(mode===2?1:2)}
+[...$("groups").children].forEach((b,i)=>b.onclick=()=>choose(i));
+[...$("switches").children].forEach((b,i)=>b.onclick=()=>move(i));
+[...$("modes").children].slice(0,3).forEach((b,i)=>b.onclick=()=>change(i));
+$("flip").onclick=flip;
+$("close").onclick=()=>popup.close();
+for(const ids of pairs.slice(0,2)){
+ const tr=$("byPair").tBodies[0].insertRow();
+ tr.insertCell().textContent=ids.join(" ↔ ");
+ for(const kind of Object.keys(kinds)){
+  const c=counts(ids.flatMap(id=>shots[id].checks[kind]),"B");
+  tr.insertCell().textContent=c.n?score(c):"—";
+ }
+}
+document.addEventListener("keydown",e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||popup.open||e.isComposing)return;
+ const key=e.key.toLowerCase();
+ if(key==="arrowleft"||key==="arrowright")move(1-index);
+ else if(key==="v")flip();
+ else if(key==="d")change(0);
+ else return;
+ e.preventDefault()
+});
+render()
+</script>
+</body>
+</html>

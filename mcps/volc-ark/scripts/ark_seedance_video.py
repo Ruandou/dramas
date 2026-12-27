@@ -59,6 +59,7 @@ from ark_common import (
     task_status,
 )
 from media_utils import load_cdn_registry, lookup_tos_url, resolve_image_url, resolve_media_url
+from view_refs import check_view_refs, load_episode_yaml, pinned_urls
 
 try:
     import yaml
@@ -322,7 +323,7 @@ def load_yaml_or_json(path: Path) -> dict[str, Any]:
     if path.suffix.lower() in (".yaml", ".yml"):
         if yaml is None:
             raise RuntimeError("需要 PyYAML: pip3 install pyyaml")
-        doc = yaml.safe_load(text)
+        doc = load_episode_yaml(text)
     else:
         doc = json.loads(text)
     if not isinstance(doc, dict):
@@ -351,20 +352,24 @@ def role_file_to_path(shot: dict, file_key: str) -> str | None:
 def build_content_array(shot: dict, project_root: Path,
                         prompt_suffix: str | None = None,
                         prompt_suffix_silent: str | None = None) -> list[dict]:
+    selected = pinned_urls(shot)
     api = shot.get("api") or {}
     # 结构化 api 块（subjects/shots）→ 按 Seedance 旧【图N】格式渲染；无结构化块回退 api.text
     try:
         from prompt_renderer import render as _render_prompt
         text = _render_prompt("seedance", api, prompt_suffix=prompt_suffix,
+                              view_refs=(shot.get("assets") or {}).get("view_refs"),
                               prompt_suffix_silent=prompt_suffix_silent)
     except Exception as e:
+        if selected:
+            raise ValueError(f"选图后提示词渲染失败：{e}") from e
         # 渲染器异常不应静默：回退 api.text 但报警，避免掩盖渲染 bug
         print(f"⚠️ prompt_renderer 渲染失败，回退 api.text：{e}", file=sys.stderr)
         text = api.get("text", "")
     content: list[dict] = [{"type": "text", "text": text}]
     for role_spec in api.get("content_roles") or []:
         file_key = role_spec["file"]
-        rel = role_file_to_path(shot, file_key)
+        rel = selected.get(file_key) or role_file_to_path(shot, file_key)
         if not rel:
             raise ValueError(f"{shot.get('shot_id')}: 找不到素材 {file_key}")
         url = resolve_image_url(rel, project_root)
@@ -595,43 +600,11 @@ def cmd_download(args: argparse.Namespace) -> int:
 
 
 def segment_file_to_path(segment: dict, file_key: str) -> str | None:
-    assets = segment.get("assets") or {}
-    looks = assets.get("look_urls") or {}
-    if file_key in looks:
-        return looks[file_key]
-    scenes = assets.get("scene_urls") or {}
-    if file_key in scenes:
-        return scenes[file_key]
-    props = assets.get("prop_urls") or {}
-    if file_key in props:
-        return props[file_key]
-    voice_refs = segment.get("voice_refs") or {}
-    if file_key in voice_refs:
-        return voice_refs[file_key]
-    return None
+    return role_file_to_path(segment, file_key) or (segment.get("voice_refs") or {}).get(file_key)
 
 
 def validate_segment_assets(segment: dict, project_root: Path) -> list[str]:
-    missing = []
-    assets = segment.get("assets") or {}
-    for mapping in (assets.get("look_urls") or {}).values():
-        if mapping.startswith(("http://", "https://", "data:")):
-            continue  # remote URL — no local file check needed
-        p = project_root / mapping if not Path(mapping).is_absolute() else Path(mapping)
-        if not p.is_file():
-            missing.append(str(mapping))
-    for mapping in (assets.get("scene_urls") or {}).values():
-        if mapping.startswith(("http://", "https://", "data:")):
-            continue
-        p = project_root / mapping if not Path(mapping).is_absolute() else Path(mapping)
-        if not p.is_file():
-            missing.append(str(mapping))
-    for mapping in (assets.get("prop_urls") or {}).values():
-        if mapping.startswith(("http://", "https://", "data:")):
-            continue
-        p = project_root / mapping if not Path(mapping).is_absolute() else Path(mapping)
-        if not p.is_file():
-            missing.append(str(mapping))
+    missing = validate_shot_assets(segment, project_root)
     for mapping in (segment.get("voice_refs") or {}).values():
         if mapping.startswith(("http://", "https://", "data:")):
             continue
@@ -648,28 +621,28 @@ def build_segment_content_array(
     prompt_suffix: str | None = None,
     prompt_suffix_silent: str | None = None,
 ) -> list[dict]:
+    selected = pinned_urls(segment)
     api = segment.get("api") or {}
     # 结构化 api 块（subjects/shots）→ 按 Seedance 旧【图N】格式渲染；无结构化块回退 api.text
     try:
         from prompt_renderer import render as _render_prompt
         text = _render_prompt("seedance", api, prompt_suffix=prompt_suffix,
+                              view_refs=(segment.get("assets") or {}).get("view_refs"),
                               prompt_suffix_silent=prompt_suffix_silent)
     except Exception as e:
+        if selected:
+            raise ValueError(f"选图后提示词渲染失败：{e}") from e
         # 渲染器异常不应静默：回退 api.text 但报警，避免掩盖渲染 bug
         print(f"⚠️ prompt_renderer 渲染失败，回退 api.text：{e}", file=sys.stderr)
         text = (api.get("text") or "").strip()
     content: list[dict] = [{"type": "text", "text": text}]
     for role_spec in api.get("content_roles") or []:
         file_key = role_spec["file"]
-        # TOS URL lookup: use permanent HTTPS URL if available
-        tos_url = lookup_tos_url(file_key, cdn_registry)
-        if tos_url:
-            url = tos_url
-        else:
-            rel = segment_file_to_path(segment, file_key)
-            if not rel:
-                raise ValueError(f"{segment.get('segment_id')}: 找不到素材 {file_key}")
-            url = resolve_image_url(rel, project_root)
+        rel = (selected.get(file_key) or lookup_tos_url(file_key, cdn_registry)
+               or segment_file_to_path(segment, file_key))
+        if not rel:
+            raise ValueError(f"{segment.get('segment_id')}: 找不到素材 {file_key}")
+        url = resolve_image_url(rel, project_root)
         content.append(
             {
                 "type": "image_url",
@@ -730,8 +703,11 @@ def build_segment_body(
     return body
 
 
-def _segment_fingerprint(seg: dict, episode: dict) -> str:
+def _segment_fingerprint(seg: dict, episode: dict, project_root: Path | None = None) -> str:
     """从 segment 字典算视频内容指纹（prompt/时長/素材图等）。"""
+    if dedup.has_new_angle(seg):
+        # 结构化 api.shots 只有渲染后才有完整文字；与远端按同一份实际请求比对。
+        return dedup.fingerprint_segment(build_segment_body(episode, seg, project_root))
     try:
         return dedup.fingerprint_segment(seg, model=episode.get("model") or default_model())
     except Exception:
@@ -745,17 +721,22 @@ def _segment_status_label(sid: str, fp: str, project_root: Path, ep_id: str, rem
         project_root, kind=KIND_SEEDANCE, episode_id=ep_id,
         identity_key=sid, fingerprint=fp,
     )
+    if local.get("kind") == "legacy_view_conflict":
+        return f"⛔ {local['reason']}"
     if local.get("matched") and local.get("kind") == "submitted":
         return f"✅submitted(task_id={local['existing_task'].get('task_id')})"
     if local.get("matched") and local.get("kind") == "submitting":
         return f"⏳submitting({'stale' if local.get('stale') else 'in_progress'})"
+    fp = dedup.primary_fingerprint(fp)
     if remote_index is not None and fp and fp in remote_index:
         return f"✅submitted_remote(task_id={remote_index[fp]['remote_task_id']})"
     return "❓not_submitted"
 
 
-def _shot_fingerprint(shot: dict, episode: dict) -> str:
+def _shot_fingerprint(shot: dict, episode: dict, project_root: Path | None = None) -> str:
     """shot 与 segment 结构同构，复用 fingerprint_segment（identity 字段为 shot_id）。"""
+    if dedup.has_new_angle(shot):
+        return dedup.fingerprint_segment(build_shot_body(episode, shot, project_root))
     # 把 shot 当 segment 算；content 字段名一致
     try:
         return dedup.fingerprint_segment(shot, model=episode.get("model") or default_model())
@@ -765,17 +746,7 @@ def _shot_fingerprint(shot: dict, episode: dict) -> str:
 
 def _shot_status_label(sid: str, fp: str, project_root: Path, ep_id: str, remote_index: dict | None) -> str:
     """shots 的 ✅submitted / ⏳submitting / ❓not_submitted 状态标签。"""
-    local = dedup.local_lookup(
-        project_root, kind=KIND_SEEDANCE, episode_id=ep_id,
-        identity_key=sid, fingerprint=fp,
-    )
-    if local.get("matched") and local.get("kind") == "submitted":
-        return f"✅submitted(task_id={local['existing_task'].get('task_id')})"
-    if local.get("matched") and local.get("kind") == "submitting":
-        return f"⏳submitting({'stale' if local.get('stale') else 'in_progress'})"
-    if remote_index is not None and fp and fp in remote_index:
-        return f"✅submitted_remote(task_id={remote_index[fp]['remote_task_id']})"
-    return "❓not_submitted"
+    return _segment_status_label(sid, fp, project_root, ep_id, remote_index)
 
 
 def _coordination_block(
@@ -835,6 +806,11 @@ def cmd_segments(args: argparse.Namespace) -> int:
             print(json.dumps({"error": f"未找到 {args.segment}"}, ensure_ascii=False))
             return 1
 
+    problems = check_view_refs(segments, project_root)
+    if problems:
+        print(json.dumps({"error": "view_refs", "problems": problems}, ensure_ascii=False))
+        return 1
+
     # Load CDN registry for TOS URL resolution (tos_first strategy)
     cdn_registry: dict | None = None
     registry_config = episode.get("image_cdn_registry")
@@ -856,7 +832,7 @@ def cmd_segments(args: argparse.Namespace) -> int:
     # 计算 segment 指纹以便本地+远程核对（--status / --pending 用同一份）
     seg_fp: dict[str, str] = {}
     for seg in segments:
-        seg_fp[seg.get("segment_id", "?")] = _segment_fingerprint(seg, episode)
+        seg_fp[seg.get("segment_id", "?")] = _segment_fingerprint(seg, episode, project_root)
 
     remote_index: dict[str, dict] | None = None  # {fingerprint: remote hit}
     if not args.force and (args.check_remote or args.pending or args.status):
@@ -895,11 +871,16 @@ def cmd_segments(args: argparse.Namespace) -> int:
         sid = seg.get("segment_id", "?")
         fp = seg_fp.get(sid, "")
         # --- 对账：本地指纹 → 远程指纹 → submitting 卡位 ---
+        local = dedup.local_lookup(
+            project_root, kind=KIND_SEEDANCE, episode_id=ep_id,
+            identity_key=sid, fingerprint=fp,
+        )
+        if local.get("kind") == "legacy_view_conflict":
+            results.append({"segment_id": sid, "status": "error", "error": local["kind"],
+                            "reason": local["reason"], "existing_task_id": local["existing_task"].get("task_id")})
+            continue
         if not args.force:
-            local = dedup.local_lookup(
-                project_root, kind=KIND_SEEDANCE, episode_id=ep_id,
-                identity_key=sid, fingerprint=fp,
-            )
+            remote_fp = dedup.primary_fingerprint(fp)
             if local.get("matched") and local.get("kind") == "submitted":
                 et = local["existing_task"].get("task_id")
                 results.append({"segment_id": sid, "status": "already_submitted", "existing_task_id": et})
@@ -908,7 +889,7 @@ def cmd_segments(args: argparse.Namespace) -> int:
             if local.get("matched") and local.get("kind") == "submitting":
                 if local.get("stale") and remote_index is not None:
                     # 视频可远程幂等回写：找同 fingerprint 远程任务认领
-                    hit = remote_index.get(fp)
+                    hit = remote_index.get(remote_fp)
                     if hit:
                         rtid = hit["remote_task_id"]
                         try:
@@ -932,7 +913,7 @@ def cmd_segments(args: argparse.Namespace) -> int:
                 continue
             # 本地未命中 → 查远程
             if remote_index is not None:
-                hit = remote_index.get(fp)
+                hit = remote_index.get(remote_fp)
                 if hit:
                     rtid = hit["remote_task_id"]
                     try:
@@ -1038,8 +1019,13 @@ def cmd_shots(args: argparse.Namespace) -> int:
             print(json.dumps({"error": f"未找到 {args.shot}"}, ensure_ascii=False))
             return 1
 
+    problems = check_view_refs(shots, project_root)
+    if problems:
+        print(json.dumps({"error": "view_refs", "problems": problems}, ensure_ascii=False))
+        return 1
+
     # --- 对账（本地指纹 + 远程对账 + submitting 卡位兜底）---
-    shot_fp = {shot.get("shot_id", "?"): _shot_fingerprint(shot, episode) for shot in shots}
+    shot_fp = {shot.get("shot_id", "?"): _shot_fingerprint(shot, episode, project_root) for shot in shots}
     remote_index = _coordination_block(project_root=project_root, ep_id=ep_id, args=args)
 
     results: list[dict[str, Any]] = []
@@ -1059,11 +1045,16 @@ def cmd_shots(args: argparse.Namespace) -> int:
         sid = shot.get("shot_id", "?")
         fp = shot_fp.get(sid, "")
         # --- 对账 ---
+        local = dedup.local_lookup(
+            project_root, kind=KIND_SEEDANCE, episode_id=ep_id,
+            identity_key=sid, fingerprint=fp,
+        )
+        if local.get("kind") == "legacy_view_conflict":
+            results.append({"shot_id": sid, "status": "error", "error": local["kind"],
+                            "reason": local["reason"], "existing_task_id": local["existing_task"].get("task_id")})
+            continue
         if not args.force:
-            local = dedup.local_lookup(
-                project_root, kind=KIND_SEEDANCE, episode_id=ep_id,
-                identity_key=sid, fingerprint=fp,
-            )
+            remote_fp = dedup.primary_fingerprint(fp)
             if local.get("matched") and local.get("kind") == "submitted":
                 et = local["existing_task"].get("task_id")
                 results.append({"shot_id": sid, "status": "already_submitted", "existing_task_id": et})
@@ -1071,7 +1062,7 @@ def cmd_shots(args: argparse.Namespace) -> int:
                 continue
             if local.get("matched") and local.get("kind") == "submitting":
                 if local.get("stale") and remote_index is not None:
-                    hit = remote_index.get(fp)
+                    hit = remote_index.get(remote_fp)
                     if hit:
                         rtid = hit["remote_task_id"]
                         try:
@@ -1092,8 +1083,8 @@ def cmd_shots(args: argparse.Namespace) -> int:
                     file=sys.stderr,
                 )
                 continue
-            if remote_index is not None and fp and fp in remote_index:
-                hit = remote_index[fp]
+            if remote_index is not None and remote_fp and remote_fp in remote_index:
+                hit = remote_index[remote_fp]
                 rtid = hit["remote_task_id"]
                 try:
                     dedup.write_back_remote(
@@ -1196,7 +1187,7 @@ def cmd_reconcile(args: argparse.Namespace) -> int:
         episode = load_yaml_or_json(seg_path)
         for seg in episode.get("segments") or []:
             sid = seg.get("segment_id", "?")
-            fp = _segment_fingerprint(seg, episode)
+            fp = _segment_fingerprint(seg, episode, project_root)
             local = dedup.local_lookup(
                 project_root, kind=KIND_SEEDANCE, episode_id=ep_id,
                 identity_key=sid, fingerprint=fp,
@@ -1204,7 +1195,11 @@ def cmd_reconcile(args: argparse.Namespace) -> int:
             if local.get("matched") and local.get("kind") == "submitted":
                 results.append({"segment_id": sid, "status": "local_ok", "task_id": local["existing_task"].get("task_id")})
                 continue
-            hit = remote_index.get(fp)
+            if local.get("kind") == "legacy_view_conflict":
+                results.append({"segment_id": sid, "status": local["kind"], "reason": local["reason"],
+                                "task_id": local["existing_task"].get("task_id")})
+                continue
+            hit = remote_index.get(dedup.primary_fingerprint(fp))
             if hit:
                 rtid = hit["remote_task_id"]
                 try:

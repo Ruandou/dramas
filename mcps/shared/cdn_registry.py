@@ -22,13 +22,9 @@ def update_cdn_urls_json(
 
     Returns the path to the updated cdn_urls.json, or None if skipped.
     """
-    out_str = str(output)
-    # Determine asset type from output path
-    if "/looks/" in out_str:
-        asset_type = "looks"
-    elif "/scenes/" in out_str:
-        asset_type = "scenes"
-    else:
+    # All four views are single images in the same folder, including props.
+    asset_type = output.parent.name
+    if asset_type not in ("looks", "scenes", "props"):
         return None  # Not in a known asset directory; skip
 
     # Determine project root
@@ -56,10 +52,9 @@ def update_cdn_urls_json(
     # Read existing
     registry: dict[str, Any] = {}
     if cdn_json_path.is_file():
-        try:
-            registry = json.loads(cdn_json_path.read_text(encoding="utf-8"))
-        except (json.JSONDecodeError, OSError):
-            registry = {}
+        registry = json.loads(cdn_json_path.read_text(encoding="utf-8"))
+        if not isinstance(registry, dict):
+            raise ValueError(f"Invalid image registry: {cdn_json_path}")
 
     # Asset ID = filename stem (e.g. CHAR-001-L01.png -> CHAR-001-L01)
     asset_id = output.stem

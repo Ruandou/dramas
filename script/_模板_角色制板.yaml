@@ -1,0 +1,23 @@
+# 制板试算，不是生图授权。3b-D 另存 资产/角色制板.yaml；一个集号下填该集所有形象。
+# tier: lead 主角 | supporting 重要配角 | standard 普通 | extra 群演 | complex 复杂服装优先（含主角）
+# side: 本人侧别。needs 填本人出场的短镜号，场景、道具不列入。不手工逐镜填 G/H/I。
+# face 指定看清脸，emotion 关键情绪，reverse 正反打中此人露脸，left/right/back 必须锁定的本人衣装角度。
+# detail 只拍手或物件，同人同镜不能与 face/emotion/reverse 并列。侧面需求须与 side 相同。
+# 审核后在 accepted 按板型填成板原文件的 64 位小写 SHA-256；空表只可规划，不能提交。
+# I 还需登记 H；两板背面不合格则标 anchor_no_back: true。纯卡、仅实验板不得登记。
+EP01:
+  CHAR-001-L01:
+    tier: lead
+    side: left
+    reason: S01 有眼神反应，S03 需要辨认本人左肘补丁。
+    needs: {face: [S01], emotion: [S01], left: [S03]}
+    accepted: {}  # 示例格式：{G: "<成板摘要>", H: "<成板摘要>", I: "<成板摘要>"}
+  CHAR-002-L01:
+    tier: supporting
+    side: right
+    reason: 反打时要看清反应，递信时只见手。
+    needs: {reverse: [S02], detail: [S04]}
+  CHAR-GRP-01-L01:
+    tier: extra
+    side: right
+    reason: 背景来客，仅靠发式与衣色辨认。

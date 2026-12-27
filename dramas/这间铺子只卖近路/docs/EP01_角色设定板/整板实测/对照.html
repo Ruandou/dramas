@@ -1,0 +1,39 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>一张板怎么做 · 两人实测</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f2eb;color:#272822;font:16px/1.65 system-ui,sans-serif}main{width:min(1220px,93%);margin:auto;padding:28px 0}h1{font-size:clamp(26px,4vw,44px);margin:8px 0}p{margin:.5em 0}small,footer{color:#605d53}a{color:#166555}nav{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:.75em 0}button{background:transparent;color:#203d35;border:1px solid #a6aea9;border-radius:6px;font:inherit;padding:6px 14px;cursor:pointer}button[aria-pressed=true]{color:white;background:#16594b;border-color:#16594b}.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}figure{margin:0}figcaption{display:flex;justify-content:space-between;gap:6px;align-items:center;margin:0 0 6px;flex-wrap:wrap}figure a{display:block;background:white;overflow:hidden;position:relative;aspect-ratio:2.26}img{width:100%;height:100%;object-fit:contain;display:block}figure a.detail{aspect-ratio:1.13}figure a.detail img{position:absolute;max-width:none;width:200%;height:auto;top:0;left:0}figure a.detail.right img{left:auto;right:0}.evidence{padding:15px 18px;background:#e5ebe1;border-left:3px solid #226450;margin:16px 0}table{width:100%;border-collapse:collapse;text-align:left}td,th{padding:7px;border-bottom:1px solid #d5d0c7}th{font-size:.9em}footer{padding:14px 0;font-size:14px}@media(max-width:790px){.row{grid-template-columns:1fr}body{font-size:14px}button{padding:5px 9px}main{padding:16px 0}td,th{padding:5px}nav{gap:5px}}@media(min-width:791px){.row.stack{grid-template-columns:1fr}}
+</style></head><body><main>
+<small>这间铺子只卖近路　/　EP01　/　角色设定板实验</small>
+<h1>分图拼版，还是一次整板？</h1>
+<p>每人都以同一张正面定装为起点。分图版复用已有文件；整板版每人只生成一次，保留原始结果。点图看原尺寸。</p>
+<nav><button data-person="0">阿芥</button><button data-person="1">鲁七</button>　<button data-view="">整板</button><button data-view="detail">脸与正面</button><button data-view="detail right">侧面与背面</button><button id="stack">上下对照</button><a id="source" target="_blank" rel="noopener">正面原图 ↗</a></nav>
+<div class="row" id="pair"><figure><figcaption><b>A　分图拼版</b><small>3768 × 1664 · 3 张增量图</small></figcaption><a target="_blank" rel="noopener"><img alt="分图版"></a></figure><figure><figcaption><b>B　一次整板</b><small id="size"></small></figcaption><a target="_blank" rel="noopener"><img alt="一次生成版"></a></figure></div>
+<p class="evidence" id="evidence" aria-live="polite"></p>
+<h2>两人都只出了一次，够不够用？</h2>
+<p>两张一次版都保住四格顺序和基本人物特征，头脚齐全，没有多余文字。适合先做低成本候选板。两人背面的腰结都不如分图清楚；如剧情靠腰带辨方向，应先补背面。单板只有 157 万像素，比拼版的 627 万少约 75%。这是采样量差异，不是人物相似度或视频得分。</p>
+<h2>省在哪一步</h2>
+<table><thead><tr><th>同样只交付一张板</th><th>分图</th><th>整板</th><th>少生成</th></tr></thead><tbody>
+<tr><td>一人已有正面</td><td>3 次</td><td>1 次</td><td>67%</td></tr>
+<tr><td>一人从零，先定正面</td><td>4 次</td><td>2 次</td><td>50%</td></tr>
+<tr><td>首集六人已有正面及旧补角</td><td>9 次</td><td>6 次</td><td>33%</td></tr>
+<tr><td>当下六人已有整套设定板</td><td>复用 0 次</td><td>另做 6 次</td><td>不省</td></tr>
+</tbody></table>
+<p>按首次通过、等价调用计算。整版两张均为本轮新增；分图使用上轮已有板，不重复花费。单价不详，没有实扣金额结论。已有正面时，整板单次的平均成本（含返工）低于三张独立图的合计才省。若还要单独高清正、左、右、背，不能拿这张板代替。两种板各占一张视频参考输入，没有实测视频。</p>
+<footer>相同正面原图 · 同一内置 image_gen · 两名角色各一次 · 非盲评。三身像高度以各栏中央 84% 宽度内，灰度小于 175 的像素占比超过 3.5% 的首末行估算。<br>
+<a href="试验设计.json">提示词和检查项</a> · <a href="../manifest.json">分图来源</a> · <a href="../../EP01_导演台.html#boards">导演台原版</a></footer>
+</main><script>
+const rows=[{"id":"CHAR-001-L01","name":"阿芥","p":"../CHAR-001-L01-sheet-portrait4-5f54b2111b18.jpg","b":"CHAR-001-L01-direct.png","src":"../../../assets/looks/CHAR-001-L01.png","comment":"阿芥｜两版都保住绿头巾、后结双尾和灰褐束腕短衣。一次版正面与侧面可见腰结，但背面腰带过于平整，无法确认左腰结；分图版可见左腰带尾。两版三身像高度差约为板高的 0.8% 和 0.2%（分图 / 一次）。"},{"id":"CHAR-002-L01","name":"鲁七","p":"../CHAR-002-L01-sheet-portrait4-03ba2e10391e.jpg","b":"CHAR-002-L01-direct.png","src":"../../../assets/looks/CHAR-002-L01.png","comment":"鲁七｜一次版正面补布在画左，右侧面可见，背面转到画右，双层和缝线都保留了。分图版背面可见左腰垂带，一次版只隐约见到侧缘。两版三身像高度差约为板高的 0.5% 和 0.6%（分图 / 一次）。"}];
+const q=x=>document.querySelector(x),all=x=>document.querySelectorAll(x);
+function pick(i){
+ const r=rows[i];all("[data-person]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.person===i)));
+ all("figure a").forEach((a,j)=>{a.href=j?r.b:r.p;a.firstChild.src=a.href;a.firstChild.alt=r.name+(j?"一次整板":"分图拼版")});
+ q("#source").href=r.src;q("#evidence").textContent=r.comment;
+ q("#size").textContent="1886 × 834 · 1 张增量图";
+}
+function view(c){all("[data-view]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===c)));all("figure a").forEach(a=>a.className=c)}
+all("[data-person]").forEach(b=>b.onclick=()=>pick(+b.dataset.person));all("[data-view]").forEach(b=>b.onclick=()=>view(b.dataset.view));
+q("#stack").onclick=()=>{q("#stack").textContent=q("#pair").classList.toggle("stack")?"左右对照":"上下对照"};
+pick(0);view("");
+</script></body></html>

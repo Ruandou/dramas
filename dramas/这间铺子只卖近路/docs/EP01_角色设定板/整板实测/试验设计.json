@@ -1,0 +1,28 @@
+{
+  "scope": "《这间铺子只卖近路》EP01 · 只验设定板，不替换素材，不推断视频一致性",
+  "engine": "内置 image_gen",
+  "control": "../manifest.json 的 portrait4 原板。既有角色的正面 L01 也作为其余分图的身份锚。",
+  "experiment": "仅给同一张正面原图，各一次生成四格横板；不重试、不裁切、不放大补像素。",
+  "criteria": [
+    "首格是正面特写，后三格正、指定侧、背，只有一个角色，无文字或额外人物",
+    "发顶、下巴及三组鞋不截断，三人脚底在同一水平附近",
+    "首格与定装对照，年龄、脸形、五官和表情无明显换人（目视，非身份识别）",
+    "上衣层次、裤子、鞋与定装相符",
+    "侧面是本人指定侧；背面不回头",
+    "阿芥绿巾后结和双尾；鲁七双层补布的层数及位置",
+    "腰结在本人左侧：正面画右，背面画左，不可左右漂移",
+    "记录实际像素尺寸和总像素比；板可用不说明能回收高清独立素材"
+  ],
+  "examples": [
+    {
+      "id": "CHAR-001-L01",
+      "ref": "assets/looks/CHAR-001-L01.png",
+      "prompt": "Use case: identity-preserve. Image 1 is the approved full-height FRONT photo, the only identity and costume reference. Create ONE photorealistic high-resolution landscape casting turnaround contact sheet of this exact same fictional Chinese adult for a live-action historical drama. Wide canvas 3768 x 1664 or matching 2.26:1, one horizontal strip precisely four equal narrow vertical panels on white, separated only by very thin light grey straight lines at 25%, 50%, 75%. No text anywhere. Four views in strict left-to-right order, one person total, seen once per panel.\n1. Large frontal face close-up showing the whole crown and hair or headwear to just below collarbone. Exact eyes, nose, age, facial proportions and skin texture, same expression.\n2. FRONT full body replica of input photo, identical stance. \n3. Exact 90-degree SIDE full body facing screen LEFT, showing her left side.\n4. Exact 180-degree BACK view full body, face hidden and no head turn.\nFull figures 2,3,4 are equally tall, occupy 94% of the height and share identical head and foot lines. All hair and both sandals inside frame, narrow white margins above and below. Arms resting down, hands empty. Same flat neutral soft studio lighting, plain seamless pure white ground in all panels, fine realistic skin, matte woven clothing. No illustration, no logos, no captions, no numbers, no props or extra panels. Identity and costume continuity including asymmetric details essential: Lean 28-year-old shopkeeper, honey-toned narrow oval face, defined cheekbones, slightly lifted brow ends, gentle closed-lip smile. The green kerchief completely covers her bun, ONE small knot centred at nape with two short pointed tails, no loose hair on back. Fitted grey-brown cross-collar work jacket, loose dark brown trousers and brown woven straw sandals. Keep brown cloth sash tied over HER left hip (front: on viewer's RIGHT; side: knot visible on nearest hip; back: on viewer's LEFT), no second knot."
+    },
+    {
+      "id": "CHAR-002-L01",
+      "ref": "assets/looks/CHAR-002-L01.png",
+      "prompt": "Use case: identity-preserve. Image 1 is the approved full-height FRONT photo, the only identity and costume reference. Create ONE photorealistic high-resolution landscape casting turnaround contact sheet of this exact same fictional Chinese adult for a live-action historical drama. Wide canvas 3768 x 1664 or matching 2.26:1, one horizontal strip precisely four equal narrow vertical panels on white, separated only by very thin light grey straight lines at 25%, 50%, 75%. No text anywhere. Four views in strict left-to-right order, one person total, seen once per panel.\n1. Large frontal face close-up showing the whole crown and hair or headwear to just below collarbone. Exact eyes, nose, age, facial proportions and skin texture, same expression.\n2. FRONT full body replica of input photo, identical stance. \n3. Exact 90-degree SIDE full body facing screen RIGHT, showing his right side.\n4. Exact 180-degree BACK view full body, face hidden and no head turn.\nFull figures 2,3,4 are equally tall, occupy 94% of the height and share identical head and foot lines. All hair and both sandals inside frame, narrow white margins above and below. Arms resting down, hands empty. Same flat neutral soft studio lighting, plain seamless pure white ground in all panels, fine realistic skin, matte woven clothing. No illustration, no logos, no captions, no numbers, no props or extra panels. Identity and costume continuity including asymmetric details essential: Sturdy Chinese porter in early fifties, long square face, weathered bronze skin, creases by eyes, silver temples, black and grey topknot and stern gaze. Faded blue-grey narrow-sleeved tunic over dark brown trousers and straw sandals. Preserve the TWO overlapping rectangular brown cloth repair flaps with separate offset edges and pale stitches on HIS RIGHT shoulder only. Front: viewer's LEFT. Side: repaired shoulder nearest camera, both stitched layers visible. Back: on viewer's RIGHT shoulder blade. Never add a patch to opposite shoulder. His brown waist sash has a knot on his left hip (front: viewer's right; back: viewer's left)."
+    }
+  ]
+}

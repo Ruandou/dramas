@@ -10,7 +10,7 @@ Prompt 渲染层（prompt renderer）：平台无关结构化 api 块 → 引擎
 
 - minimax（H3）  → _render_ref2va：官方 Ref2VA 六段式（subject_definitions/
   summary/retention_analysis/detailed_description/overall_soundscape/
-  non_diegetic_music），character 强制 LOCK FACE，对白内嵌 <d>[中文] 于镜头句。
+  non_diegetic_music），可见脸角色使用 LOCK FACE，背影保留后脑和服装，对白内嵌 <d>[中文]。
 - seedance       → _render_legacy：旧【图N】格式（逐字等价历史手写 text）。
 
 无结构化块（旧 YAML 仅 api.text）或引擎无渲染器时回退 api.text 原样返回。
@@ -30,6 +30,7 @@ def render(
     api: dict[str, Any],
     prompt_suffix: str | None = None,
     prompt_suffix_silent: str | None = None,
+    view_refs: dict[str, str] | None = None,
 ) -> str:
     """按引擎渲染 api 结构化块；无结构化块或引擎无渲染器时回退 api.text。
 
@@ -47,7 +48,7 @@ def render(
     if prompt_suffix_silent and not any(
         sh.get("speakers") for sh in shots if isinstance(sh, dict)):
         suffix = prompt_suffix_silent  # 静音段用 silent 后缀
-    return fn(api, prompt_suffix=suffix)
+    return fn(api, prompt_suffix=suffix, view_refs=view_refs)
 
 
 # 通用工具
@@ -92,12 +93,54 @@ def _is_male(subject: dict[str, Any]) -> bool:
     return str(subject.get("gender") or "").strip().lower() in ("male", "男")
 
 
+# 方向描述的是参考图，不把段内所有镜头锁成同一机位。主图保留历史措辞。
+_VIEW_NOTES = {
+    "character": {
+        "left": "人物本人左侧面参考，服饰与发型不镜像",
+        "right": "人物本人右侧面参考，服饰与发型不镜像",
+        "back": "背面参考；仅纯背影镜头保留后脑发型、体态与服装背面，不回头、不补脸；其他镜头按分镜转身或露脸",
+    },
+    "scene": {
+        "left": "场景左向机位参考，按实景方位保留固定陈设，不镜像",
+        "right": "场景右向机位参考，按实景方位保留固定陈设，不镜像",
+        "reverse": "反打机位参考，按实景方位保留固定陈设，不镜像",
+    },
+    "prop": {
+        "side": "物件侧面参考，保持厚度与接缝",
+        "back": "物件背面参考，保持正反面区别",
+        "detail": "物件细节参考，保留局部标记，不改变实物尺度",
+    },
+}
+
+
+def _using_angles(views: dict[str, str] | None) -> bool:
+    """只对补角应用新提示，纯主图和旧项目保留原有文本及提交指纹。"""
+    return any(angle not in ("front", "main") for angle in (views or {}).values())
+
+
+_VIEW_SCOPE = ("参考图只约束已出镜部分，不规定每镜出场。人物朝向和物件状态逐镜按画面描述，"
+               "不为凑全参考图补人补物。只有脸部可见时锁脸，只有嘴部可见时才要求口型和闭唇。")
+
+
+def _view_description(subject: dict, views: dict[str, str] | None) -> tuple[str, bool]:
+    role = _role_of(subject)
+    angle = (views or {}).get(subject.get("file") or subject.get("id"))
+    note = _VIEW_NOTES.get(role, {}).get(angle)
+    desc = str(subject.get("desc") or "").strip()
+    if role == "scene" and note:
+        if desc:
+            desc = "主机位空间说明（非当前构图）：" + desc.rstrip("。；")
+        note += "；画面左右及遮挡以该机位参考图为准，换机位按分镜重新投影，不补入画外背景"
+    return "；".join(filter(None, (desc, note))), role == "character" and angle == "back"
+
+
 # ---------------------------------------------------------------------------
 # MiniMax-H3：Ref2VA 六段式
 # ---------------------------------------------------------------------------
 
 
-def _render_ref2va(api: dict[str, Any], prompt_suffix: str | None = None) -> str:
+def _render_ref2va(api: dict[str, Any], prompt_suffix: str | None = None,
+                   view_refs: dict[str, str] | None = None) -> str:
     subjects = api.get("subjects") or []
     shots = api.get("shots") or []
     if not subjects or not shots:
@@ -121,6 +164,9 @@ def _render_ref2va(api: dict[str, Any], prompt_suffix: str | None = None) -> str
         if s.get("name"):
             sub_by_name.setdefault(str(s["name"]), s)
     subjects = enhanced
+    angled = _using_angles(view_refs)
+    # 同一段可以同时出现 PROP-005 与 PROP-005-inner。先匹配完整状态 ID。
+    ids = sorted(sub_by_id, key=len, reverse=True) if angled else sub_by_id
 
     def tag_of(ref: str) -> str:
         s = sub_by_id.get(str(ref).strip()) or sub_by_name.get(str(ref).strip())
@@ -133,9 +179,9 @@ def _render_ref2va(api: dict[str, Any], prompt_suffix: str | None = None) -> str
         （「图1钱多宝」）只保留图号替换结果，角色名作为叙述文字保留，
         避免重复标签。"""
         # 第一轮：asset id（精确，无歧义）
-        for ref, s in sub_by_id.items():
+        for ref in ids:
             if ref and ref in visual:
-                visual = visual.replace(ref, s["_tag"])
+                visual = visual.replace(ref, sub_by_id[ref]["_tag"])
         # 第二轮：图号（旧格式指代，替换后加空格防粘连）
         for s in enhanced:
             if f"图{s['_no']}" in visual:
@@ -156,10 +202,10 @@ def _render_ref2va(api: dict[str, Any], prompt_suffix: str | None = None) -> str
     lines: list[str] = ["subject_definitions:"]
     for s in subjects:
         role = _role_name(_role_of(s))
+        desc, s["_back"] = _view_description(s, view_refs)
         lock = ""
-        if _role_of(s) == "character":
+        if _role_of(s) == "character" and not s["_back"]:
             lock = "LOCK HER FACE" if not _is_male(s) else "LOCK HIS FACE"
-        desc = str(s.get("desc") or "").strip()
         tail = f". {desc}" if desc else ""
         if lock:
             lines.append(
@@ -182,11 +228,16 @@ def _render_ref2va(api: dict[str, Any], prompt_suffix: str | None = None) -> str
     # --- retention_analysis ---
     lines.append("")
     lines.append("retention_analysis:")
+    if angled:
+        lines.append(_VIEW_SCOPE)
+    scope = "when visible" if angled else "appears in all shots"
     for s in subjects:
         role = _role_of(s)
         note = "脸/发型/服装完全保留" if role == "character" else "结构与外观完全保留"
+        if s["_back"]:
+            note = "体态和服饰保持一致，背影时保留后脑发型与服装背面"
         lines.append(
-            f"{s['_tag']} (appears in all shots): fully_preserved - {note}")
+            f"{s['_tag']} ({scope}): fully_preserved - {note}")
 
     # --- detailed_description ---
     lines.append("")
@@ -221,10 +272,15 @@ def _render_ref2va(api: dict[str, Any], prompt_suffix: str | None = None) -> str
             voice = str(sp.get("voice") or "").strip()
             dialogue = str(sp.get("dialogue") or "").strip()
             voice_part = f"以{voice}说道" if voice else "说道"
-            if tag:
-                parts.append(f"{tag} {sx} {voice_part}，<d>[中文] {_escape_dialogue(dialogue)}</d>，说完闭唇。")
-            else:
-                parts.append(f"{sx} {voice_part}，<d>[中文] {_escape_dialogue(dialogue)}</d>，说完闭唇。")
+            # 段级背面参考不是每镜背影；同一段允许从背面切回人物正脸。
+            speaker = sub_by_id.get(sub_ref) or sub_by_name.get(sub_ref)
+            end = "，说完闭唇。"
+            if angled and (len(shots) > 1 or not tag):
+                end = "，仅嘴部可见时说完闭唇。" if tag else "。"
+            elif speaker and speaker["_back"]:
+                end = "。"
+            prefix = f"{tag} " if tag else ""
+            parts.append(f"{prefix}{sx} {voice_part}，<d>[中文] {_escape_dialogue(dialogue)}</d>{end}")
         lines.append(" ".join(parts))
 
     # --- overall_soundscape / non_diegetic_music ---
@@ -245,7 +301,8 @@ def _render_ref2va(api: dict[str, Any], prompt_suffix: str | None = None) -> str
 # ---------------------------------------------------------------------------
 
 
-def _render_legacy(api: dict[str, Any], prompt_suffix: str | None = None) -> str:
+def _render_legacy(api: dict[str, Any], prompt_suffix: str | None = None,
+                   view_refs: dict[str, str] | None = None) -> str:
     """结构化块 → 旧格式（【图N】声明 + 角色分工 + 镜头 + 对白区块）。
 
     与历史手写 api.text 逐字等价（P2 迁移后 Seedance 路径可复现）。"""
@@ -267,6 +324,8 @@ def _render_legacy(api: dict[str, Any], prompt_suffix: str | None = None) -> str
             sub_by_id.setdefault(str(s["file"]), s)
     subjects = enhanced
 
+    angled = _using_angles(view_refs)
+    ids = sorted(sub_by_id, key=len, reverse=True) if angled else sub_by_id
     lines: list[str] = []
     # 【图N】头部声明
     heads: list[str] = []
@@ -274,7 +333,7 @@ def _render_legacy(api: dict[str, Any], prompt_suffix: str | None = None) -> str
         no = s["_no"]
         name = s.get("name") or s.get("id")
         fid = s.get("file") or s.get("id")
-        desc = str(s.get("desc") or "").strip()
+        desc, _ = _view_description(s, view_refs)
         heads.append(f"【图{no}】{name} {fid}（{desc}）" if desc else f"【图{no}】{name} {fid}")
     lines.append("".join(heads) + "。")
 
@@ -284,7 +343,7 @@ def _render_legacy(api: dict[str, Any], prompt_suffix: str | None = None) -> str
         parts = [f"仅图{s['_no']}可执行动作" for s in chars]
         lines.append("角色分工：" + "；".join(parts) + "。")
 
-    lines.append("竖屏9比16连贯叙事。")
+    lines.append(_VIEW_SCOPE if angled else "竖屏9比16连贯叙事。")
     for sh in shots:
         if not isinstance(sh, dict):
             continue  # 脏数据防护：与 render() 静音判定的 isinstance 过滤对齐
@@ -293,9 +352,9 @@ def _render_legacy(api: dict[str, Any], prompt_suffix: str | None = None) -> str
         shot_type = str(sh.get("shot_type") or "中景")
         camera = str(sh.get("camera") or "固定镜头")
         visual = str(sh.get("visual") or "").strip()
-        for ref, s in sub_by_id.items():
+        for ref in ids:
             if ref and ref in visual:
-                visual = visual.replace(ref, f"图{s['_no']}")
+                visual = visual.replace(ref, f"图{sub_by_id[ref]['_no']}")
         lines.append(f"镜头{shot_no}（{dur}秒）{shot_type} {camera}：{visual}")
 
     # 对白区块

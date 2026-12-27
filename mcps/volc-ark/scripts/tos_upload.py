@@ -28,6 +28,7 @@ Variables:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import sys
@@ -252,6 +253,23 @@ def object_exists(client, bucket: str, key: str) -> bool:
         return False
 
 
+def _same_remote_view(client, bucket: str, key: str, image: Path) -> bool:
+    """Only a confirmed absence permits creating a new angle. Never overwrite on HEAD error."""
+    try:
+        metadata = client.head_object(bucket, key)
+    except Exception as exc:
+        if getattr(exc, "status_code", None) == 404:
+            return False
+        raise
+    # The single-part image uploads in this CLI can be compared by content ETag.
+    # Unknown/multipart ETags require manual reconciliation; size alone is insufficient.
+    etag = str(getattr(metadata, "etag", "")).strip('"').lower()
+    digest = hashlib.md5(image.read_bytes(), usedforsecurity=False).hexdigest()
+    if not image.stat().st_size or etag != digest:
+        raise ValueError("existing remote angle differs or is unverifiable; reconcile before sync")
+    return True
+
+
 def upload_file(client, cfg: dict[str, str], local_path: Path, key: str) -> dict[str, Any]:
     """Upload a single file to TOS with public-read ACL.
 
@@ -384,6 +402,7 @@ def cmd_sync(args: argparse.Namespace) -> int:
     total_uploaded = 0
     total_skipped = 0
     total_failed = 0
+    confirmed_images: dict[str, set[str]] = {}
 
     # Directories to sync: (local_subdir, tos_prefix, recursive, extensions)
     project_name = project_root.name
@@ -429,12 +448,25 @@ def cmd_sync(args: argparse.Namespace) -> int:
                 rel_path = ""
             tos_url = build_public_url(cfg, key)
 
-            if object_exists(client, cfg["bucket"], key):
+            try:
+                if not recursive and ("-v-" in f.stem or (project_root / "资产/四视图.yaml").is_file()):
+                    if f.is_symlink() or not f.stat().st_size:
+                        raise ValueError("reference must be a non-empty local file")
+                    exists = _same_remote_view(client, cfg["bucket"], key, f)
+                else:
+                    exists = object_exists(client, cfg["bucket"], key)
+            except Exception as exc:
+                print(f"  BLOCKED: {key} — {exc}", file=sys.stderr)
+                total_failed += 1
+                continue
+            if exists:
                 print(f"  SKIP: {key}")
                 total_skipped += 1
                 if recursive:
                     registry_entries.append(
                         (rel_path, tos_url, f.stat().st_size))
+                else:
+                    confirmed_images.setdefault(subdir, set()).add(f.name)
                 continue
             try:
                 result = upload_file(client, cfg, f, key)
@@ -443,6 +475,8 @@ def cmd_sync(args: argparse.Namespace) -> int:
                 if recursive:
                     registry_entries.append(
                         (rel_path, tos_url, result["size"]))
+                else:
+                    confirmed_images.setdefault(subdir, set()).add(f.name)
             except Exception as e:
                 print(f"  FAILED: {key} — {e}", file=sys.stderr)
                 total_failed += 1
@@ -457,7 +491,8 @@ def cmd_sync(args: argparse.Namespace) -> int:
 
     # Always update registries after sync
     print("\nUpdating cdn_urls.json registries...")
-    _update_registry_for_project(cfg, project_root)
+    if not _update_registry_for_project(cfg, project_root, confirmed_images):
+        return 1
 
     return 0 if total_failed == 0 else 1
 
@@ -469,29 +504,49 @@ def cmd_update_registry(args: argparse.Namespace) -> int:
         return 1
 
     project_root = Path(args.project_root).expanduser().resolve()
-    _update_registry_for_project(cfg, project_root)
-    return 0
+    return 0 if _update_registry_for_project(cfg, project_root) else 1
 
 
-def _update_registry_for_project(cfg: dict[str, str], project_root: Path) -> None:
+def _update_registry_for_project(cfg: dict[str, str], project_root: Path,
+                                 confirmed: dict[str, set[str]] | None = None) -> bool:
     """Update cdn_urls.json in looks/, scenes/ and props/ with tos_url fields."""
     assets_dir = project_root / "assets"
     project_name = project_root.name
     kp = cfg.get("key_prefix", "")
+    ok = True
 
     for subdir in ("looks", "scenes", "props"):
         registry_path = assets_dir / subdir / "cdn_urls.json"
-        if not registry_path.is_file():
+        names = confirmed.get(subdir, set()) if confirmed is not None else set()
+        if not registry_path.is_file() and not names:
             print(f"  No {subdir}/cdn_urls.json found, skipping.")
             continue
 
         try:
-            registry = json.loads(registry_path.read_text(encoding="utf-8"))
-        except (json.JSONDecodeError, OSError) as e:
+            registry = json.loads(registry_path.read_text(encoding="utf-8")) if registry_path.exists() else {}
+            if not isinstance(registry, dict):
+                raise ValueError("Expected an object")
+        except (ValueError, OSError) as e:
             print(f"  ERROR reading {registry_path}: {e}", file=sys.stderr)
+            ok = False
             continue
 
         updated = 0
+        # Base64-only image responses and manually accepted references may
+        # have no temporary CDN entry. Register only confirmed asset files.
+        for name in sorted(names):
+            if not name.startswith({"looks": "CHAR-", "props": "PROP-", "scenes": "SCENE-"}[subdir]):
+                continue
+            key = Path(name).stem
+            if key not in registry:
+                registry[key] = {"local": name}
+            entry = registry[key]
+            if not isinstance(entry, dict) or Path(entry.get("local") or name).name != name:
+                print(f"  ERROR conflicting registry entry: {subdir}/{name}", file=sys.stderr)
+                ok = False
+            elif not entry.get("local"):
+                entry["local"] = name
+                updated += 1
         for asset_id, entry in registry.items():
             if not isinstance(entry, dict):
                 continue
@@ -499,8 +554,16 @@ def _update_registry_for_project(cfg: dict[str, str], project_root: Path) -> Non
             # 只取文件名（bug 修复 2026-08-08：local 含 assets/<cat>/ 前缀，
             # 直接拼入 key 会生成 .../assets/looks/xxx 双重前缀导致 404）
             file_name = Path(local_name).name if local_name else f"{asset_id}.png"
+            # Never manufacture a permanent URL for an unconfirmed upload.
+            if confirmed is not None and file_name not in names:
+                continue
             key = f"{kp}{subdir}/{project_name}/{file_name}"
             tos_url = build_public_url(cfg, key)
+            if (confirmed is None and entry.get("tos_url") != tos_url
+                    and ("-v-" in file_name or (project_root / "资产/四视图.yaml").is_file())):
+                print(f"  ERROR run sync to confirm view: {file_name}", file=sys.stderr)
+                ok = False
+                continue
 
             if entry.get("tos_url") != tos_url:
                 entry["tos_url"] = tos_url
@@ -515,6 +578,7 @@ def _update_registry_for_project(cfg: dict[str, str], project_root: Path) -> Non
                 f"  Updated {subdir}/cdn_urls.json: {updated} entries got tos_url")
         else:
             print(f"  {subdir}/cdn_urls.json: already up-to-date")
+    return ok
 
 
 def _update_video_registry(cfg: dict[str, str], project_root: Path, subdir: str,

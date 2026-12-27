@@ -23,7 +23,8 @@ import sys
 
 
 def extract(card_path: str, item_id: str):
-    text = open(card_path, encoding="utf-8").read()
+    with open(card_path, encoding="utf-8") as f:
+        text = f.read()
     # 段起点：'## <id>' 或 '## <id> · 名称'（跳过 ## 前缀后的任何空白）
     start = re.search(rf"^##\s*{re.escape(item_id)}(?:\s*·|\s|$)", text, re.M)
     if not start:

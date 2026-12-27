@@ -1,6 +1,12 @@
 #!/usr/bin/env python3
 """YAML 格式门控 — 检查 shots.yaml 和 segments.yaml 的格式一致性。drama-director G5 首项检查。"""
+from __future__ import annotations
+
 import argparse, os, re, sys, yaml
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "mcps" / "shared"))
+from view_refs import check_scene_states, check_view_refs, load_episode_yaml
 
 SHOT_FIELDS = ["shot_id", "shot_no", "mode", "duration_sec", "refs", "assets", "api", "dialogue"]
 SEGMENT_FIELDS = ["segment_id", "shot_ids", "duration_sec", "speakers", "refs", "assets", "api"]
@@ -20,7 +26,7 @@ def load_yaml(fpath: str) -> tuple:
     try:
         with open(fpath) as f:
             content = f.read()
-        data = yaml.safe_load(content)
+        data = load_episode_yaml(content)
         return data, []
     except yaml.YAMLError as e:
         return None, [f"YAML 语法错误: {e}"]
@@ -303,6 +309,7 @@ def main():
 
     base = os.path.join(a.project_root, "剧本", a.ep)
     all_errors = []
+    documents = {}
 
     for fname, label, top_fields, item_check in [
         (f"{a.ep}_shots.yaml", "shots", TOP_SHOT, check_shots),
@@ -318,6 +325,7 @@ def main():
         if data is None:
             for e in errors: print(f"  ❌ {e}")
             all_errors.extend(errors); continue
+        documents[label] = data.get(label, [])
 
         checks = [
             ("分号检测", lambda: check_semicolons(fpath)),
@@ -326,6 +334,7 @@ def main():
             ("defaults", lambda: check_defaults(data, label, a.project_root)),
             ("子项字段", lambda: item_check(data)),
             ("content_roles", lambda: check_content_roles(data, label)),
+            ("参考图视角与配额", lambda: check_view_refs(data.get(label, []), a.project_root)),
             ("URL格式", lambda: check_urls(data, label)),
             ("图N引用", lambda: check_tu_refs(data, label)),
             ("结构化api块", lambda: check_structured_api(data, label)),
@@ -335,6 +344,13 @@ def main():
             print(f"  {'✅' if not errs else '❌'} {name}")
             for e in errs: print(f"     {e}")
             all_errors.extend(errs)
+
+    if a.type == "both" and not all_errors:
+        errors = check_scene_states(documents["shots"], documents["segments"])
+        print(f"  {'✅' if not errors else '❌'} 镜头与分段的场景状态")
+        for error in errors:
+            print(f"     {error}")
+        all_errors.extend(errors)
 
     if all_errors:
         print(f"\n❌ {len(all_errors)} 个问题"); sys.exit(1)

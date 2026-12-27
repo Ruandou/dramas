@@ -1,0 +1,841 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'">
+<title>EP01 · 双稿盲读</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;padding:24px 4vw 80px;max-width:1260px;color:#223732;background:#f5f3ed;font:16px/1.7 system-ui,sans-serif}
+h1,h2,.line{font-family:Georgia,"Songti SC",serif}
+h1{font-size:32px;margin:4px 0 10px}h2{font-size:22px;margin:0}
+small,.meta{font-size:14px;color:#556864}small{letter-spacing:1px}
+header{max-width:820px}p{margin:6px 0}
+nav,.tools,.choices,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+nav{position:sticky;top:0;z-index:1;padding:12px 0;background:#f5f3ed;border-bottom:1px solid #bdc9c0}
+button,select,textarea,input{font:inherit;color:inherit;accent-color:#156255}
+button,select,textarea,input[type=number],.choices label{background:#fffefa;border:1px solid #c4cec6;border-radius:8px;padding:7px 13px}
+button,select,label{cursor:pointer}button:hover:enabled,.choices label:hover{border-color:#156255}
+button:disabled{opacity:.48;cursor:default}
+.primary,.choices label:has(:checked){background:#15584f;color:white;border-color:#15584f}
+a{color:#15584f;margin-left:auto;text-underline-offset:4px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:16px 0}
+.single{grid-template-columns:1fr;max-width:800px;margin:16px auto}
+article,#ballot{background:#fffefa;border:1px solid #d9dfd7;padding:18px 22px;border-radius:12px;overflow-wrap:anywhere}
+article h2{display:flex;align-items:center;justify-content:space-between;color:#15584f}
+.shot{border-top:1px solid #e1e5db;padding-top:12px;margin-top:12px}
+.line{font-size:19px;font-weight:bold;color:#164f46}
+#ballot{max-width:800px;margin:36px auto;scroll-margin-top:150px}
+.row{justify-content:space-between;padding:12px 0;border-bottom:1px solid #e1e5db}
+.choices label{padding:6px 12px}.choices input{margin:0 6px 0 0}
+textarea{display:block;width:100%;margin:6px 0 16px;resize:vertical}
+input[type=number]{width:110px}.tools{margin:16px 0}
+@media(max-width:720px){.pair{grid-template-columns:1fr}article,#ballot{padding:14px}
+nav{gap:6px;font-size:14px}button,select{padding:7px 9px}.row{align-items:flex-start;flex-direction:column}}
+</style>
+<header>
+<small>EP01　/　9:16 竖屏　·　36 镜　·　120 秒</small>
+<h1>《还烫嘴！》双稿盲读</h1>
+<p>阿芥跟师傅鲁七跑腿十年，试开双门铺。田酥送饼给茶客；石榴挑茶，另有收茶人。西棚在西、炉在东，铁钩在北柱。</p>
+<p class="meta">请通读两稿，再独立投票。只看台词时，试着猜谁在说话。判断画面时，想想几秒内观众实际能看到什么。</p>
+<p class="meta">顺序随机，同一页内全程不变。仅本地使用，刷新会清空答卷，请先导出。</p>
+</header>
+<nav>
+<button id="prev">上一段</button>
+<select id="view" aria-label="阅读范围">
+<option value="both">整集对照</option><option value="A">整集 A</option><option value="B">整集 B</option>
+</select>
+<button id="next">下一段</button>
+<label><input type="checkbox" id="mask">只看台词 · 遮名</label>
+<a href="#ballot">投票 ↓</a>
+</nav>
+<main id="pages"></main>
+<section id="ballot">
+<h2>盲评投票</h2>
+<p class="meta">选择表现更好的一版，难分高下选「平」。五项都选后可解盲，解盲即锁票。</p>
+<div id="votes"></div>
+<p><label>实际改稿用时（分钟，可空） <input id="minutes" type="number" min="0" step="any" placeholder="未记录"></label></p>
+<label>备注（可空）<textarea id="note" rows="3" placeholder="可记下镜号、偏好原因或难拍之处。"></textarea></label>
+<div class="tools"><button class="primary" id="reveal" disabled>锁票并解盲</button><span id="progress" aria-live="polite"></span><a href="#view">返回阅读 ↑</a></div>
+<div id="result" hidden>
+<h2>本次评阅</h2>
+<textarea readonly id="report" rows="10" aria-label="解盲结果"></textarea>
+<div class="tools"><button id="copy">复制结果</button><button id="save">导出文本</button><span id="status" role="status"></span></div>
+</div>
+</section>
+<script>
+"use strict";
+const [dimensions, scripts] = [
+ [
+  "台词自然",
+  "遮名辨人",
+  "多人博弈与悬念",
+  "竖屏视觉信息",
+  "动作连戏与可拍性"
+ ],
+ [
+  [
+   [
+    "S01",
+    "SEG01",
+    3,
+    "特写 · 镜头跟随",
+    "褐色篮口从画面下方托起，一盘刚离铲的缺角饼擦着篮沿过去。鲁七两手还托着一篮蒸汽，抬脸追人。",
+    "鲁七[脱口喊]：",
+    "「哎，那张我送的！」"
+   ],
+   [
+    "S02",
+    "SEG01",
+    2,
+    "近景 · 固定镜头",
+    "田酥背着镜头，白围腰一转，饼盘已经护在身前。炉案上的饼铲刚刚落稳。",
+    "田酥[回头]：",
+    "「借我送一张，趁它脆。」"
+   ],
+   [
+    "S03",
+    "SEG01",
+    3,
+    "中景 · 镜头拉远",
+    "鲁七抬起脸，灰白鬓角和两只深眼窝一齐入画，手上的篮口又抬高半尺。田酥用肘朝空铺一指，盘沿没挨他的手。",
+    "鲁七[怕她走错]：",
+    "「西棚的饼，你往人家屋里端？」"
+   ],
+   [
+    "S04",
+    "SEG02",
+    3,
+    "中景 · 镜头跟随",
+    "阿芥肩顶东扇，把门顶到墙根。隔着门框，她朝田酥让出身前的一线亮处。",
+    "阿芥[接应]：",
+    "「进来呀，我这屋后头也有门。」"
+   ],
+   [
+    "S05",
+    "SEG02",
+    2,
+    "中景 · 横移",
+    "田酥托稳饼盘，贴着阿芥的胳膊穿门。阿芥赶在盘前用肩抵开西扇，两道门框套住一张茶桌。",
+    "田酥[护饼]：",
+    "「门闩别刮了脆边。」"
+   ],
+   [
+    "S06",
+    "SEG02",
+    2,
+    "近景 · 缓推",
+    "镜位贴西门框朝东，田酥双手托盘停在门框边，缺角朝着等饼的茶客。茶客撕住一角，烫得换手；东门尽头，鲁七的空篮还举着。",
+    "田酥[失笑]：",
+    "「哎，还烫手呢。」"
+   ],
+   [
+    "S07",
+    "SEG03",
+    3,
+    "特写 · 固定镜头",
+    "茶客咬了小块一口，烫得嘬嘴，忙搁在自己的醋碟沿上吹气。刚才倒的一线黑醋还沿着碟底流。",
+    "茶客[吹着手指]：",
+    "「今儿这饼还烫嘴，我这醋才倒上呢。」"
+   ],
+   [
+    "S08",
+    "SEG03",
+    4,
+    "近景 · 镜头推近",
+    "田酥面向茶客，将自己托着的饼盘放在醋碟旁，笑时眉尾还沾着面粉。茶客拿回碟沿那一角，轻轻一咬，脆皮咔嚓碎了一层。",
+    "田酥[劝他尝]：",
+    "「您先咬那圈边，再蘸醋就软了。」"
+   ],
+   [
+    "S09",
+    "SEG03",
+    3,
+    "中景 · 固定镜头",
+    "茶客向双门深处望去，鲁七的篮耳还露在尽头。他举起咬过的饼，冲那篮耳晃晃；桌上的茶碗还冒着热气。",
+    "茶客[隔门道谢]：",
+    "「老鲁，到了！省你一趟！」"
+   ],
+   [
+    "S10",
+    "SEG04",
+    4,
+    "近景 · 缓推",
+    "阿芥循着茶客的声音回过脸，眉梢还带笑。东门框里，鲁七把为头炉饼垫好的布卷回掌心，空篮慢慢垂下。",
+    "阿芥[见他收篮]：",
+    "「师傅，您这篮还给他垫了块干净布？」"
+   ],
+   [
+    "S11",
+    "SEG04",
+    3,
+    "特写 · 固定镜头",
+    "鲁七没看西棚，把篮布的油面朝里折好。右肩双层布上还压着旧折痕。",
+    "鲁七[平声]：",
+    "「头回带你送饼，垫的就是它。」"
+   ],
+   [
+    "S12",
+    "SEG04",
+    3,
+    "近景 · 固定镜头",
+    "阿芥伸手替他提，手指碰到篮底才发现轻。鲁七顺势接回去，朝东街来的担头让了半步。",
+    "阿芥[把声音收住]：",
+    "「刚听人谢您，我还跟着高兴呢。」"
+   ],
+   [
+    "S13",
+    "SEG05",
+    3,
+    "中景 · 镜头跟随",
+    "阿芥听见担钩碰响，回到东门。石榴的赭色坎肩挨到门框，两头茶篮还在街上。",
+    "阿芥[招呼]：",
+    "「石榴，走我的门去西市试试？」"
+   ],
+   [
+    "S14",
+    "SEG05",
+    5,
+    "近景 · 缓推",
+    "石榴不挪脚，朝阿芥皱起眉头，将扁担稍稍压低。外篮过去了，内篮擦上斜出的空货架，茶包的麻线叫木刺勾得笔直。",
+    "石榴[压住担]：",
+    "「我这两篮可是人家称过的，蹭掉一把算谁的？」"
+   ],
+   [
+    "S15",
+    "SEG05",
+    3,
+    "特写 · 固定镜头",
+    "阿芥蹲下，把一根扯开的麻丝从木刺上挑出来。她的拇指抵住硌着篮皮的架脚，另一只手伸进架与墙的夹缝。",
+    "阿芥[试着摸]：",
+    "「你等我把架脚挪开，先别挤。」"
+   ],
+   [
+    "S16",
+    "SEG06",
+    4,
+    "中景 · 横移",
+    "石榴从门槛退开一脚，稳住两筐。阿芥提起架子的窄边转身，让架面一点点贴回墙上。",
+    "石榴[打趣]：",
+    "「十年脚钱买下这么间铺，你的货往哪儿摆？」"
+   ],
+   [
+    "S17",
+    "SEG06",
+    3,
+    "近景 · 固定镜头",
+    "阿芥的葱绿头巾从架子边探出来。她把原来朝街的空搁板折进去，用脚抵稳架底。",
+    "阿芥[腾手]：",
+    "「我卖路。借你的担，试试它值不值钱。」"
+   ],
+   [
+    "S18",
+    "SEG06",
+    4,
+    "特写 · 镜头跟随",
+    "石榴从外面把前篮探进东门再收回，篮耳与墙之间还留一指宽。她摸过篮边，干干净净，篮皮上连一根木刺也没有。",
+    "石榴[松口]：",
+    "「这下连篮皮都没挨着。走你的门，怎么算？」"
+   ],
+   [
+    "S19",
+    "SEG07",
+    3,
+    "近景 · 固定镜头",
+    "石榴放平担头，把两边的茶篮一并给阿芥看。阿芥顺着她的视线，指向同一根扁担。",
+    "阿芥[报个实价]：",
+    "「一根担一文，两头的茶算一趟。」"
+   ],
+   [
+    "S20",
+    "SEG07",
+    3,
+    "近景 · 缓推",
+    "石榴掂出一枚铜钱，先攥在拳里。西棚那边是收茶的地方，她朝西门努努嘴。",
+    "石榴[确认买卖]：",
+    "「我出了这个，送茶的钱还归我领吧？」"
+   ],
+   [
+    "S21",
+    "SEG07",
+    4,
+    "特写 · 固定镜头",
+    "阿芥朝西棚边那个烟蓝的背影指了指，给石榴认收茶人的位置。她带茧的掌心一翻，示意近处的东碗。",
+    "阿芥[说给两头听]：",
+    "「茶是你挑的。脚钱你跟她结，我只收这一步。」"
+   ],
+   [
+    "S22",
+    "SEG08",
+    3,
+    "特写 · 固定镜头",
+    "石榴松拳，铜钱从指节落到东碗。碗薄，响声隔着门框直透到西棚。",
+    "石榴[应了]：",
+    "「那我自己掏，回程还能赶下一家。」"
+   ],
+   [
+    "S23",
+    "SEG08",
+    4,
+    "中景 · 镜头跟随",
+    "石榴一边篮先入门，阿芥的手还护在架边。第二只篮直直过去，墙上贴好的架子纹丝没动。",
+    "阿芥[让她看前面]：",
+    "「去喊她一声，她还朝街角等你呢。」"
+   ],
+   [
+    "S24",
+    "SEG08",
+    3,
+    "近景 · 固定镜头",
+    "石榴的赭色坎肩从西门框滑过，两头篮子跟着出门。收茶人还朝着老路张望，石榴冲她扬起下巴。",
+    "石榴[朝西棚喊]：",
+    "「拿茶的姐姐，今天我从这头来。」"
+   ],
+   [
+    "S25",
+    "SEG09",
+    4,
+    "中景 · 镜头跟随",
+    "烟蓝短袄的收茶人本来望着绕街的方向，听见喊声，回身从檐内接住前篮。石榴托住后篮底，把两份茶包齐在她面前。",
+    "收茶人[回身接货]：",
+    "「亏你喊我，我都要去街角迎你了。」"
+   ],
+   [
+    "S26",
+    "SEG09",
+    3,
+    "特写 · 缓推",
+    "收茶人把两包茶提起来，一手一包。石榴把两只空篮收回钩上，指给她看完整的包角。",
+    "石榴[等她点清]：",
+    "「您摸摸底下，可有一包漏了茶？」"
+   ],
+   [
+    "S27",
+    "SEG09",
+    4,
+    "近景 · 固定镜头",
+    "收茶人的手从包底收回，往石榴空着的掌心按下约好的脚钱。她将两包茶并在自己的臂弯里。",
+    "收茶人[照约给钱]：",
+    "「两包都好。这是我叫你送到手的脚钱，收着。」"
+   ],
+   [
+    "S28",
+    "SEG10",
+    3,
+    "近景 · 镜头跟随",
+    "两只空篮在西门外相碰，石榴用肘压住。她捏着刚领的脚钱，目光先落在西碗，再落到阿芥手上。",
+    "石榴[逗她]：",
+    "「阿芥，才挣到手，你就等在这里啦？」"
+   ],
+   [
+    "S29",
+    "SEG10",
+    4,
+    "中景 · 固定镜头",
+    "阿芥手掌横在碗边，给她挡开一片晃荡的门扇。西碗里只映着石榴的指缝，一文钱也没有。",
+    "阿芥[让出门口]：",
+    "「你空着担，我还跟你收什么？把钱揣好。」"
+   ],
+   [
+    "S30",
+    "SEG10",
+    3,
+    "近景 · 缓推",
+    "石榴把钱收进坎肩，空担从阿芥身边擦过。她朝东门那只始终没走的取饼篮抬抬下巴。",
+    "石榴[轻声提醒]：",
+    "「瞧瞧师傅，他还在等什么呢？」"
+   ],
+   [
+    "S31",
+    "SEG11",
+    3,
+    "中景 · 镜头跟随",
+    "阿芥沿门框走到师傅跟前，托起他篮口的一边。鲁七没把篮子给她，从怀里抽出边角磨白的工钱簿。",
+    "阿芥[想起来]：",
+    "「我请田酥试这道门，忘了跟您说。」"
+   ],
+   [
+    "S32",
+    "SEG11",
+    4,
+    "特写 · 固定镜头",
+    "鲁七把薄簿斜搁在东碗边，碗口还露着一弯铜光。他向徒弟摊开记着西棚头炉的外页。",
+    "鲁七[找给她看]：",
+    "「你说不说，那张饼今天都用不着我送了。」"
+   ],
+   [
+    "S33",
+    "SEG11",
+    4,
+    "近景 · 缓推",
+    "阿芥在外页找到了自己熟识的那一行。她指尖朝师傅腰间的秃笔点去，试着算那趟脚钱。",
+    "阿芥[还想补上]：",
+    "「这两道我认得，以前送到了您才勾第二道。」"
+   ],
+   [
+    "S34",
+    "SEG12",
+    3,
+    "特写 · 固定镜头",
+    "空篮的提梁压在前景，鲁七抽出随簿的秃笔，从梁下横划掉头炉那一趟。他将下面的一页翻平，露出两排按得深浅不一的指印。",
+    "鲁七[给她认账]：",
+    "「趟钱按趟结，他们可按月来。」"
+   ],
+   [
+    "S35",
+    "SEG12",
+    3,
+    "大特写 · 缓推",
+    "门外担钩声远去，阿芥的拇指从第一排六个印子移到第二排。两排一样长，她的手停了。",
+    "阿芥[看见数目]：",
+    "「这趟活没了，十二人的底钱还照发？」"
+   ],
+   [
+    "S36",
+    "SEG12",
+    5,
+    "近景 · 固定镜头",
+    "鲁七把工钱簿往她眼下推。簿角一顶，东碗斜了斜，那枚铜钱沿弧底兜起圈来。阿芥指尖停在那一文钱上方。切黑。",
+    "鲁七[等徒弟抬头]：",
+    "「这一趟我能划。这十二个，你指给我，划谁？」"
+   ]
+  ],
+  [
+   [
+    "S01",
+    "SEG01",
+    3,
+    "特写 · 镜头跟随",
+    "鲁七双手托起垫旧布的取饼篮，篮口停在画幅正中。右上方，田酥双手托着缺角饼盘从篮口上方掠过，缺口冲左后方的东门。饼走了，白汽还罩在旧布上。",
+    "鲁七[脱口喊]：",
+    "「哎，那张我送的！」"
+   ],
+   [
+    "S02",
+    "SEG01",
+    2,
+    "近景 · 固定镜头",
+    "从鲁七肩头的高度看，白围腰一转，盘子仍端平在胸前。右前景炉案上，饼铲贴着面粉印落稳。",
+    "田酥[背着身抢话]：",
+    "「让我送，一捂就软边了。」"
+   ],
+   [
+    "S03",
+    "SEG01",
+    3,
+    "近景 · 镜头拉远",
+    "反打鲁七，右肩两层蓝褐补布挨着篮耳，眼睛还盯着篮底。再一抬眼，田酥的白围腰已经停在左后方两处浅榫印下。他把篮口又往前送了半尺。",
+    "鲁七[赶着接活]：",
+    "「那我敞着送！西棚的饼，端屋里去？」"
+   ],
+   [
+    "S04",
+    "SEG02",
+    3,
+    "中景 · 镜头跟随",
+    "从东门向西跟。阿芥侧肩把半开的东扇顶平在左墙，赶到前头，葱绿巾结在暗处一闪。田酥双手托盘跨进晨光，饼缺口仍朝西。",
+    "阿芥[一路招手]：",
+    "「走我这铺子，穿过去就是西棚！」"
+   ],
+   [
+    "S05",
+    "SEG02",
+    2,
+    "中景 · 横移",
+    "阿芥用肩把虚掩的西扇推到左墙，贴门让开。田酥从她身边过，盘沿刚掠过门框，隔街的茶桌就露了出来。",
+    "田酥[扬声招呼]：",
+    "「客官，接头炉喽！」"
+   ],
+   [
+    "S06",
+    "SEG02",
+    2,
+    "近景 · 固定镜头",
+    "东门内向西望，鲁七的空篮耳虚在下角，西门框中只取桌边。田酥把盘托稳在画幅中腰，茶客右手取下缺口旁的脆角，烫得倒到左手。盘还在田酥手上。",
+    "田酥[忙拦]：",
+    "「慢点儿，先吹吹！」"
+   ],
+   [
+    "S07",
+    "SEG03",
+    3,
+    "特写 · 固定镜头",
+    "茶客左手的饼角上多了个小牙印。他刚咬了一口就忙往外吹气，手悬在灰白醋碟上，黑醋还没淌满碟底。",
+    "茶客[笑得直吸气]：",
+    "「才倒个醋就到啦？还烫嘴！」"
+   ],
+   [
+    "S08",
+    "SEG03",
+    4,
+    "近景 · 镜头推近",
+    "田酥把盘子放在碟旁，眉尾那一点面粉跟着笑纹动了动。她偏过耳朵，茶客把那一角从醋上挪开。脆皮咔嚓一响，她才直起腰。",
+    "田酥[等他尝]：",
+    "「中间还得晾，您咬外头这一圈，听听。」"
+   ],
+   [
+    "S09",
+    "SEG03",
+    3,
+    "中景 · 固定镜头",
+    "左前景的深茶碗还冒着热气。茶客侧过脸，越过冒气的碗沿看向深方栓下的双门，朝门尽头的篮耳举起左手。",
+    "茶客[扬声道谢]：",
+    "「老鲁，到了！省你一趟！」"
+   ],
+   [
+    "S10",
+    "SEG04",
+    4,
+    "近景 · 缓推",
+    "阿芥已走回东门，迎着晨光笑眯眯地抬手招呼。鲁七垂眼捏起篮布的一角，她那只手还扬着，笑先停了。",
+    "阿芥[笑声收住]：",
+    "「师傅，您这下能歇……哎，怎么把布收了？」"
+   ],
+   [
+    "S11",
+    "SEG04",
+    3,
+    "特写 · 固定镜头",
+    "反打鲁七，他把油面向里，沿旧折痕叠好这块布。布放回篮底，才盖住巴掌大一片。",
+    "鲁七[低头答她]：",
+    "「带你送头一趟饼，垫的就这块。」"
+   ],
+   [
+    "S12",
+    "SEG04",
+    3,
+    "近景 · 固定镜头",
+    "阿芥把摊开的手转过来，替师傅托篮底，篮子一下就顶到了他胸口。鲁七接稳空篮，听见东街的担钩响，往门柱旁让出半步。",
+    "阿芥[手上卸了劲]：",
+    "「坏了，我把您这趟脚钱也省了。」"
+   ],
+   [
+    "S13",
+    "SEG05",
+    3,
+    "中景 · 镜头跟随",
+    "铺内迎着东门看，阿芥收回托篮的手，转掌招人。石榴的茶担先探进一头，右肩的深垫从赭色坎肩下露出半寸。",
+    "阿芥[朝门外招呼]：",
+    "「石榴，走我这儿试试，省得绕街角！」"
+   ],
+   [
+    "S14",
+    "SEG05",
+    5,
+    "近景 · 固定镜头",
+    "石榴的脸在前篮上方，晨光下她眉头一紧，膝盖往下一沉。旧货架斜出北墙，近端架脚的木刺勾住了茶包的一根麻丝。她压稳担，没再往前迈。",
+    "石榴[收住脚问她]：",
+    "「慢着，这两包茶人家都过了秤的，蹭掉一撮算谁的？」"
+   ],
+   [
+    "S15",
+    "SEG05",
+    3,
+    "特写 · 固定镜头",
+    "前篮停在门槛里，阿芥蹲下，把竹篾往回轻推。绷直的麻丝从刺尖滑落，松松地贴回包角，包口还扎得严实。",
+    "阿芥[蹲下就答]：",
+    "「算我的，你别往回拽，给我松点劲。」"
+   ],
+   [
+    "S16",
+    "SEG06",
+    4,
+    "中景 · 横移",
+    "石榴后撤一步，让前篮退回门槛外。跟着她让出的空当横移，阿芥提起旧架的窄边，让架脚落在地上，宽面转回北墙。",
+    "石榴[瞅着铺面打趣]：",
+    "「跟师傅跑了十年腿，就买这间铺？货往哪儿摆？」"
+   ],
+   [
+    "S17",
+    "SEG06",
+    3,
+    "近景 · 固定镜头",
+    "阿芥把空搁板收平，脚踩实架底，抬眼冲街上笑。葱绿头巾往北墙边一贴，门洞正中亮了。",
+    "阿芥[请她亲自量]：",
+    "「我卖近路呀。来，再拿你这担试试。」"
+   ],
+   [
+    "S18",
+    "SEG06",
+    4,
+    "特写 · 镜头跟随",
+    "同一处架脚，同一个包角。前篮从阿芥护着木刺的手背旁探过，两者中间漏进一线晨光。石榴让前篮退回槛外，稳住不晃了。",
+    "石榴[说到钱停一下]：",
+    "「那我走。先问一句，你是按篮收，还是按担收？」"
+   ],
+   [
+    "S19",
+    "SEG07",
+    3,
+    "近景 · 固定镜头",
+    "贴东门槛往西看，石榴右肩挑担，阿芥贴在右门框旁。她先看前后两篮，抬眼对上石榴的视线，只伸出一根指头。",
+    "阿芥[一字一顿报价]：",
+    "「两篮一担，进门一文，出门不收。」"
+   ],
+   [
+    "S20",
+    "SEG07",
+    3,
+    "近景 · 缓推",
+    "反打石榴，左手搭上担头，右拳从腰间抬起，指缝里露出铜钱。她朝铺那头瞥一眼，拳没松。",
+    "石榴[试探]：",
+    "「脚钱归我，这文让收茶的姐姐添？」"
+   ],
+   [
+    "S21",
+    "SEG07",
+    4,
+    "近景 · 固定镜头",
+    "顺她的目光望过去，西棚檐下的烟蓝背影朝着街角。阿芥张了张嘴，又转向石榴；近处北柱上挂着空铜碗。",
+    "阿芥[不替人应承]：",
+    "「脚钱你照领。她肯不肯添，你得当面问她呀。」"
+   ],
+   [
+    "S22",
+    "SEG08",
+    3,
+    "特写 · 固定镜头",
+    "东碗还在右门框内，取景把碗口留在画幅正中。石榴松开右拳，第一枚铜钱碰在碗壁上，叮的一声，滑到碗底躺平。",
+    "石榴[拿定主意]：",
+    "「少绕一圈还赶得上下家，我先掏。」"
+   ],
+   [
+    "S23",
+    "SEG08",
+    4,
+    "中景 · 镜头跟随",
+    "石榴挑满担跨槛，两篮逐一过了架脚。阿芥还护着木刺，钱响过了才笑起来，视线还追着篮底。她踮起脚往西棚望。",
+    "阿芥[喜得差点误事]：",
+    "「开张啦！快喊住你那位姐姐，别叫她白跑到街角。」"
+   ],
+   [
+    "S24",
+    "SEG08",
+    3,
+    "近景 · 固定镜头",
+    "赭色坎肩从西门的深方栓下穿出，后篮也出了门。石榴朝烟蓝背影喊了一声，收茶人往街角迈的那一步收住了。",
+    "石榴[隔街问实价]：",
+    "「姐姐，抄近路花了一文，您给添吗？」"
+   ],
+   [
+    "S25",
+    "SEG09",
+    4,
+    "中景 · 镜头跟随",
+    "西门的方栓正对着镜头，茶碗还在左边桌角，公道留空。烟蓝短袄的收茶人转回来，往檐里让出右侧的空地。石榴把两篮并拢，她手背朝上提近前篮，抬起左眉。",
+    "收茶人[先把话说在前头]：",
+    "「我叫你送到手，可没叫你花钱抄近道。」"
+   ],
+   [
+    "S26",
+    "SEG09",
+    3,
+    "特写 · 缓推",
+    "借篮沿挡一下，收茶人把两包茶一并兜进臂弯，手从包底抹过。两只空篮各归原钩，石榴扶稳担头。",
+    "石榴[认了价再请她验]：",
+    "「成，门钱我出。您摸摸底，漏茶没？」"
+   ],
+   [
+    "S27",
+    "SEG09",
+    4,
+    "近景 · 固定镜头",
+    "从臂弯上方看收茶人点了头。她把约好的脚钱按进石榴摊开的左掌，交手处在画幅中腰。烟蓝袖子先撤，石榴才把左拳攥紧。",
+    "收茶人[交清]：",
+    "「两包都好。哪怕只走这几步，脚钱也照给。」"
+   ],
+   [
+    "S28",
+    "SEG10",
+    3,
+    "近景 · 镜头跟随",
+    "门里向西看，石榴挑着空担往回走。她把刚收的脚钱攥在左拳里，贴着坎肩，斜眼瞅瞅右门框的西碗，又瞅瞅阿芥。",
+    "石榴[冲老同班挤眼]：",
+    "「阿芥，才挣到手的，你又惦记上了？」"
+   ],
+   [
+    "S29",
+    "SEG10",
+    4,
+    "中景 · 固定镜头",
+    "阿芥笑着一手遮住碗口，侧身把过道让出来。空担钩擦着她袖外过去，她一松手，露出光溜溜的碗底。",
+    "阿芥[笑着撵人]：",
+    "「快揣好。空手走我又不收钱，挑副空担也一样。」"
+   ],
+   [
+    "S30",
+    "SEG10",
+    3,
+    "近景 · 缓推",
+    "石榴把左手里的钱揣进坎肩，笑还挂在脸上，脚步先慢了。她望着东门那只垫旧布的篮子，贴着阿芥的耳朵问了一句。",
+    "石榴[放轻]：",
+    "「哎，师傅的篮子还空着，等谁呢？」"
+   ],
+   [
+    "S31",
+    "SEG11",
+    3,
+    "中景 · 镜头跟随",
+    "阿芥几步赶到东门，伸手去接那只空篮。鲁七自己把篮子搁在门柱脚下，腾出手取了本磨白边的工钱簿。",
+    "阿芥[急着认错]：",
+    "「忘了跟您说，田酥是我请来试路的。」"
+   ],
+   [
+    "S32",
+    "SEG11",
+    4,
+    "特写 · 固定镜头",
+    "鲁七斜托着薄簿，短边搭在东碗口，露出一弯铜光。外页上是头炉的趟钱记号，夹在页边的秃笔还没动。",
+    "鲁七[没抬嗓门]：",
+    "「跟我打个招呼，这趟就算我送的了？」"
+   ],
+   [
+    "S33",
+    "SEG11",
+    4,
+    "近景 · 缓推",
+    "隔着鲁七右肩的双层补布，阿芥盯住外页，手伸到秃笔旁。她忽然抬眼去找师傅的眼睛，朝西棚偏了偏头。",
+    "阿芥[照他教的算]：",
+    "「您教我的，饼送到了就勾第二道。饼到了呀。」"
+   ],
+   [
+    "S34",
+    "SEG12",
+    3,
+    "特写 · 固定镜头",
+    "阿芥把手让开，鲁七用秃笔横划掉外页上头炉那一趟。笔停，他把内页翻平，纸边落在东碗沿上。",
+    "鲁七[停一拍才往下说]：",
+    "「没送这趟，我找谁结？你再往下算。」"
+   ],
+   [
+    "S35",
+    "SEG12",
+    3,
+    "大特写 · 缓推",
+    "俯看簿页，两排各六个深浅不同的指印，纸边以外是东碗里躺平的一文。阿芥的拇指顺着第一排移到行尾，到了第二排却没再数下去。",
+    "阿芥[算到半截放慢]：",
+    "「十二个人的底钱，月底还得照发？」"
+   ],
+   [
+    "S36",
+    "SEG12",
+    5,
+    "近景 · 固定镜头",
+    "鲁七的侧脸和补肩压在左前景，右边露出阿芥的双眼。他把簿子朝她一送，簿角顶偏东碗，钱才沿弧底兜起圈来。阿芥的指尖从纸边伸出去，停在那一文上方。切黑。",
+    "鲁七[等她抬眼]：",
+    "「这一趟我能划。这十二个，你指给我，划谁？」"
+   ]
+  ]
+ ]
+];
+const el = id => document.getElementById(id);
+const view = el("view"), mask = el("mask"), minutes = el("minutes");
+let flip = crypto.getRandomValues(new Uint8Array(1))[0] % 2;
+try {
+  const key = "ep01-blind-v2:" + location.pathname;
+  const prior = sessionStorage.getItem(key);
+  if (prior === "0" || prior === "1") flip = Number(prior);
+  else sessionStorage.setItem(key, String(flip));
+} catch { /* 某些浏览器禁止 file: 页面存储；本页内仍保持同一顺序。 */ }
+const order = {A:flip, B:1-flip};
+const segments = [...new Set(scripts[0].map(shot => shot[1]))];
+segments.forEach((seg, i) => view.add(new Option("第 " + (i+1) + " / " + segments.length + " 段", seg), i));
+view.selectedIndex = 0;
+function add(parent, tag, text, cls="") {
+  const child = document.createElement(tag);
+  child.className = cls;
+  child.textContent = text;
+  parent.append(child);
+  return child;
+}
+function draw() {
+  const pages = el("pages"), range = view.value;
+  const index = segments.indexOf(range);
+  el("prev").disabled = index < 1;
+  el("next").disabled = index < 0 || index === segments.length - 1;
+  pages.replaceChildren();
+  const single = range === "A" || range === "B";
+  for (const seg of index < 0 ? segments : [range]) {
+    const pair = add(pages,"div","","pair" + (single ? " single" : ""));
+    for (const tag of single ? [range] : ["A","B"]) {
+      const article = add(pair,"article","");
+      const heading = add(article,"h2","版本 " + tag);
+      add(heading,"small",seg);
+      for (const [sid, group, seconds, camera, visual, speaker, speech] of scripts[order[tag]]) {
+        if (group !== seg) continue;
+        const shot = add(article,"div","","shot");
+        add(shot,"div",sid+"　"+seconds+" 秒"+(mask.checked ? "" : "　"+camera),"meta");
+        if (!mask.checked) {
+          add(shot,"p",visual);
+          add(shot,"div",speaker,"meta");
+        }
+        add(shot,"p",speech,"line");
+      }
+    }
+  }
+}
+function change(step) {
+  view.selectedIndex += step;
+  draw();
+  document.querySelector("nav").scrollIntoView();
+}
+view.onchange = () => change(0);
+mask.onchange = draw;
+el("prev").onclick = () => change(-1);
+el("next").onclick = () => change(1);
+draw();
+
+const answers = Array(dimensions.length).fill("");
+function validate() {
+  const n = answers.filter(Boolean).length;
+  el("progress").textContent = minutes.validity.valid ? n+" / "+dimensions.length+" 已选" : "用时请填非负数字或留空";
+  el("reveal").disabled = n !== answers.length || !minutes.validity.valid;
+}
+dimensions.forEach((dim,i) => {
+  const row = add(el("votes"),"div","","row");
+  add(row,"strong",dim);
+  const group = add(row,"div","","choices");
+  group.setAttribute("role","radiogroup");
+  group.setAttribute("aria-label",dim);
+  for (const value of ["A","平","B"]) {
+    const label = add(group,"label","");
+    const radio = add(label,"input","");
+    radio.type = "radio";
+    radio.name = "vote"+i;
+    radio.value = value;
+    radio.onchange = () => { answers[i] = value; validate(); };
+    label.append(value);
+  }
+});
+minutes.oninput = validate;
+validate();
+el("reveal").onclick = () => {
+  if (answers.includes("") || !minutes.validity.valid || !el("result").hidden) return;
+  const names = ["原稿","试稿"];
+  const identify = tag => names[order[tag]];
+  const report = ["EP01 · 还烫嘴！ / 单次盲评", "A："+identify("A")+"　B："+identify("B")];
+  answers.forEach((v,i) => report.push(dimensions[i]+"："+(v === "平" ? v : v+"（"+identify(v)+"）")));
+  report.push("实际改稿用时："+(minutes.value ? minutes.value+" 分钟" : "未记录"),"备注："+(el("note").value.trim() || "无"));
+  el("report").value = report.join("\n");
+  document.querySelectorAll("#ballot input,#note,#reveal").forEach(control => control.disabled = true);
+  el("result").hidden = false;
+  el("result").scrollIntoView({block:"center"});
+};
+el("copy").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(el("report").value);
+    el("status").textContent = "已复制";
+  } catch {
+    el("report").select();
+    el("status").textContent = "已选中，请手动复制";
+  }
+};
+el("save").onclick = () => {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([el("report").value],{type:"text/plain;charset=utf-8"}));
+  link.download = "EP01-盲评结果.txt";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+};
+</script>
+</html>

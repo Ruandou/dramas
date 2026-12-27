@@ -325,6 +325,8 @@ MCP 工具本质是 Python CLI 的薄包装。MCP 未启动时，通过 Bash 直
 
 **⚠️ 严禁创建临时提交脚本** — 所有提交必须通过上述 CLI，其内置归档和去重保护。
 
+**角色自动选板**：依 `docs/四视图制作.md`，3b-D 按集、形象登记 `资产/角色制板.yaml`，验收后按文件摘要列入 `accepted`。正式双镜表齐后用 `python3 -B script/board_routing.py EP01 --project-root dramas/<剧名> --strict`（替换集号）复核 G/I/H，导演台 `#routing` 对照镜、段。仅 MiniMax H3 显式 `--auto-boards` 使用，先带 `--dry-run` 核对；不自动发单，不改正式选角和既有门控。
+
 **自动化脚本**：
 - `script/pipeline_episode.py` — 单集流水线自动化
 - `script/local_pipeline.py` — 本地拼接流水线

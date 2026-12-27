@@ -1,0 +1,43 @@
+# 这是格式示例，不是生成授权。设计时另存 资产/四视图.yaml，只保留本项目真实 ID。
+# 主图复用卡片中的基准 Prompt。补角只写不变量和这个面可见的部分，方向/防镜像由规划器补齐。
+assets:
+  PROP-001:
+    name: 桐木匣
+    anchor: Rectangular paulownia box resting closed, one brass clasp and two hinges.
+    views:
+      front: Lock faces the lens, a crescent dent below it.
+      side: Right end grain and one burn mark near the back right corner.
+      back: Two small brass hinges, no second clasp or dent.
+      detail: Tight on the crescent dent, clasp and surrounding grain.
+  CHAR-001-L01:
+    name: 学徒
+    anchor: Short-haired adult woman in a blue cotton jacket with one patch on her anatomical left elbow. Empty hands.
+    views:
+      front: Button placket down centre, worn collar on her left.
+      left: Elbow patch visible just above cuff.
+      right: Plain right sleeve without patch.
+      back: Single rear seam; patch on screen left, no visible face.
+  CHAR-001-L02:
+    name: 学徒·雨后
+    anchor: Same woman, jacket damp and darkened, same left elbow patch. Empty hands.
+    views:
+      front: Water darkens the placket.
+      left: Patch still visible above the damp left cuff.
+      right: No patch on wet right sleeve.
+      back: Single rear seam, wet collar and hem.
+  SCENE-001:
+    name: 木工房
+    anchor: Fixed eye height by the southern doorway facing north, east window is the only light. Empty workroom, no loose tools.
+    views:
+      main: North wall workbench bolted to floor, window at frame right.
+      left: West wall of horizontal pine boards; bench ends on frame right.
+      right: Eastern six-pane window with a chipped lower sill. Bench ends at frame left.
+      reverse: South doorway open to stone passage; east window now to left.
+    # 可选：指定移机而非原地转头；每个机位只定义一次，状态变体继承。
+    stations:
+      reverse: At the north workbench looking south toward the same doorway.
+    # 可选 props：仅固定陈设可入场景，仅给看得到且写明接触面的角度传图。情节道具不入底图。
+    # props:
+    #   PROP-002: {contact: Iron lamp bracket bolted to east jamb, visible: [right, reverse]}
+  SCENE-001-night:
+    delta: Moonlight from the same east window replaces daylight. No change of geometry or camera.

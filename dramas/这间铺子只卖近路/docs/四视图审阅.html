@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>《这间铺子只卖近路》四视图审阅</title><style>
+*{box-sizing:border-box}
+:root{color:#203936;background:#f2f1eb;font:15px/1.6 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+body{max-width:1340px;margin:auto;padding:24px 3vw 56px}
+h1,h2{font-family:"Songti SC","Noto Serif CJK SC",serif;line-height:1.25;margin:0}
+h1{font-size:clamp(25px,3vw,36px)}h2{font-size:24px}
+a{color:#225d59;text-underline-offset:4px}p{margin:7px 0}
+header,.heading,nav,.metrics,figcaption{display:flex;flex-wrap:wrap;align-items:center;gap:9px 14px}
+header{border-top:3px solid #225d59;padding-block:18px;justify-content:space-between}
+header p{margin:0;color:#4e625c;font-size:14px}
+.metrics{font-weight:600;gap:18px}.metrics b{font:600 25px/1.2 ui-monospace,monospace;display:block}
+.ready{color:#176257}.missing{color:#875921}.pending{color:#335994}.error{color:#aa352b}
+nav{position:sticky;top:0;z-index:1;background:#203936;border-radius:6px;padding:12px;color:white;font-size:14px}
+select,input{font:inherit;border:0;border-radius:4px;padding:6px;background:#fffef9;color:#203936;max-width:100%}
+input[type=search]{width:190px}nav a{color:inherit;margin-left:auto}label{cursor:pointer}
+article{background:#fffefb;margin:20px 0;padding:22px;border:1px solid #dadcd4;border-radius:6px;scroll-margin-top:80px}
+article:target{border-color:#225d59}
+.heading small,.camera{color:#225d59;background:#e7f0ea;padding:3px 7px}
+.heading a,.refs span,small{font:13px/1.55 ui-monospace,monospace}
+.heading span{margin-left:auto;font-size:14px}.heading strong{margin-right:10px}
+.note,footer{font-size:14px;color:#50655e}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:18px}
+.large .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+figure{margin:0;display:flex;flex-direction:column;overflow-wrap:anywhere;font-size:14px}
+figcaption{border-top:1px solid #ced3cc;padding:10px 0;gap:6px;font-weight:600}
+figcaption b{margin-left:auto;font-size:13px}figcaption small{color:#67736b}
+.frame{position:relative;display:grid;place-items:center;background:#f3f2ed;aspect-ratio:var(--ratio);width:100%;margin-bottom:6px}
+.frame img{position:absolute;width:100%;height:100%;object-fit:contain}
+.frame span{position:absolute;right:5px;bottom:5px;padding:3px 6px;font-size:12px;background:#203936e6;color:#fff;border-radius:3px}
+.blank{border:1px dashed #c7c9be;align-content:center;color:#59645d;padding:6px;text-align:center}
+.blank small{margin-top:8px;font-size:12px}.camera{font-size:13px}
+.refs{margin-top:auto;padding-top:10px;border-top:1px solid #e5e6df;color:#50655e;font-size:13px}
+.refs span{display:block}footer{margin-top:18px}
+.places{font:13px/1.6 ui-monospace,monospace;color:#77766e}.places span{display:block;color:#24574f;background:#edf3ec;padding:4px 8px}
+@media(max-width:940px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}nav{position:static}nav label{display:none}article{scroll-margin-top:10px}}
+@media(max-width:600px){body{padding:10px}article{padding:12px}.grid{gap:12px}.heading{gap:8px}
+figcaption small{display:none}.metrics{gap:10px;font-size:13px}nav input[type=search]{width:100%}.frame span{font-size:11px}}
+@media print{nav{display:none}article{break-inside:avoid}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style></head>
+<body id="top" style="--ratio:9/16">
+<header><h1>《这间铺子只卖近路》四视图审阅</h1><div class="metrics"><span><b>76</b>计划图位</span><span class="ready"><b>19</b>已登记</span><span class="missing"><b>38</b>未生成</span><span class="pending"><b>0</b>待登记</span><span class="error"><b>0</b>异常</span><span class="pending"><b>19</b>本地审片</span></div>
+<p>19 组 · 9:16　登记仅表示文件与登记表相符，不代表视觉验收通过。空位保留设计，点击实图查看原件。</p><a href="EP01_导演台.html">← 返回 EP01 导演台</a><p>EP01 全集选图预案 · 36 镜 / 12 段　去重 48 张，正式登记缺 31 张（分段直接缺 19 张），异常 0 张。仅表示本集需求，不改变整组验收要求。</p><p class="pending">本页分段选图可看 29/29。本地补角 19 张仅供审片，不计入登记、依赖和正式放行。</p></header>
+<nav aria-label="筛选资产">
+<select id="kind" aria-label="类别"><option value="">全部类别</option><option value="looks">角色</option><option value="scenes">场景</option><option value="props">道具</option></select>
+<select id="status" aria-label="图位状态"><option value="">全部状态</option><option value="ready">已登记</option><option value="missing">未生成</option><option value="pending">待登记</option><option value="error">异常</option><option value="deps">依赖缺口</option><option value="seg">分段直接引用</option><option value="local">本地审片</option></select>
+<input id="search" type="search" placeholder="输入 ID 或名称" aria-label="输入 ID 或名称">
+<label><input id="large" type="checkbox"> 2 × 2 大图</label><output id="count" aria-live="polite"></output>
+<a href="#top">回到顶部 ↑</a></nav>
+<main><p id="empty" hidden>没有匹配的资产，请调整筛选条件。</p>
+<article id="CHAR-001-L01" data-kind="looks" data-states="local missing ready seg">
+<div class="heading"><small>角色</small><h2>阿芥</h2><a href="#CHAR-001-L01">CHAR-001-L01</a>
+<span>本地审片 1 · 已登记 1 / 4</span></div>
+<p class="note">按角色自身分左右。正面时左侧在画右，背面时在画左。核对脸型、发结、缝线和鞋履。</p>
+<p><strong>识别锚点</strong>　Lean 28-year-old shopkeeper. Green kerchief knotted behind, grey brown fitted cross-collar jacket, dark trousers and straw sandals. Empty hands.</p>
+<div class="grid"><figure data-view="CHAR-001-L01">
+<figcaption>正面 <small>front</small><b class="ready">已登记</b></figcaption>
+<a class="frame" href="../assets/looks/CHAR-001-L01.png" target="_blank" rel="noopener">
+<img loading="lazy" src="../assets/looks/CHAR-001-L01.png" alt="CHAR-001-L01 正面"><span>941 × 1672 · 查看原图 ↗</span></a><div class="places"><span>7 镜　S10 · S13 · S17 · S18 · S23 · S28 · S36</span><span>5 段　SEG04 · SEG05 · SEG06 · SEG08 · SEG12</span></div><p>Preserve her scarf line, both hands and flat left hip sash knot.</p>
+<div class="refs">参考依赖 · 无</div>
+</figure><figure data-view="CHAR-001-L01-v-left">
+<figcaption>本人左侧 <small>left</small><b class="pending">本地审片 · 未登记</b></figcaption>
+<a class="frame" href="EP01_补角/CHAR-001-L01-v-left.png" target="_blank" rel="noopener">
+<img loading="lazy" src="EP01_补角/CHAR-001-L01-v-left.png" alt="CHAR-001-L01-v-left 本人左侧"><span>941 × 1672 · 查看原图 ↗</span></a><div class="places"><span>8 镜　S04 · S12 · S19 · S21 · S29 · S33 · S34 · S35</span><span>4 段　SEG02 · SEG07 · SEG10 · SEG11</span></div><p class="error">小于交付尺寸 1600×2848</p><p>Left hip knot and two short sash tails visible; thumb callus at the near hand.</p>
+<div class="refs">参考依赖<span class="ready">CHAR-001-L01 · 已登记</span></div>
+</figure><figure data-view="CHAR-001-L01-v-right">
+<figcaption>本人右侧 <small>right</small><b class="missing">未生成</b></figcaption>
+<div class="frame blank">未生成<small>CHAR-001-L01-v-right.png</small></div><div class="places">本集未选用</div><p>Right hip plain. Scarf knot barely clears the nape, not a second sash.</p>
+<div class="refs">参考依赖<span class="ready">CHAR-001-L01 · 已登记</span></div>
+</figure><figure data-view="CHAR-001-L01-v-back">
+<figcaption>背面 <small>back</small><b class="missing">未生成</b></figcaption>
+<div class="frame blank">未生成<small>CHAR-001-L01-v-back.png</small></div><div class="places"><span>5 镜　S05 · S15 · S16 · S30 · S31</span></div><p>Back knot centered below the covered bun, small pointed green tails; plain shoulder seam.</p>
+<div class="refs">参考依赖<span class="ready">CHAR-001-L01 · 已登记</span></div>
+</figure></div>
+</article>
+<article id="CHAR-002-L01" data-kind="looks" data-states="local missing ready seg">
+<div class="heading"><small>角色</small><h2>鲁七</h2><a href="#CHAR-002-L01">CHAR-002-L01</a>
+<span>本地审片 1 · 已登记 1 / 4</span></div>
+<p class="note">按角色自身分左右。正面时左侧在画右，背面时在画左。核对脸型、发结、缝线和鞋履。</p>
+<p><strong>识别锚点</strong>　Broad older porter; greying hair in a topknot, high anatomical right shoulder with two layers of brown repair cloth. Empty hands.</p>
+<div class="grid"><figure data-view="CHAR-002-L01">
+<figcaption>正面 <small>front</small><b class="ready">已登记</b></figcaption>
+<a class="frame" href="../assets/looks/CHAR-002-L01.png" target="_blank" rel="noopener">
+<img loading="lazy" src="../assets/looks/CHAR-002-L01.png" alt="CHAR-002-L01 正面"><span>940 × 1672 · 查看原图 ↗</span></a><div class="places"><span>5 镜　S01 · S03 · S06 · S10 · S31</span><span>2 段　SEG01 · SEG02</span></div><p>Right shoulder patch at screen left. Brown waist sash tied on his left.</p>
+<div class="refs">参考依赖 · 无</div>
+</figure><figure data-view="CHAR-002-L01-v-left">
+<figcaption>本人左侧 <small>left</small><b class="missing">未生成</b></figcaption>
+<div class="frame blank">未生成<small>CHAR-002-L01-v-left.png</small></div><div class="places">本集未选用</div><p>Unpatched left shoulder nearest lens, exposed sash ends; no false second patch.</p>
+<div class="refs">参考依赖<span class="ready">CHAR-002-L01 · 已登记</span></div>
+</figure><figure data-view="CHAR-002-L01-v-right">
+<figcaption>本人右侧 <small>right</small><b class="pending">本地审片 · 未登记</b></figcaption>
+<a class="frame" href="EP01_补角/CHAR-002-L01-v-right.png" target="_blank" rel="noopener">
+<img loading="lazy" src="EP01_补角/CHAR-002-L01-v-right.png" alt="CHAR-002-L01-v-right 本人右侧"><span>940 × 1672 · 查看原图 ↗</span></a><div class="places"><span>6 镜　S11 · S12 · S32 · S33 · S34 · S35</span><span>3 段　SEG04 · SEG11 · SEG12</span></div><p class="error">小于交付尺寸 1600×2848</p><p>Two stitched overlapping hems on the high right shoulder; deep eye crease.</p>
+<div class="refs">参考依赖<span class="ready">CHAR-002-L01 · 已登记</span></div>
+</figure><figure data-view="CHAR-002-L01-v-back">
+<figcaption>背面 <small>back</small><b class="missing">未生成</b></figcaption>
+<div class="frame blank">未生成<small>CHAR-002-L01-v-back.png</small></div><div class="places"><span>1 镜　S36</span></div><p>Show the repair crossing onto his right shoulder blade on screen right. Narrow nape under topknot.</p>
+<div class="refs">参考依赖<span class="ready">CHAR-002-L01 · 已登记</span></div>
+</figure></div>
+</article>
+<article id="CHAR-003-L01" data-kind="looks" data-states="local missing ready seg">
+<div class="heading"><small>角色</small><h2>田酥</h2><a href="#CHAR-003-L01">CHAR-003-L01</a>
+<span>本地审片 2 · 已登记 1 / 4</span></div>
+<p class="note">按角色自身分左右。正面时左侧在画右，背面时在画左。核对脸型、发结、缝线和鞋履。</p>
+<p><strong>识别锚点</strong>　Round-faced baker. Tight dark bun, brown jacket, both cuffs rolled, flour on an unbleached waist apron over brown trousers. Empty hands.</p>
+<div class="grid"><figure data-view="CHAR-003-L01">
+<figcaption>正面 <small>front</small><b class="ready">已登记</b></figcaption>
+<a class="frame" href="../assets/looks/CHAR-003-L01.png" target="_blank" rel="noopener">
+<img loading="lazy" src="../assets/looks/CHAR-003-L01.png" alt="CHAR-003-L01 正面"><span>941 × 1672 · 查看原图 ↗</span></a><div class="places"><span>2 镜　S06 · S08</span><span>1 段　SEG03</span></div><p>Apron panel centered. Keep eyebrow flour on the same side as the approved portrait.</p>
+<div class="refs">参考依赖 · 无</div>
+</figure><figure data-view="CHAR-003-L01-v-left">
+<figcaption>本人左侧 <small>left</small><b class="missing">未生成</b></figcaption>
+<div class="frame blank">未生成<small>CHAR-003-L01-v-left.png</small></div><div class="places">本集未选用</div><p>Left cuff and apron edge meet at waist; tie returns along the hip.</p>
+<div class="refs">参考依赖<span class="ready">CHAR-003-L01 · 已登记</span></div>
+</figure><figure data-view="CHAR-003-L01-v-right">
+<figcaption>本人右侧 <small>right</small><b class="pending">本地审片 · 未登记</b></figcaption>
+<a class="frame" href="EP01_补角/CHAR-003-L01-v-right.png" target="_blank" rel="noopener">
+<img loading="lazy" src="EP01_补角/CHAR-003-L01-v-right.png" alt="CHAR-003-L01-v-right 本人右侧"><span>941 × 1672 · 查看原图 ↗</span></a><div class="places"><span>2 镜　S01 · S03</span><span>1 段　SEG01</span></div><p class="error">小于交付尺寸 1600×2848</p><p>Faint flour ring on right cuff, no second apron panel.</p>
+<div class="refs">参考依赖<span class="ready">CHAR-003-L01 · 已登记</span></div>
+</figure><figure data-view="CHAR-003-L01-v-back">
+<figcaption>背面 <small>back</small><b class="pending">本地审片 · 未登记</b></figcaption>
+<a class="frame" href="EP01_补角/CHAR-003-L01-v-back.png" target="_blank" rel="noopener">
+<img loading="lazy" src="EP01_补角/CHAR-003-L01-v-back.png" alt="CHAR-003-L01-v-back 背面"><span>941 × 1672 · 查看原图 ↗</span></a><div class="places"><span>3 镜　S02 · S04 · S05</span><span>1 段　SEG02</span></div><p class="error">小于交付尺寸 1600×2848</p><p>Show two thin apron bands knotted above the small of the back, short ends, no white panel at rear; compact bun.</p>
+<div class="refs">参考依赖<span class="ready">CHAR-003-L01 · 已登记</span></div>
+</figure></div>
+</article>
+<article id="CHAR-004-L01" data-kind="looks" data-states="local missing ready seg">
+<div class="heading"><small>角色</small><h2>石榴</h2><a href="#CHAR-004-L01">CHAR-004-L01</a>
+<span>本地审片 1 · 已登记 1 / 4</span></div>
+<p class="note">按角色自身分左右。正面时左侧在画右，背面时在画左。核对脸型、发结、缝线和鞋履。</p>
+<p><strong>识别锚点</strong>　Young porter, low tied hair, strong arms, ochre sleeveless vest on grey hemp shirt. One dark pad UNDER anatomical right shoulder only. Empty hands.</p>
+<div class="grid"><figure data-view="CHAR-004-L01">
+<figcaption>正面 <small>front</small><b class="ready">已登记</b></figcaption>
+<a class="frame" href="../assets/looks/CHAR-004-L01.png" target="_blank" rel="noopener">
+<img loading="lazy" src="../assets/looks/CHAR-004-L01.png" alt="CHAR-004-L01 正面"><span>941 × 1672 · 查看原图 ↗</span></a><div class="places"><span>2 镜　S25 · S30</span></div><p>Single dark worn edge by right armhole on frame left; plain cord at waist.</p>
+<div class="refs">参考依赖 · 无</div>
+</figure><figure data-view="CHAR-004-L01-v-left">
+<figcaption>本人左侧 <small>left</small><b class="missing">未生成</b></figcaption>
+<div class="frame blank">未生成<small>CHAR-004-L01-v-left.png</small></div><div class="places">本集未选用</div><p>Plain left armhole. Vest slit at hip and a low unbleached hair tie.</p>
+<div class="refs">参考依赖<span class="ready">CHAR-004-L01 · 已登记</span></div>
+</figure><figure data-view="CHAR-004-L01-v-right">
+<figcaption>本人右侧 <small>right</small><b class="pending">本地审片 · 未登记</b></figcaption>
+<a class="frame" href="EP01_补角/CHAR-004-L01-v-right.png" target="_blank" rel="noopener">
+<img loading="lazy" src="EP01_补角/CHAR-004-L01-v-right.png" alt="CHAR-004-L01-v-right 本人右侧"><span>941 × 1672 · 查看原图 ↗</span></a><div class="places"><span>12 镜　S13 · S14 · S15 · S16 · S18 · S19 · S20 · S22 · S23 · S26 · S27 · S28</span><span>6 段　SEG05 · SEG06 · SEG07 · SEG08 · SEG09 · SEG10</span></div><p class="error">小于交付尺寸 1600×2848</p><p>Charcoal pad shows at the upper right armhole, no loose belt over it.</p>
+<div class="refs">参考依赖<span class="ready">CHAR-004-L01 · 已登记</span></div>
+</figure><figure data-view="CHAR-004-L01-v-back">
+<figcaption>背面 <small>back</small><b class="missing">未生成</b></figcaption>
+<div class="frame blank">未生成<small>CHAR-004-L01-v-back.png</small></div><div class="places"><span>1 镜　S24</span></div><p>Hair bundle falls down centre. Right armhole visibly thicker, no second pad or equipment.</p>
+<div class="refs">参考依赖<span class="ready">CHAR-004-L01 · 已登记</span></div>
+</figure></div>
+</article>
+<article id="CHAR-GRP-01-L01" data-kind="looks" data-states="local missing ready seg">
+<div class="heading"><small>角色</small><h2>收饼茶客</h2><a href="#CHAR-GRP-01-L01">CHAR-GRP-01-L01</a>
+<span>本地审片 2 · 已登记 1 / 4</span></div>
+<p class="note">按角色自身分左右。正面时左侧在画右，背面时在画左。核对脸型、发结、缝线和鞋履。</p>
+<p><strong>识别锚点</strong>　Broad smiling man around forty, small topknot, wheat grey ankle robe, brown sash tied on anatomical left. Empty hands.</p>
+<div class="grid"><figure data-view="CHAR-GRP-01-L01">
+<figcaption>正面 <small>front</small><b class="ready">已登记</b></figcaption>
+<a class="frame" href="../assets/looks/CHAR-GRP-01-L01.png" target="_blank" rel="noopener">
+<img loading="lazy" src="../assets/looks/CHAR-GRP-01-L01.png" alt="CHAR-GRP-01-L01 正面"><span>941 × 1672 · 查看原图 ↗</span></a><div class="places"><span>1 镜　S07</span></div><p>Broad robe tapers over black shoes. Flat knot on screen right.</p>
+<div class="refs">参考依赖 · 无</div>
+</figure><figure data-view="CHAR-GRP-01-L01-v-left">
+<figcaption>本人左侧 <small>left</small><b class="missing">未生成</b></figcaption>
+<div class="frame blank">未生成<small>CHAR-GRP-01-L01-v-left.png</small></div><div class="places"><span>1 镜　S09</span></div><p>Knot, hem overlap and cloth shoe visible; no purse.</p>
+<div class="refs">参考依赖<span class="ready">CHAR-GRP-01-L01 · 已登记</span></div>
+</figure><figure data-view="CHAR-GRP-01-L01-v-right">
+<figcaption>本人右侧 <small>right</small><b class="pending">本地审片 · 未登记</b></figcaption>
+<a class="frame" href="EP01_补角/CHAR-GRP-01-L01-v-right.png" target="_blank" rel="noopener">
+<img loading="lazy" src="EP01_补角/CHAR-GRP-01-L01-v-right.png" alt="CHAR-GRP-01-L01-v-right 本人右侧"><span>941 × 1672 · 查看原图 ↗</span></a><div class="places"><span>1 镜　S08</span><span>1 段　SEG03</span></div><p class="error">小于交付尺寸 1600×2848</p><p>Bare side of the belt and smooth robe side seam.</p>
+<div class="refs">参考依赖<span class="ready">CHAR-GRP-01-L01 · 已登记</span></div>
+</figure><figure data-view="CHAR-GRP-01-L01-v-back">
+<figcaption>背面 <small>back</small><b class="pending">本地审片 · 未登记</b></figcaption>
+<a class="frame" href="EP01_补角/CHAR-GRP-01-L01-v-back.png" target="_blank" rel="noopener">
+<img loading="lazy" src="EP01_补角/CHAR-GRP-01-L01-v-back.png" alt="CHAR-GRP-01-L01-v-back 背面"><span>941 × 1672 · 查看原图 ↗</span></a><div class="places"><span>1 镜　S06</span><span>1 段　SEG02</span></div><p class="error">小于交付尺寸 1600×2848</p><p>Single topknot, brown belt crosses the lower back in one line.</p>
+<div class="refs">参考依赖<span class="ready">CHAR-GRP-01-L01 · 已登记</span></div>
+</figure></div>
+</article>
+<article id="CHAR-GRP-02-L01" data-kind="looks" data-states="local missing ready seg">
+<div class="heading"><small>角色</small><h2>收茶货主</h2><a href="#CHAR-GRP-02-L01">CHAR-GRP-02-L01</a>
+<span>本地审片 2 · 已登记 1 / 4</span></div>
+<p class="note">按角色自身分左右。正面时左侧在画右，背面时在画左。核对脸型、发结、缝线和鞋履。</p>
+<p><strong>识别锚点</strong>　Upright woman in her thirties, smoky blue short jacket with even cuffs and pale sash on anatomical left, slate trousers, neat high bun. Empty hands.</p>
+<div class="grid"><figure data-view="CHAR-GRP-02-L01">
+<figcaption>正面 <small>front</small><b class="ready">已登记</b></figcaption>
+<a class="frame" href="../assets/looks/CHAR-GRP-02-L01.png" target="_blank" rel="noopener">
+<img loading="lazy" src="../assets/looks/CHAR-GRP-02-L01.png" alt="CHAR-GRP-02-L01 正面"><span>941 × 1672 · 查看原图 ↗</span></a><div class="places">本集未选用</div><p>Slightly raised left brow, sash ends on screen right.</p>
+<div class="refs">参考依赖 · 无</div>
+</figure><figure data-view="CHAR-GRP-02-L01-v-left">
+<figcaption>本人左侧 <small>left</small><b class="pending">本地审片 · 未登记</b></figcaption>
+<a class="frame" href="EP01_补角/CHAR-GRP-02-L01-v-left.png" target="_blank" rel="noopener">
+<img loading="lazy" src="EP01_补角/CHAR-GRP-02-L01-v-left.png" alt="CHAR-GRP-02-L01-v-left 本人左侧"><span>941 × 1672 · 查看原图 ↗</span></a><div class="places"><span>3 镜　S25 · S26 · S27</span><span>1 段　SEG09</span></div><p class="error">小于交付尺寸 1600×2848</p><p>Left sash tails and raised brow on near side, sleeves at wrist.</p>
+<div class="refs">参考依赖<span class="ready">CHAR-GRP-02-L01 · 已登记</span></div>
+</figure><figure data-view="CHAR-GRP-02-L01-v-right">
+<figcaption>本人右侧 <small>right</small><b class="missing">未生成</b></figcaption>
+<div class="frame blank">未生成<small>CHAR-GRP-02-L01-v-right.png</small></div><div class="places">本集未选用</div><p>Continuous pale waist band without tails on near side.</p>
+<div class="refs">参考依赖<span class="ready">CHAR-GRP-02-L01 · 已登记</span></div>
+</figure><figure data-view="CHAR-GRP-02-L01-v-back">
+<figcaption>背面 <small>back</small><b class="pending">本地审片 · 未登记</b></figcaption>
+<a class="frame" href="EP01_补角/CHAR-GRP-02-L01-v-back.png" target="_blank" rel="noopener">
+<img loading="lazy" src="EP01_补角/CHAR-GRP-02-L01-v-back.png" alt="CHAR-GRP-02-L01-v-back 背面"><span>941 × 1672 · 查看原图 ↗</span></a><div class="places"><span>2 镜　S21 · S24</span><span>2 段　SEG07 · SEG08</span></div><p class="error">小于交付尺寸 1600×2848</p><p>Tight bun and short jacket hem, unbroken blue back; knot remains on left hip.</p>
+<div class="refs">参考依赖<span class="ready">CHAR-GRP-02-L01 · 已登记</span></div>
+</figure></div>
+</article>
+<article id="SCENE-001" data-kind="scenes" data-states="local ready seg">
+<div class="heading"><small>场景</small><h2>双门小铺</h2><a href="#SCENE-001">SCENE-001</a>
+<span>本地审片 3 · 已登记 1 / 4</span></div>
+<p class="note">按机位核对门窗、光向与固定陈设。场景保持无人、无人脸，不带情节道具。</p>
+<p><strong>空间锚点</strong>　At the east threshold just outside the shallow shop, shoulder height, looking west, dawn sun from east. South door leaves, north jamb iron hooks. Two pale east lintel patches and one dark west peg, three to four paces apart. Do not add bowls or a rack.</p>
+<div class="grid"><figure data-view="SCENE-001">
+<figcaption>主机位 <small>main</small><b class="ready">已登记</b></figcaption>
+<a class="frame" href="../assets/scenes/SCENE-001.png" target="_blank" rel="noopener">
+<img loading="lazy" src="../assets/scenes/SCENE-001.png" alt="SCENE-001 主机位"><span>941 × 1672 · 查看原图 ↗</span></a><div class="places"><span>8 镜　S04 · S05 · S19 · S20 · S21 · S24 · S28 · S29</span><span>4 段　SEG02 · SEG07 · SEG08 · SEG10</span></div><p>West along the door axis: south leaf at left and both hooks to the right; tea eave beyond west door.</p>
+<div class="refs">参考依赖 · 无</div>
+</figure><figure data-view="SCENE-001-v-left">
+<figcaption>左向 <small>left</small><b class="pending">本地审片 · 未登记</b></figcaption>
+<a class="frame" href="EP01_补角/SCENE-001-v-left.png" target="_blank" rel="noopener">
+<img loading="lazy" src="EP01_补角/SCENE-001-v-left.png" alt="SCENE-001-v-left 左向"><span>941 × 1672 · 查看原图 ↗</span></a><div class="places"><span>6 镜　S14 · S15 · S16 · S17 · S18 · S23</span><span>2 段　SEG05 · SEG06</span></div><p class="error">小于交付尺寸 1600×2848</p><p class="camera">指定机位 · Inside the east threshold, sight south at the folded door leaf, looking along the storage strip.</p><p>South wall. East opening at frame left, open leaf rests along south wall, empty floor strip for a folding rack.</p>
+<div class="refs">参考依赖<span class="ready">SCENE-001 · 已登记</span></div>
+</figure><figure data-view="SCENE-001-v-right">
+<figcaption>右向 <small>right</small><b class="pending">本地审片 · 未登记</b></figcaption>
+<a class="frame" href="EP01_补角/SCENE-001-v-right.png" target="_blank" rel="noopener">
+<img loading="lazy" src="EP01_补角/SCENE-001-v-right.png" alt="SCENE-001-v-right 右向"><span>941 × 1672 · 查看原图 ↗</span></a><div class="places"><span>6 镜　S22 · S32 · S33 · S34 · S35 · S36</span><span>2 段　SEG11 · SEG12</span></div><p class="error">小于交付尺寸 1600×2848</p><p class="camera">指定机位 · Inside the east threshold, sight north across the north jamb and its iron bowl hook.</p><p>North wall. East opening at frame right, north jamb with empty iron hook, worn plaster recedes to the left.</p>
+<div class="refs">参考依赖<span class="ready">SCENE-001 · 已登记</span></div>
+</figure><figure data-view="SCENE-001-v-reverse">
+<figcaption>反打 <small>reverse</small><b class="pending">本地审片 · 未登记</b></figcaption>
+<a class="frame" href="EP01_补角/SCENE-001-v-reverse.png" target="_blank" rel="noopener">
+<img loading="lazy" src="EP01_补角/SCENE-001-v-reverse.png" alt="SCENE-001-v-reverse 反打"><span>941 × 1672 · 查看原图 ↗</span></a><div class="places"><span>7 镜　S06 · S10 · S11 · S12 · S13 · S30 · S31</span><span>1 段　SEG04</span></div><p class="error">小于交付尺寸 1600×2848</p><p class="camera">指定机位 · Move the camera to the WEST threshold. Look EAST through the entire passage toward the bakery, not east from the main camera.</p><p>Near dark square peg above camera at west end. Far east pale lintel patches bracket the bakery. Hooks to frame left, folded door leaves to right; no bowl, rack or passing load.</p>
+<div class="refs">参考依赖<span class="ready">SCENE-001 · 已登记</span></div>
+</figure></div>
+</article>
+<article id="SCENE-002" data-kind="scenes" data-states="missing ready seg">
+<div class="heading"><small>场景</small><h2>东口饼炉</h2><a href="#SCENE-002">SCENE-002</a>
+<span> 已登记 1 / 4</span></div>
+<p class="note">按机位核对门窗、光向与固定陈设。场景保持无人、无人脸，不带情节道具。</p>
+<p><strong>空间锚点</strong>　Fixed shoulder height on east bakery apron looking west-southwest toward the patched lintel. Oven and counter are on the north edge of the clear passage. Dawn light from east. No tools, loose baskets, dishes or food.</p>
+<div class="grid"><figure data-view="SCENE-002">
+<figcaption>主机位 <small>main</small><b class="ready">已登记</b></figcaption>
+<a class="frame" href="../assets/scenes/SCENE-002.png" target="_blank" rel="noopener">
+<img loading="lazy" src="../assets/scenes/SCENE-002.png" alt="SCENE-002 主机位"><span>941 × 1672 · 查看原图 ↗</span></a><div class="places"><span>2 镜　S01 · S03</span><span>1 段　SEG01</span></div><p>West-southwest. Square masonry firebox and counter on right, double door axis beyond on left.</p>
+<div class="refs">参考依赖 · 无</div>
+</figure><figure data-view="SCENE-002-v-left">
+<figcaption>左向 <small>left</small><b class="missing">未生成</b></figcaption>
+<div class="frame blank">未生成<small>SCENE-002-v-left.png</small></div><div class="places">本集未选用</div><p class="camera">主机位原地转向 · 90°</p><p>South-southeast, open stone path under end rafter, low plaster shop wall, shallow side light. No second hearth.</p>
+<div class="refs">参考依赖<span class="ready">SCENE-002 · 已登记</span></div>
+</figure><figure data-view="SCENE-002-v-right">
+<figcaption>右向 <small>right</small><b class="missing">未生成</b></figcaption>
+<div class="frame blank">未生成<small>SCENE-002-v-right.png</small></div><div class="places"><span>1 镜　S02</span></div><p class="camera">主机位原地转向 · 90°</p><p>North-northwest across the worn counter toward the original stove wall, soot above the firebox, single supporting post.</p>
+<div class="refs">参考依赖<span class="ready">SCENE-002 · 已登记</span></div>
+</figure><figure data-view="SCENE-002-v-reverse">
+<figcaption>反打 <small>reverse</small><b class="missing">未生成</b></figcaption>
+<div class="frame blank">未生成<small>SCENE-002-v-reverse.png</small></div><div class="places">本集未选用</div><p class="camera">主机位原地转向 · 180°</p><p>East-northeast toward the alley behind the baker, morning glare filtered by roof beams, oven wall recedes along frame left.</p>
+<div class="refs">参考依赖<span class="ready">SCENE-002 · 已登记</span></div>
+</figure></div>
+</article>
+<article id="SCENE-003" data-kind="scenes" data-states="local missing ready seg">
+<div class="heading"><small>场景</small><h2>西口茶棚</h2><a href="#SCENE-003">SCENE-003</a>
+<span>本地审片 1 · 已登记 1 / 4</span></div>
+<p class="note">按机位核对门窗、光向与固定陈设。场景保持无人、无人脸，不带情节道具。</p>
+<p><strong>空间锚点</strong>　Just inside west tea eave looking east, post and bare elm table to the north; one empty flag peg, parallel drip line and clear public crossing. East sunlight. No flag or loose crockery.</p>
+<div class="grid"><figure data-view="SCENE-003">
+<figcaption>主机位 <small>main</small><b class="ready">已登记</b></figcaption>
+<a class="frame" href="../assets/scenes/SCENE-003.png" target="_blank" rel="noopener">
+<img loading="lazy" src="../assets/scenes/SCENE-003.png" alt="SCENE-003 主机位"><span>941 × 1672 · 查看原图 ↗</span></a><div class="places"><span>3 镜　S08 · S09 · S25</span><span>1 段　SEG03</span></div><p>East. Table corner on frame left under eave, handoff space on right, dark square peg on west lintel across street.</p>
+<div class="refs">参考依赖 · 无</div>
+</figure><figure data-view="SCENE-003-v-left">
+<figcaption>左向 <small>left</small><b class="missing">未生成</b></figcaption>
+<div class="frame blank">未生成<small>SCENE-003-v-left.png</small></div><div class="places"><span>1 镜　S07</span></div><p class="camera">主机位原地转向 · 90°</p><p>North. Bare table close, north eave post and peg at frame right by drip line, road along right edge.</p>
+<div class="refs">参考依赖<span class="ready">SCENE-003 · 已登记</span></div>
+</figure><figure data-view="SCENE-003-v-right">
+<figcaption>右向 <small>right</small><b class="pending">本地审片 · 未登记</b></figcaption>
+<a class="frame" href="EP01_补角/SCENE-003-v-right.png" target="_blank" rel="noopener">
+<img loading="lazy" src="EP01_补角/SCENE-003-v-right.png" alt="SCENE-003-v-right 右向"><span>941 × 1672 · 查看原图 ↗</span></a><div class="places"><span>2 镜　S26 · S27</span><span>1 段　SEG09</span></div><p class="error">小于交付尺寸 1600×2848</p><p class="camera">主机位原地转向 · 90°</p><p>South along the unobstructed delivery strip, drip edge to left, plain low side wall to right.</p>
+<div class="refs">参考依赖<span class="ready">SCENE-003 · 已登记</span></div>
+</figure><figure data-view="SCENE-003-v-reverse">
+<figcaption>反打 <small>reverse</small><b class="missing">未生成</b></figcaption>
+<div class="frame blank">未生成<small>SCENE-003-v-reverse.png</small></div><div class="places">本集未选用</div><p class="camera">主机位原地转向 · 180°</p><p>West, plaster rear of tea booth shaded below dark beam ends; bare table ends on frame right. No entrance into the paired shop.</p>
+<div class="refs">参考依赖<span class="ready">SCENE-003 · 已登记</span></div>
+</figure></div>
+</article>
+<article id="PROP-001" data-kind="props" data-states="missing ready seg">
+<div class="heading"><small>道具</small><h2>门碗与铜钱</h2><a href="#PROP-001">PROP-001</a>
+<span> 已登记 1 / 4</span></div>
+<p class="note">只动相机，不翻转实物。核对材质、接缝、缺角与磨损；画面不得出现手或人脸。</p>
+<p><strong>识别锚点</strong>　Shallow hammered copper bowl. Single rear lug and iron rivet, ONE loose square-hole coin remains outside on silk, empty inside.</p>
+<div class="grid"><figure data-view="PROP-001">
+<figcaption>主视图 <small>front</small><b class="ready">已登记</b></figcaption>
+<a class="frame" href="../assets/props/PROP-001.png" target="_blank" rel="noopener">
+<img loading="lazy" src="../assets/props/PROP-001.png" alt="PROP-001 主视图"><span>941 × 1672 · 查看原图 ↗</span></a><div class="places"><span>7 镜　S20 · S21 · S22 · S28 · S29 · S32 · S36</span><span>5 段　SEG07 · SEG08 · SEG10 · SEG11 · SEG12</span></div><p>Rubbed lip surrounds bare bowl floor, coin lies separately.</p>
+<div class="refs">参考依赖 · 无</div>
+</figure><figure data-view="PROP-001-v-side">
+<figcaption>侧面 <small>side</small><b class="missing">未生成</b></figcaption>
+<div class="frame blank">未生成<small>PROP-001-v-side.png</small></div><div class="places">本集未选用</div><p>Show wall thickness in profile and the rear tab clear of the rim.</p>
+<div class="refs">参考依赖<span class="ready">PROP-001 · 已登记</span></div>
+</figure><figure data-view="PROP-001-v-back">
+<figcaption>背面 <small>back</small><b class="missing">未生成</b></figcaption>
+<div class="frame blank">未生成<small>PROP-001-v-back.png</small></div><div class="places">本集未选用</div><p>Suspension lug nearest lens, exterior tea brown and worn, no extra hardware.</p>
+<div class="refs">参考依赖<span class="ready">PROP-001 · 已登记</span></div>
+</figure><figure data-view="PROP-001-v-detail">
+<figcaption>细节 <small>detail</small><b class="missing">未生成</b></figcaption>
+<div class="frame blank">未生成<small>PROP-001-v-detail.png</small></div><div class="places">本集未选用</div><p>Rivet, upright perforated lug and narrow rubbed band below lip.</p>
+<div class="refs">参考依赖<span class="ready">PROP-001 · 已登记</span></div>
+</figure></div>
+</article>
+<article id="PROP-002" data-kind="props" data-states="local missing ready seg">
+<div class="heading"><small>道具</small><h2>旧货架</h2><a href="#PROP-002">PROP-002</a>
+<span>本地审片 2 · 已登记 1 / 4</span></div>
+<p class="note">只动相机，不翻转实物。核对材质、接缝、缺角与磨损；画面不得出现手或人脸。</p>
+<p><strong>识别锚点</strong>　Grey elm folding shelf on two narrow end frames, single brace, shelf half out. One splinter at original near foot.</p>
+<div class="grid"><figure data-view="PROP-002">
+<figcaption>主视图 <small>front</small><b class="ready">已登记</b></figcaption>
+<a class="frame" href="../assets/props/PROP-002.png" target="_blank" rel="noopener">
+<img loading="lazy" src="../assets/props/PROP-002.png" alt="PROP-002 主视图"><span>941 × 1672 · 查看原图 ↗</span></a><div class="places"><span>1 镜　S23</span></div><p>Near foot at left, free end receding right, pivot visible.</p>
+<div class="refs">参考依赖 · 无</div>
+</figure><figure data-view="PROP-002-v-side">
+<figcaption>侧面 <small>side</small><b class="pending">本地审片 · 未登记</b></figcaption>
+<a class="frame" href="EP01_补角/PROP-002-v-side.png" target="_blank" rel="noopener">
+<img loading="lazy" src="EP01_补角/PROP-002-v-side.png" alt="PROP-002-v-side 侧面"><span>941 × 1672 · 查看原图 ↗</span></a><div class="places"><span>3 镜　S16 · S17 · S18</span><span>1 段　SEG06</span></div><p class="error">小于交付尺寸 1600×2848</p><p>Look down long axis; both frames align and show shelf travel gap.</p>
+<div class="refs">参考依赖<span class="ready">PROP-002 · 已登记</span></div>
+</figure><figure data-view="PROP-002-v-back">
+<figcaption>背面 <small>back</small><b class="missing">未生成</b></figcaption>
+<div class="frame blank">未生成<small>PROP-002-v-back.png</small></div><div class="places">本集未选用</div><p>Underside of brace and rear edge of shelf. Same raised wood fibre at original foot.</p>
+<div class="refs">参考依赖<span class="ready">PROP-002 · 已登记</span></div>
+</figure><figure data-view="PROP-002-v-detail">
+<figcaption>细节 <small>detail</small><b class="pending">本地审片 · 未登记</b></figcaption>
+<a class="frame" href="EP01_补角/PROP-002-v-detail.png" target="_blank" rel="noopener">
+<img loading="lazy" src="EP01_补角/PROP-002-v-detail.png" alt="PROP-002-v-detail 细节"><span>941 × 1672 · 查看原图 ↗</span></a><div class="places"><span>2 镜　S14 · S15</span><span>1 段　SEG05</span></div><p class="error">小于交付尺寸 1600×2848</p><p>Identify the single raised splinter on the worn foot with surrounding grain.</p>
+<div class="refs">参考依赖<span class="ready">PROP-002 · 已登记</span></div>
+</figure></div>
+</article>
+<article id="PROP-003" data-kind="props" data-states="local missing ready seg">
+<div class="heading"><small>道具</small><h2>缺角饼与饼盘</h2><a href="#PROP-003">PROP-003</a>
+<span>本地审片 2 · 已登记 1 / 4</span></div>
+<p class="note">只动相机，不翻转实物。核对材质、接缝、缺角与磨损；画面不得出现手或人脸。</p>
+<p><strong>识别锚点</strong>　One round blistered flatbread lying on matte grey earthen plate. Small notch at two o clock in main; keep plate and bread rigidly together.</p>
+<div class="grid"><figure data-view="PROP-003">
+<figcaption>主视图 <small>front</small><b class="ready">已登记</b></figcaption>
+<a class="frame" href="../assets/props/PROP-003.png" target="_blank" rel="noopener">
+<img loading="lazy" src="../assets/props/PROP-003.png" alt="PROP-003 主视图"><span>941 × 1672 · 查看原图 ↗</span></a><div class="places"><span>4 镜　S02 · S04 · S05 · S07</span></div><p>Three-quarter overhead; notch upper right. Narrow lip beyond crust.</p>
+<div class="refs">参考依赖 · 无</div>
+</figure><figure data-view="PROP-003-v-side">
+<figcaption>侧面 <small>side</small><b class="pending">本地审片 · 未登记</b></figcaption>
+<a class="frame" href="EP01_补角/PROP-003-v-side.png" target="_blank" rel="noopener">
+<img loading="lazy" src="EP01_补角/PROP-003-v-side.png" alt="PROP-003-v-side 侧面"><span>941 × 1672 · 查看原图 ↗</span></a><div class="places"><span>3 镜　S01 · S03 · S08</span><span>2 段　SEG01 · SEG03</span></div><p class="error">小于交付尺寸 1600×2848</p><p>Low raking view along the rim showing layered white crumb at the existing notch.</p>
+<div class="refs">参考依赖<span class="ready">PROP-003 · 已登记</span></div>
+</figure><figure data-view="PROP-003-v-back">
+<figcaption>背面 <small>back</small><b class="missing">未生成</b></figcaption>
+<div class="frame blank">未生成<small>PROP-003-v-back.png</small></div><div class="places">本集未选用</div><p>Original far rim nearest camera, notch lower left in the rotated overhead projection. No new break.</p>
+<div class="refs">参考依赖<span class="ready">PROP-003 · 已登记</span></div>
+</figure><figure data-view="PROP-003-v-detail">
+<figcaption>细节 <small>detail</small><b class="pending">本地审片 · 未登记</b></figcaption>
+<a class="frame" href="EP01_补角/PROP-003-v-detail.png" target="_blank" rel="noopener">
+<img loading="lazy" src="EP01_补角/PROP-003-v-detail.png" alt="PROP-003-v-detail 细节"><span>941 × 1672 · 查看原图 ↗</span></a><div class="places"><span>2 镜　S06 · S09</span><span>1 段　SEG02</span></div><p class="error">小于交付尺寸 1600×2848</p><p>Triangular notch, char specks and fine white layers above unbroken grey rim.</p>
+<div class="refs">参考依赖<span class="ready">PROP-003 · 已登记</span></div>
+</figure></div>
+</article>
+<article id="PROP-004" data-kind="props" data-states="missing ready seg">
+<div class="heading"><small>道具</small><h2>鲁七的空篮</h2><a href="#PROP-004">PROP-004</a>
+<span> 已登记 1 / 4</span></div>
+<p class="note">只动相机，不翻转实物。核对材质、接缝、缺角与磨损；画面不得出现手或人脸。</p>
+<p><strong>识别锚点</strong>　Low honey-brown oval willow basket, one fixed double cane arch, empty except for folded linen with one old oil mark.</p>
+<div class="grid"><figure data-view="PROP-004">
+<figcaption>主视图 <small>front</small><b class="ready">已登记</b></figcaption>
+<a class="frame" href="../assets/props/PROP-004.png" target="_blank" rel="noopener">
+<img loading="lazy" src="../assets/props/PROP-004.png" alt="PROP-004 主视图"><span>941 × 1672 · 查看原图 ↗</span></a><div class="places"><span>8 镜　S01 · S03 · S06 · S09 · S10 · S12 · S30 · S31</span><span>2 段　SEG01 · SEG04</span></div><p>Both handle roots visible above pale worn lip.</p>
+<div class="refs">参考依赖 · 无</div>
+</figure><figure data-view="PROP-004-v-side">
+<figcaption>侧面 <small>side</small><b class="missing">未生成</b></figcaption>
+<div class="frame blank">未生成<small>PROP-004-v-side.png</small></div><div class="places"><span>1 镜　S34</span></div><p>Arch edge-on above short end, folded cloth stays inside.</p>
+<div class="refs">参考依赖<span class="ready">PROP-004 · 已登记</span></div>
+</figure><figure data-view="PROP-004-v-back">
+<figcaption>背面 <small>back</small><b class="missing">未生成</b></figcaption>
+<div class="frame blank">未生成<small>PROP-004-v-back.png</small></div><div class="places">本集未选用</div><p>Opposite long side, same crease direction in world space. Keep basket empty.</p>
+<div class="refs">参考依赖<span class="ready">PROP-004 · 已登记</span></div>
+</figure><figure data-view="PROP-004-v-detail">
+<figcaption>细节 <small>detail</small><b class="missing">未生成</b></figcaption>
+<div class="frame blank">未生成<small>PROP-004-v-detail.png</small></div><div class="places"><span>1 镜　S11</span></div><p>Polished handle root joins pale worn wicker rim above the cloth.</p>
+<div class="refs">参考依赖<span class="ready">PROP-004 · 已登记</span></div>
+</figure></div>
+</article>
+<article id="PROP-004-tea" data-kind="props" data-states="missing ready seg">
+<div class="heading"><small>道具</small><h2>石榴的茶担</h2><a href="#PROP-004-tea">PROP-004-tea</a>
+<span> 已登记 1 / 4</span></div>
+<p class="note">只动相机，不翻转实物。核对材质、接缝、缺角与磨损；画面不得出现手或人脸。</p>
+<p><strong>识别锚点</strong>　One carrying rig with bowed bamboo pole, two hanging cylindrical baskets on the same surface and one twine-bound tea package in each.</p>
+<div class="grid"><figure data-view="PROP-004-tea">
+<figcaption>主视图 <small>front</small><b class="ready">已登记</b></figcaption>
+<a class="frame" href="../assets/props/PROP-004-tea.png" target="_blank" rel="noopener">
+<img loading="lazy" src="../assets/props/PROP-004-tea.png" alt="PROP-004-tea 主视图"><span>940 × 1672 · 查看原图 ↗</span></a><div class="places"><span>12 镜　S13 · S14 · S15 · S16 · S18 · S19 · S20 · S24 · S25 · S27 · S28 · S30</span><span>6 段　SEG05 · SEG06 · SEG07 · SEG08 · SEG09 · SEG10</span></div><p>Both baskets fully visible and separate under pole ends.</p>
+<div class="refs">参考依赖 · 无</div>
+</figure><figure data-view="PROP-004-tea-v-side">
+<figcaption>侧面 <small>side</small><b class="missing">未生成</b></figcaption>
+<div class="frame blank">未生成<small>PROP-004-tea-v-side.png</small></div><div class="places"><span>1 镜　S23</span></div><p>Right end of pole nearest camera, far basket partly occluded but no added parcel.</p>
+<div class="refs">参考依赖<span class="ready">PROP-004-tea · 已登记</span></div>
+</figure><figure data-view="PROP-004-tea-v-back">
+<figcaption>背面 <small>back</small><b class="missing">未生成</b></figcaption>
+<div class="frame blank">未生成<small>PROP-004-tea-v-back.png</small></div><div class="places">本集未选用</div><p>Opposite side of same load; previous right basket now at frame left, hook heights unchanged.</p>
+<div class="refs">参考依赖<span class="ready">PROP-004-tea · 已登记</span></div>
+</figure><figure data-view="PROP-004-tea-v-detail">
+<figcaption>细节 <small>detail</small><b class="missing">未生成</b></figcaption>
+<div class="frame blank">未生成<small>PROP-004-tea-v-detail.png</small></div><div class="places"><span>1 镜　S26</span></div><p>One hemp loop meets the pole and its hook; include pole end for scale.</p>
+<div class="refs">参考依赖<span class="ready">PROP-004-tea · 已登记</span></div>
+</figure></div>
+</article>
+<article id="PROP-005" data-kind="props" data-states="missing ready seg">
+<div class="heading"><small>道具</small><h2>工钱簿外页</h2><a href="#PROP-005">PROP-005</a>
+<span> 已登记 1 / 4</span></div>
+<p class="note">只动相机，不翻转实物。核对材质、接缝、缺角与磨损；画面不得出现手或人脸。</p>
+<p><strong>识别锚点</strong>　Thin folding ledger open on tan paper. Single unstruck ink tally, indigo worn cloth cover, one stitched repair, short bamboo brush next to ledger.</p>
+<div class="grid"><figure data-view="PROP-005">
+<figcaption>主视图 <small>front</small><b class="ready">已登记</b></figcaption>
+<a class="frame" href="../assets/props/PROP-005.png" target="_blank" rel="noopener">
+<img loading="lazy" src="../assets/props/PROP-005.png" alt="PROP-005 主视图"><span>941 × 1672 · 查看原图 ↗</span></a><div class="places"><span>2 镜　S31 · S32</span><span>1 段　SEG11</span></div><p>Tally at left; repair at lower right. No impressions on outer sheet.</p>
+<div class="refs">参考依赖 · 无</div>
+</figure><figure data-view="PROP-005-v-side">
+<figcaption>侧面 <small>side</small><b class="missing">未生成</b></figcaption>
+<div class="frame blank">未生成<small>PROP-005-v-side.png</small></div><div class="places">本集未选用</div><p>Grazing angle along deckled edge, tan paper layers and spine.</p>
+<div class="refs">参考依赖<span class="ready">PROP-005 · 已登记</span></div>
+</figure><figure data-view="PROP-005-v-back">
+<figcaption>背面 <small>back</small><b class="missing">未生成</b></figcaption>
+<div class="frame blank">未生成<small>PROP-005-v-back.png</small></div><div class="places">本集未选用</div><p>From the far edge look down at the same open outer sheet without turning it over; brush now to left.</p>
+<div class="refs">参考依赖<span class="ready">PROP-005 · 已登记</span></div>
+</figure><figure data-view="PROP-005-v-detail">
+<figcaption>细节 <small>detail</small><b class="missing">未生成</b></figcaption>
+<div class="frame blank">未生成<small>PROP-005-v-detail.png</small></div><div class="places"><span>2 镜　S33 · S34</span></div><p>Single unfinished tally with paper fibres and space for a check. No crossing stroke.</p>
+<div class="refs">参考依赖<span class="ready">PROP-005 · 已登记</span></div>
+</figure></div>
+</article>
+<article id="PROP-005-inner" data-kind="props" data-states="local missing ready seg">
+<div class="heading"><small>道具</small><h2>工钱簿内页</h2><a href="#PROP-005-inner">PROP-005-inner</a>
+<span>本地审片 1 · 已登记 1 / 4</span></div>
+<p class="note">只动相机，不翻转实物。核对材质、接缝、缺角与磨损；画面不得出现手或人脸。</p>
+<p><strong>识别锚点</strong>　Same cloth ledger and brush, exposed inner sheet with exactly twelve faded oval red ink marks, two rows of six, gap between rows. No other marks.</p>
+<div class="grid"><figure data-view="PROP-005-inner">
+<figcaption>主视图 <small>front</small><b class="ready">已登记</b></figcaption>
+<a class="frame" href="../assets/props/PROP-005-inner.png" target="_blank" rel="noopener">
+<img loading="lazy" src="../assets/props/PROP-005-inner.png" alt="PROP-005-inner 主视图"><span>941 × 1672 · 查看原图 ↗</span></a><div class="places"><span>2 镜　S34 · S36</span></div><p>Overhead, both rows visible, brush at right, lower cloth repair unchanged.</p>
+<div class="refs">参考依赖 · 无</div>
+</figure><figure data-view="PROP-005-inner-v-side">
+<figcaption>侧面 <small>side</small><b class="missing">未生成</b></figcaption>
+<div class="frame blank">未生成<small>PROP-005-inner-v-side.png</small></div><div class="places">本集未选用</div><p>Low oblique side, curled edge only, keep visible marks aligned.</p>
+<div class="refs">参考依赖<span class="ready">PROP-005-inner · 已登记</span></div>
+</figure><figure data-view="PROP-005-inner-v-back">
+<figcaption>背面 <small>back</small><b class="missing">未生成</b></figcaption>
+<div class="frame blank">未生成<small>PROP-005-inner-v-back.png</small></div><div class="places">本集未选用</div><p>Far edge nearest camera, same two rows of six, brush appears on left.</p>
+<div class="refs">参考依赖<span class="ready">PROP-005-inner · 已登记</span></div>
+</figure><figure data-view="PROP-005-inner-v-detail">
+<figcaption>细节 <small>detail</small><b class="pending">本地审片 · 未登记</b></figcaption>
+<a class="frame" href="EP01_补角/PROP-005-inner-v-detail.png" target="_blank" rel="noopener">
+<img loading="lazy" src="EP01_补角/PROP-005-inner-v-detail.png" alt="PROP-005-inner-v-detail 细节"><span>941 × 1672 · 查看原图 ↗</span></a><div class="places"><span>1 镜　S35</span><span>1 段　SEG12</span></div><p class="error">小于交付尺寸 1600×2848</p><p>Frame the entire two-by-six block and a narrow blank gutter, exactly twelve marks.</p>
+<div class="refs">参考依赖<span class="ready">PROP-005-inner · 已登记</span></div>
+</figure></div>
+</article>
+<article id="PROP-006" data-kind="props" data-states="missing ready">
+<div class="heading"><small>道具</small><h2>茶碗</h2><a href="#PROP-006">PROP-006</a>
+<span> 已登记 1 / 4</span></div>
+<p class="note">只动相机，不翻转实物。核对材质、接缝、缺角与磨损；画面不得出现手或人脸。</p>
+<p><strong>识别锚点</strong>　Tall ash grey stoneware bowl of amber tea, rounded lip, single low foot ring, no handle.</p>
+<div class="grid"><figure data-view="PROP-006">
+<figcaption>主视图 <small>front</small><b class="ready">已登记</b></figcaption>
+<a class="frame" href="../assets/props/PROP-006.png" target="_blank" rel="noopener">
+<img loading="lazy" src="../assets/props/PROP-006.png" alt="PROP-006 主视图"><span>941 × 1672 · 查看原图 ↗</span></a><div class="places"><span>1 镜　S09</span></div><p>Surface just below plain rim, thin curl of steam.</p>
+<div class="refs">参考依赖 · 无</div>
+</figure><figure data-view="PROP-006-v-side">
+<figcaption>侧面 <small>side</small><b class="missing">未生成</b></figcaption>
+<div class="frame blank">未生成<small>PROP-006-v-side.png</small></div><div class="places">本集未选用</div><p>Show the throwing rings and worn caramel foot in side profile.</p>
+<div class="refs">参考依赖<span class="ready">PROP-006 · 已登记</span></div>
+</figure><figure data-view="PROP-006-v-back">
+<figcaption>背面 <small>back</small><b class="missing">未生成</b></figcaption>
+<div class="frame blank">未生成<small>PROP-006-v-back.png</small></div><div class="places">本集未选用</div><p>Opposing wall has same glaze, no decoration or chips.</p>
+<div class="refs">参考依赖<span class="ready">PROP-006 · 已登记</span></div>
+</figure><figure data-view="PROP-006-v-detail">
+<figcaption>细节 <small>detail</small><b class="missing">未生成</b></figcaption>
+<div class="frame blank">未生成<small>PROP-006-v-detail.png</small></div><div class="places">本集未选用</div><p>Tea line inside the unbroken rounded lip with fine throwing grooves.</p>
+<div class="refs">参考依赖<span class="ready">PROP-006 · 已登记</span></div>
+</figure></div>
+</article>
+<article id="PROP-015" data-kind="props" data-states="local missing ready seg">
+<div class="heading"><small>道具</small><h2>醋碟</h2><a href="#PROP-015">PROP-015</a>
+<span>本地审片 1 · 已登记 1 / 4</span></div>
+<p class="note">只动相机，不翻转实物。核对材质、接缝、缺角与磨损；画面不得出现手或人脸。</p>
+<p><strong>识别锚点</strong>　Shallow pale stoneware saucer, thin vinegar streak pooled on one side, two tiny firing freckles.</p>
+<div class="grid"><figure data-view="PROP-015">
+<figcaption>主视图 <small>front</small><b class="ready">已登记</b></figcaption>
+<a class="frame" href="../assets/props/PROP-015.png" target="_blank" rel="noopener">
+<img loading="lazy" src="../assets/props/PROP-015.png" alt="PROP-015 主视图"><span>941 × 1672 · 查看原图 ↗</span></a><div class="places"><span>1 镜　S08</span></div><p>Low saucer with vinegar along original right inner arc.</p>
+<div class="refs">参考依赖 · 无</div>
+</figure><figure data-view="PROP-015-v-side">
+<figcaption>侧面 <small>side</small><b class="missing">未生成</b></figcaption>
+<div class="frame blank">未生成<small>PROP-015-v-side.png</small></div><div class="places">本集未选用</div><p>Thin rising lip and very low foot visible, no tall tea bowl.</p>
+<div class="refs">参考依赖<span class="ready">PROP-015 · 已登记</span></div>
+</figure><figure data-view="PROP-015-v-back">
+<figcaption>背面 <small>back</small><b class="missing">未生成</b></figcaption>
+<div class="frame blank">未生成<small>PROP-015-v-back.png</small></div><div class="places">本集未选用</div><p>Look down at opposite rim, vinegar streak now on left, no spill.</p>
+<div class="refs">参考依赖<span class="ready">PROP-015 · 已登记</span></div>
+</figure><figure data-view="PROP-015-v-detail">
+<figcaption>细节 <small>detail</small><b class="pending">本地审片 · 未登记</b></figcaption>
+<a class="frame" href="EP01_补角/PROP-015-v-detail.png" target="_blank" rel="noopener">
+<img loading="lazy" src="EP01_补角/PROP-015-v-detail.png" alt="PROP-015-v-detail 细节"><span>941 × 1672 · 查看原图 ↗</span></a><div class="places"><span>1 镜　S07</span><span>1 段　SEG03</span></div><p class="error">小于交付尺寸 1600×2848</p><p>Isolate the narrow liquid meniscus and uneven slip near the two firing freckles.</p>
+<div class="refs">参考依赖<span class="ready">PROP-015 · 已登记</span></div>
+</figure></div>
+</article>
+<article id="PROP-017" data-kind="props" data-states="missing ready">
+<div class="heading"><small>道具</small><h2>饼铲</h2><a href="#PROP-017">PROP-017</a>
+<span> 已登记 1 / 4</span></div>
+<p class="note">只动相机，不翻转实物。核对材质、接缝、缺角与磨损；画面不得出现手或人脸。</p>
+<p><strong>识别锚点</strong>　Broad forged iron spatula resting flat, thin rubbed blade, dark socket, one short elm grip.</p>
+<div class="grid"><figure data-view="PROP-017">
+<figcaption>主视图 <small>front</small><b class="ready">已登记</b></figcaption>
+<a class="frame" href="../assets/props/PROP-017.png" target="_blank" rel="noopener">
+<img loading="lazy" src="../assets/props/PROP-017.png" alt="PROP-017 主视图"><span>941 × 1672 · 查看原图 ↗</span></a><div class="places">本集未选用</div><p>Blade in foreground, grip recedes diagonally right.</p>
+<div class="refs">参考依赖 · 无</div>
+</figure><figure data-view="PROP-017-v-side">
+<figcaption>侧面 <small>side</small><b class="missing">未生成</b></figcaption>
+<div class="frame blank">未生成<small>PROP-017-v-side.png</small></div><div class="places"><span>1 镜　S02</span></div><p>Flat profile along sharpened edge and slight socket rise.</p>
+<div class="refs">参考依赖<span class="ready">PROP-017 · 已登记</span></div>
+</figure><figure data-view="PROP-017-v-back">
+<figcaption>背面 <small>back</small><b class="missing">未生成</b></figcaption>
+<div class="frame blank">未生成<small>PROP-017-v-back.png</small></div><div class="places">本集未选用</div><p>Smooth handle closest to camera, dark blade beyond; implement does not flip.</p>
+<div class="refs">参考依赖<span class="ready">PROP-017 · 已登记</span></div>
+</figure><figure data-view="PROP-017-v-detail">
+<figcaption>细节 <small>detail</small><b class="missing">未生成</b></figcaption>
+<div class="frame blank">未生成<small>PROP-017-v-detail.png</small></div><div class="places">本集未选用</div><p>Show thin flour line at iron and wood joint, hammer marks and soot.</p>
+<div class="refs">参考依赖<span class="ready">PROP-017 · 已登记</span></div>
+</figure></div>
+</article>
+</main>
+<footer>本地预检快照 · 静态 PNG，新项目及补角至少 1600×2848，历史主图短边至少 720 像素，画幅相对误差不超过 1%。
+仅检查同组文件是否逐字节重复、登记与直接参考依赖。镜像、视角、身份及空间连续性仍需人工检查。换图或登记后请重新生成此页。</footer>
+<script>
+const get = id => document.getElementById(id);
+const groups = [...document.querySelectorAll('article')];
+function filter() {
+  const query = get('search').value.trim().toLowerCase();
+  const category = get('kind').value, state = get('status').value;
+  let count = 0;
+  for (const group of groups) {
+    const {kind, states} = group.dataset;
+    const matches = group.querySelector('h2').textContent.toLowerCase().includes(query)
+      || [...group.querySelectorAll('figure')].some(el => el.dataset.view.toLowerCase().includes(query));
+    group.hidden = !matches || (category && kind !== category) || (state && !states.split(' ').includes(state));
+    if (!group.hidden) count++;
+  }
+  get('count').textContent = count + ' / ' + groups.length + ' 组';
+  get('empty').hidden = count !== 0;
+  document.body.classList.toggle('large', get('large').checked);
+}
+document.querySelector('nav').addEventListener('input', filter);
+filter();
+</script></body></html>

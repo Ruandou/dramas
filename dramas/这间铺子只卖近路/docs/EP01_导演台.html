@@ -1,0 +1,1206 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src 'self' file: blob:; form-action 'none'; base-uri 'none'">
+<title>逐镜 · 导演台</title>
+<style>
+:root{color-scheme:dark;--ink:#f1eadd;--paper:#191c1b;--muted:#b3b2a9;--line:#373b37;--gold:#ecbf7e;--jade:#99d3bf;--warn:#f0a489}
+*{box-sizing:border-box}body{margin:0;background:#111312;color:var(--ink);font:14px/1.58 "PingFang SC","Microsoft YaHei",sans-serif}body,button,input,select,textarea{font-variant-numeric:tabular-nums}
+main{width:min(1550px,96%);margin:auto;padding:17px 0 32px}a{color:var(--muted);text-underline-offset:.28em}h1,h2,p,figure{margin:0}button,input,textarea,select,.pick{font:inherit;color:inherit}button,select,.pick{appearance:none;border:1px solid var(--line);border-radius:6px;cursor:pointer;padding:6px 11px;background:#222623;white-space:nowrap}button:hover,.pick:hover,a:hover{color:var(--gold);border-color:var(--gold)}button:disabled{opacity:.35;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}.bar,.flex,.tools,.tags,.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.bar,.row{justify-content:space-between}.bar{padding:0 0 14px}.brand{font-size:16px;font-weight:650;letter-spacing:.09em}.stamp{display:inline-grid;place-items:center;width:30px;height:30px;border:1px solid var(--gold);color:var(--gold);font:19px "Songti SC",serif;border-radius:4px}
+.logo{letter-spacing:.2em;color:var(--gold);font:12px ui-monospace,monospace}.bar h1{font-weight:550;font-size:16px;padding-left:15px;margin-left:5px;border-left:1px solid #444}.dim,small,footer{color:var(--muted);font-size:12px}button[aria-pressed=true],.primary{background:var(--gold);color:#1d1e1a;border-color:var(--gold);font-weight:600}.primary:hover,button[aria-pressed=true]:hover{color:#131411;background:#ffddae}
+.track{position:relative;background:var(--paper);border:1px solid var(--line);padding:12px 16px 13px;border-radius:11px}.rail{display:flex;gap:4px;margin-top:10px}.unit{display:flex;gap:2px;flex-direction:column;min-width:0}.seg{color:var(--muted);font-size:12px;overflow:hidden;padding:0;text-align:left;border:none;background:none}.seg.active{color:var(--gold)}
+.shots{display:flex;gap:2px}.tick{font-size:11px;color:#dedad0;position:relative;background:#353c38;border-radius:3px;padding:0;min-width:0;height:30px;border:1px solid transparent;overflow:hidden}
+.tick.hot:after{content:"";position:absolute;width:4px;height:4px;background:#ffc0a1;right:3px;top:3px;border-radius:100%}.tick.current{background:var(--gold);color:#161917;font-weight:bold}.tick.hot.current:after{background:#8d330e}.tick.marked{box-shadow:inset 0 -3px var(--jade)}.tick.current.marked{box-shadow:inset 0 -3px #315847}
+#clock{font:600 20px ui-monospace,monospace;color:var(--gold)}#seek{width:100%;margin:6px 0 0;height:10px;accent-color:var(--gold);cursor:pointer}#nextRisk{color:var(--warn);border:0;background:#352820}#play{min-width:78px}.tools button{font-size:13px}
+.work{display:grid;grid-template-columns:minmax(278px,.91fr) minmax(360px,1.42fr) minmax(265px,.84fr);gap:14px;align-items:start;margin-top:15px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:17px;min-width:0}.viewer{min-width:0}.frame{position:relative;aspect-ratio:9/16;max-height:72vh;margin:auto;overflow:hidden;border-radius:10px;background:#080b0a;border:1px solid #333b36}
+.frame img,.frame video{width:100%;height:100%;display:block;position:absolute;inset:0;object-fit:contain}.frame .badge{position:absolute;left:14px;top:15px}.frame .badge,.frame #frameID{background:#101310ce;border:1px solid #ffffff38;border-radius:4px;padding:4px 9px;font-size:12px}.frame #frameID{position:absolute;right:14px;top:15px;font-family:ui-monospace,monospace}
+#frameCaption{text-align:center;font-size:12px;margin-top:9px;color:var(--muted)}.viewer .tools{justify-content:center;margin-top:12px}.pick input{position:absolute;width:1px;height:1px;opacity:0}.pick:focus-within{outline:2px solid var(--gold)}.hbox{display:flex;flex-direction:column;gap:13px;min-width:0}
+.kicker{color:var(--gold);font:13px ui-monospace,"PingFang SC",monospace;letter-spacing:.045em}.focus{font:600 clamp(23px,2.3vw,33px)/1.35 "Songti SC",serif;margin:12px 0}.tags span{background:#292e2b;color:#d8d7ce;padding:2px 9px;border-radius:4px;font-size:12px}
+#scriptText{font-size:15px;line-height:1.75;margin:11px 0}.speech{margin:8px 0;border-left:2px solid var(--gold);padding:5px 10px 5px 13px;color:#f5cd93;font-size:17px}.speech b{font-size:13px;display:inline-block;margin-right:12px;color:var(--muted);font-weight:400}.risk{background:#32241f;color:#f9c1ab;border-radius:6px;padding:10px 12px;margin-top:12px;font-size:13px}.risk b{color:var(--warn);margin-right:6px}
+h2{font-size:16px;font-weight:550}.field{display:grid;grid-template-columns:44px 1fr;gap:6px;font-size:13px}.field span{color:var(--jade)}.field+.field{margin-top:6px}
+#floor{width:100%;display:block;margin:9px 0 12px;background:#101615;border-radius:7px}#floor text{font-family:"PingFang SC",sans-serif;font-size:13px}.caption{font-size:12px;color:var(--muted);line-height:1.8}
+#refs{display:grid;gap:7px;margin-top:11px}.ref{display:flex;padding:5px;align-items:center;text-align:left;gap:10px;min-width:0;white-space:normal}.ref img,.blank{width:46px;aspect-ratio:3/4;border-radius:4px;background:#121513;flex-shrink:0;object-fit:cover}.blank{display:grid;place-items:center}.ref img.portrait{object-position:50% 4%}.ref strong,.ref small{display:block;text-align:left;font-size:13px}.ref strong{font-weight:550;line-height:1.45}.ref small{font-size:12px;margin-top:3px}.ref i{font-style:normal}.bad{color:var(--warn)}.ok{color:var(--jade)}.ref .arrow{margin-left:auto;padding-right:6px;color:#9d9c93}.switch{display:flex;gap:3px}.switch button{padding:4px 10px;font-size:12px}
+#comments{margin-top:8px}textarea{resize:vertical;width:100%;min-height:72px;margin:9px 0 6px;background:#0f1311;border-radius:5px;border:1px solid var(--line);padding:9px}#memo{color:var(--jade)}.foot{margin-top:16px;padding:10px 1px}dialog{background:#191d1a;border:1px solid #616861;color:var(--ink);width:min(950px,95vw);padding:22px;border-radius:12px;max-height:90vh;overflow:auto}dialog::backdrop{background:#000c}#detail{margin-top:17px}.quad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.quad>div{padding:9px;border:1px solid var(--line);border-radius:7px}.quad>div.used{border-color:var(--gold)}.quad figure{display:grid;place-items:center;aspect-ratio:var(--aspect);background:#101411;margin:8px 0;border-radius:5px}.quad img{width:100%;display:block}.quad p{font-size:12px;line-height:1.75;color:var(--muted)}.list{display:grid;gap:9px}.list button,.list article{padding:13px;text-align:left;white-space:normal}.list article{background:#111512;border-radius:7px}.list b{color:var(--gold)}.list p{margin-top:5px}#message{color:var(--warn);font-size:13px;text-align:center}.thin{padding:4px 9px;font-size:12px}
+@media(max-width:1100px){.work{grid-template-columns:minmax(260px,.8fr) minmax(360px,1.22fr)}.aside{grid-column:1/-1;display:grid;grid-template-columns:1.3fr 1fr}.rail{display:grid;grid-template-columns:repeat(6,1fr)}.bar h1{font-size:14px}.frame{max-height:70vh}#refs{grid-template-columns:1fr 1fr}.ref img,.blank{width:42px}}
+@media(max-width:720px){.work,.aside{display:flex;flex-direction:column}.work>*,.aside>*{width:100%}.frame{max-height:55vh}.viewer{order:1}.hbox.mainbox{order:2}.aside{order:3}main{width:94%}.rail{grid-template-columns:repeat(4,1fr)}.logo,footer .keys,.tiny{display:none}.bar h1{font-size:14px;border:0;margin:0;padding:0}.bar{gap:10px}.track,.panel{padding:12px}.tools{gap:5px}.track button{padding:5px 8px;font-size:12px}.track .tick{padding:0;height:30px;font-size:11px}.track .seg{padding:0;font-size:11px}.tools button{font-size:12px}.quad{grid-template-columns:1fr 1fr}#clock{font-size:16px}.track .row{gap:6px}.bar .tools{width:100%}.bar .tools button{flex:1}.bar .brand{font-size:14px}#refs{grid-template-columns:1fr}.ref img,.blank{width:45px}.ref strong{font-size:14px}.rail{gap:5px}.seg{height:16px}.frame img{object-fit:contain}.bar .flex{gap:7px}dialog{padding:14px}}
+@media(max-width:395px){.bar h1{font-size:13px}.brand{letter-spacing:0}.quad{grid-template-columns:1fr}.panel h2{font-size:15px}}
+.frame{aspect-ratio:var(--aspect)}.ref img.source{opacity:.52}.ref .holder{position:relative;display:flex;flex-shrink:0}.holder small{position:absolute;bottom:0;right:0;left:0;text-align:center;background:#080907cc;color:#ffdb9d;font-size:10px}
+.hand{display:none}
+.local,#gallery,#comparison{color:var(--gold)}
+.quad figure a{width:100%;height:100%;min-height:0;display:grid;place-items:center}
+.quad figure img{max-height:100%;object-fit:contain}
+.quad figure{overflow:hidden;min-width:0}
+.gallery{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(155px,100%),1fr));margin-top:12px}
+.gallery button{white-space:normal;text-align:left;padding:8px;font-size:13px}
+.gallery img{display:block;width:100%;aspect-ratio:var(--aspect);background:#121513;object-fit:contain;border-radius:4px;margin-bottom:6px}
+.gallery small{display:block}
+.packs img{aspect-ratio:4/3}.packs button{min-width:0}
+.pack-preview{display:block;margin:14px auto;background:#101411;border-radius:6px}
+.pack-preview img{display:block;max-width:100%;max-height:48vh;margin:auto}
+.origin{border-top:1px solid var(--line);padding:10px 0;margin-top:10px}
+.origin a,.variant-refs a{display:grid;gap:5px;text-align:center;font-size:12px}
+.origin img,.variant-refs img{display:block;object-fit:contain;background:#101411;border-radius:4px}
+.origin img{width:78px;height:90px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.take{min-width:0;border:1px solid var(--line);border-radius:8px;background:#151816;padding:10px}
+.take select{width:100%;font-weight:600;font-size:14px;padding:6px 10px;appearance:auto}
+.take video,.waiting{display:block;width:100%;aspect-ratio:var(--aspect);max-height:45vh;margin:9px auto;background:#0d100e;border-radius:5px;object-fit:contain}
+.waiting{display:grid;place-items:center;max-height:12vh;min-height:66px;color:var(--muted);font-size:13px}
+.take p{font-size:13px;margin-top:6px;overflow-wrap:anywhere}
+.variant-refs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:9px}
+.variant-refs img{width:100%;height:59px}.variant-refs a.changed img{outline:1px solid var(--gold)}
+.take-meter{flex:1;min-width:80px;accent-color:var(--gold)}
+.transport{position:sticky;top:-1px;z-index:2;background:#191d1a;padding:9px 0;border-bottom:1px solid var(--line)}
+.trial-summary{margin-bottom:12px;border-left:2px solid var(--jade);padding:4px 11px;white-space:pre-line}
+.trial-list{display:grid;gap:6px;margin-top:9px}.trial-list button{white-space:normal;text-align:left}
+.trial-list button small{margin-left:10px}
+#trials,#blocking,#closeups{border-color:var(--jade);color:var(--jade)}
+.take .take-title{display:block;color:var(--jade);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.pair-switch{display:flex;gap:6px;align-items:center;margin:10px 0}
+.pair-switch button{min-width:74px;min-height:35px;font:600 13px ui-monospace,monospace}
+.pair-switch small{margin-left:6px}
+@media(max-width:720px){.pair-switch button{flex:1}.pair-switch small{display:none}.closeup .take-title{min-height:3em}}
+@media(min-width:721px){.pair.closeup .variant-refs{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}}
+.layers{display:grid;grid-template-columns:1fr 1fr 1.16fr;gap:10px;margin:12px 0}
+.layer{min-width:0;padding:9px;border-radius:8px;border:1px solid var(--line);background:#111512}
+.layer:last-child{border-color:#679381}
+.layer h3{font-size:14px;margin:0 0 7px;font-weight:550}
+.layer a{display:block;text-align:center}
+.layer img{width:100%;height:clamp(230px,41vh,425px);display:block;object-fit:contain}
+.layer span{display:block;font-size:12px;margin:5px 0}
+.pair.with-target{grid-template-columns:repeat(3,minmax(0,1fr))}
+.target-still img{display:block;width:100%;height:auto;aspect-ratio:var(--aspect);max-height:45vh;object-fit:contain;margin:9px auto}
+.target-still strong{display:block;min-height:34px;line-height:34px;color:var(--jade)}
+@media(max-width:720px){.pair.with-target{grid-template-columns:repeat(2,minmax(0,1fr))}.target-still{grid-column:1/-1}.target-still a{float:left;width:44%;margin-right:10px}.target-still img{max-height:29vh}}
+.portraits{display:grid;gap:6px;grid-auto-rows:minmax(0,1fr);height:clamp(230px,41vh,425px)}
+.portraits a{display:grid;grid-template-rows:minmax(0,1fr) auto}
+.portraits img{height:100%;min-height:0}
+.block-info{border-left:2px solid var(--gold);padding-left:12px;display:grid;gap:5px}
+.block-actions{padding-top:10px;margin-top:12px;border-top:1px solid var(--line)}
+.block-actions a{font-size:13px}
+.board-inputs{margin-top:12px;border:1px solid var(--line);border-radius:6px;padding:9px}
+.board-inputs summary{cursor:pointer;color:var(--jade);font-size:13px}
+.board-inputs img{height:94px;width:100%;object-fit:contain}
+.board-inputs .variant-refs a{min-width:0;overflow-wrap:anywhere}
+.board-inputs[open] summary{margin-bottom:8px}
+.strategy{border-left:2px solid var(--jade);padding:2px 10px;margin:10px 0;font-size:13px;overflow-wrap:anywhere}
+.strategy b{color:var(--jade);font-weight:600;margin-right:9px}
+.strategy p{color:var(--muted);margin-top:4px}
+.board-switch{margin-bottom:8px}
+.board-switch button{font-size:12px;padding:5px 8px}
+@media(max-width:640px){.layers{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.layer{padding:6px}.layer:first-child{grid-column:1/-1}.layer h3{font-size:12px}.layer img{height:65vw}.portraits{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);height:102px}.portraits img{height:100%}.layer span{font-size:11px}}
+#modePack{color:var(--gold)}#modePack[aria-pressed=true]{color:#1d1e1a}
+#boards,#routing{color:var(--gold);border-color:#936f40}
+#routePanel{padding:13px 16px}
+#routePanel .row,.route-filters{gap:7px}
+.route-list{display:grid;gap:6px;margin-top:9px}
+.route-row{display:flex;align-items:center;gap:11px;text-align:left;white-space:normal;overflow-wrap:anywhere;min-width:0;width:100%;padding:9px;border-radius:7px;background:#121614;border:1px solid var(--line)}
+.route-row>div{min-width:0;flex:1}
+.route-row img,.route-row .absent{display:block;width:87px;aspect-ratio:2.26;object-fit:contain;border-radius:3px;background:#232824}
+.route-row .absent{display:grid;place-items:center;font-size:12px;background:#372721}
+.route-row b{font-size:13px;font-weight:600}
+.route-row p{font-size:12px;color:var(--muted);line-height:1.55}
+.route-row .flex{gap:4px 8px}
+.route-row button{padding:0;border:0;background:none;flex-shrink:0}
+.route-row button:hover img{outline:2px solid var(--gold)}
+.route-pick{font-size:12px;font-weight:600;color:var(--jade)}
+.route-pick.reuse,.route-change{color:var(--gold)}
+.route-pick.blocked,.route-row p.bad{color:var(--warn)}
+.route-filters{position:sticky;top:-1px;background:#191d1a;padding:10px 0;border-bottom:1px solid var(--line);z-index:1}
+.route-filters select{font-size:13px;appearance:auto;min-width:0;max-width:100%;flex:1 0 auto;padding:5px}
+.route-entries{margin-top:12px;display:grid;gap:16px}
+.route-entries section{min-width:0}
+.route-entries section>.row{display:grid;grid-template-columns:minmax(0,1fr) auto}
+.route-entries .route-row{padding:8px 10px}
+.route-stats{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.route-stats span{flex:1;display:grid;gap:3px;border:1px solid var(--line);border-radius:6px;background:#121614;padding:7px 11px}
+.route-stats b{font-size:13px;color:var(--jade)}
+@media(max-width:720px){#routePanel{padding:12px}.route-row{gap:8px;padding:8px}.route-row img,.route-row .absent{width:62px}.route-filters select{flex:1 1 42%}.route-stats span{padding:6px 7px}.route-stats b{font-size:12px}}
+@media(max-width:400px){.route-stats{display:grid;gap:4px}.route-stats span{grid-template-columns:max-content auto;align-items:center;column-gap:14px;padding:5px 9px}.route-stats b{grid-row:span 2}.route-entries section>.row b{font-size:13px}}
+.cast-tabs{display:grid;gap:7px;grid-template-columns:repeat(6,minmax(0,1fr));margin-bottom:13px}
+.cast-tabs button{display:flex;align-items:center;justify-content:center;gap:7px;font-size:13px;padding:4px;white-space:normal}
+.cast-tabs img{width:34px;height:38px;object-fit:cover;object-position:50% 32%;border-radius:4px}
+.board-stage{margin:10px 0;display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.board-stage.side-by-side{grid-template-columns:repeat(2,minmax(0,1fr))}
+.board-stage .pack-preview{margin:0;display:grid;align-items:center;width:100%;text-decoration:none}
+.board-stage .pack-preview img{max-height:44vh}
+.board-stage .pack-preview span{display:block;text-align:center;padding:6px;font-size:12px}
+.board-sources{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 8px}
+.board-sources a{justify-items:center}.board-sources img{max-width:100%;width:100%;height:clamp(70px,11vh,120px)}
+@media(max-width:640px){.cast-tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.cast-tabs img{width:24px;height:28px}.board-stage.side-by-side{grid-template-columns:minmax(0,1fr)}.board-sources{gap:5px}.board-sources a{font-size:11px}}
+.ref img.packed{object-fit:contain;width:64px;aspect-ratio:1}
+@media(max-width:720px){.pair{gap:6px}.take{padding:5px}.take select{font-size:12px;padding:5px 2px}.take p{font-size:12px}.variant-refs{grid-template-columns:repeat(3,minmax(0,1fr))}.variant-refs img{height:38px}.variant-refs a{font-size:10px}.origin img{width:54px;height:66px}}
+@media(max-width:720px){.gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.gallery button{font-size:12px}.bar .tools a{font-size:12px;white-space:nowrap}}
+@media(max-width:720px){.hand{display:flex;justify-content:space-between;align-items:center;position:sticky;z-index:4;bottom:7px;background:#222622f7;border:1px solid #596052;padding:6px 8px;border-radius:8px;box-shadow:0 4px 12px #0008;gap:4px;margin-top:8px}.hand button{min-height:40px}.hand b{font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}}
+</style>
+</head>
+<body>
+<main>
+<header class="bar">
+<div class="flex"><span class="stamp">镜</span><span class="brand">逐镜导演台</span><h1 id="title"></h1></div>
+<nav class="tools"><button id="routing" hidden>自动选板</button><button id="boards" hidden>角色设定板</button><button id="blocking" hidden>三层构图</button><button id="trials" hidden>实片对照</button><button id="closeups" hidden>近景对照</button><button id="sheets" hidden>自动拼版</button><button id="pilot">关键镜导览</button><button id="gallery" hidden>本地补角</button><button id="gaps">补图清单</button><button id="allNotes">批注 <span id="total">0</span></button><a id="comparison" hidden target="_blank" rel="noopener">静帧对比 ↗</a><a href="./四视图审阅.html" target="_blank" rel="noopener">正式验图 ↗</a></nav>
+</header>
+<section class="track" aria-label="镜头时间轴">
+<div class="row">
+<div class="tools"><button id="play" class="primary">▶ 排演</button><button id="prev" aria-label="上一镜">←</button><button id="next" aria-label="下一镜">→</button><span id="clock">00:00</span><small id="end"></small></div>
+<div class="tools"><span class="dim tiny" id="stats"></span><button id="nextRisk"></button><select id="speed" aria-label="播放速度"><option value="1">1.0 ×</option><option value=".5">0.5 ×</option><option value="1.5">1.5 ×</option><option value="2">2.0 ×</option></select></div>
+</div>
+<input type="range" id="seek" aria-label="定位秒数" min="0" step=".05" value="0">
+<nav class="rail" id="rail" aria-label="按段按镜导航"></nav>
+</section>
+<div class="work">
+<section class="viewer" aria-label="画面监看">
+<div class="frame" id="frame"><img id="preview" alt=""><video playsinline preload="metadata" id="movie" hidden></video><span class="badge" id="badge"></span><span id="frameID"></span></div>
+<p id="frameCaption"></p>
+<div class="tools"><label class="pick">载入本地成片<input type="file" id="file" accept="video/*"></label><button id="unload" hidden>返回排演</button><button id="mute" hidden>开启声音</button><button id="showScene">场景四面</button></div>
+<p style="text-align:center;margin-top:8px"><a class="dim" rel="noopener noreferrer" target="_blank" id="archive" hidden>从本镜打开云端原片 ↗</a></p>
+<p id="message" role="status"></p>
+</section>
+<section class="hbox mainbox">
+<div class="panel">
+<div class="row"><div id="beat" class="kicker"></div><button class="thin" id="compare">对读试稿</button></div>
+<h2 class="focus" id="focus" aria-live="polite"></h2>
+<div class="tags" id="tags"></div>
+<p id="scriptText"></p><div id="dialogue"></div>
+<div class="risk" id="alert"></div>
+</div>
+<section class="panel" id="routePanel" hidden aria-label="自动选板预案">
+<div class="row"><h2>自动选板 <small>预案 · 未提交</small></h2><div class="switch"><button id="routeShot" aria-pressed="true">本镜</button><button id="routeSegment" aria-pressed="false">本段</button><button id="routeAll">全集 ↗</button></div></div>
+<div class="route-list" id="routeRows"></div>
+</section>
+<div class="panel">
+<div class="row"><h2>空间调度</h2><button id="blockShot" class="thin" hidden>本镜三层构图</button><button id="geometry" class="thin">四面空间推演 ↗</button><small id="angle"></small></div>
+<svg id="floor" role="img" aria-label="上北下南，相对站位示意图" viewBox="0 0 480 212"></svg>
+<div class="field"><span>机位</span><p id="cue"></p></div>
+<div class="field"><span>接镜</span><p id="keep"></p></div>
+<div class="caption" style="margin-top:10px">金色扇区为参考机位，圆点为关键落位。示意非实测，不能代替现场走戏。</div>
+</div>
+</section>
+<aside class="hbox aside">
+<div class="panel">
+<div class="row"><h2>参考图</h2><div class="switch"><button id="modeShot" aria-pressed="true">当前镜</button><button id="modeSeg" aria-pressed="false">整段</button><button id="modePack" aria-pressed="false" hidden>整段拼版</button></div></div>
+<div id="refs"></div>
+<p class="caption" id="assetSummary" style="margin-top:9px"></p>
+</div>
+<div class="panel">
+<div class="row"><h2 id="noteTitle"></h2><small id="memo"></small></div>
+<textarea id="note" maxlength="1400" aria-label="本镜批注" placeholder="记录走位、对白或穿帮问题…"></textarea>
+<div class="row"><button class="thin" id="flag">标记复查</button><button class="thin" id="export">导出批注 ↓</button></div>
+</div>
+</aside>
+</div>
+<footer class="row foot"><span>本地排演 · 选图提案非提交稿 · 批注只存本机，重要意见请导出。</span><span class="keys">空格 播放　← → 切镜　R 下一处风险　N 写批注</span></footer>
+<div class="hand"><button id="backOne" aria-label="向前一镜">←</button><b id="handShot"></b><button id="run" class="primary">排演</button><button id="forwardOne" aria-label="向后一镜">→</button></div>
+</main>
+<dialog id="box" aria-labelledby="heading"><div class="row"><h2 id="heading"></h2><button id="dismiss">关闭 ×</button></div><div id="detail"></div></dialog>
+<script type="application/json" id="payload">{"title":"这间铺子只卖近路","ep":"EP01","meta":{"shots":{"count":36,"references":156,"distinct":48,"ready":17,"missing":31,"blocked":0},"segments":{"count":12,"references":61,"distinct":29,"ready":10,"missing":19,"blocked":0},"total":{"references":217,"distinct":48,"ready":17,"missing":31,"blocked":0}},"items":[{"id":"S01","seg":"SEG01","sec":3,"start":0,"size":"特写","move":"镜头跟随","text":"褐色篮口从画面下方托起，一盘刚离铲的缺角饼擦着篮沿过去。鲁七两手还托着一篮蒸汽，抬脸追人。","lines":[{"who":"鲁七","line":"哎，那张我送的！"}],"focus":"热饼擦过空篮","cue":"炉边朝西偏南跟盘，鲁七从画面下方举篮，田酥双手端盘向东门走。","keep":"缺口朝行进方向，蒸汽留一缕，饼不落篮。","risk":null,"people":{"CHAR-002-L01":"鲁七","CHAR-003-L01":"田酥"},"marks":{"鲁七":[84,54],"田酥":[88,39]},"refs":["CHAR-002-L01","CHAR-003-L01-v-right","SCENE-002","PROP-003-v-side","PROP-004"],"frame":"../assets/keyframes/EP01/EP01-S01_first.png","variation":{"base":"特写 · 镜头跟随｜褐色篮口从画面下方托起，一盘刚离铲的缺角饼擦着篮沿过去。鲁七两手还托着一篮蒸汽，抬脸追人。 鲁七[脱口喊]：「哎，那张我送的！」","new":"特写 · 镜头跟随｜鲁七双手托起垫旧布的取饼篮，篮口停在画幅正中。右上方，田酥双手托着缺角饼盘从篮口上方掠过，缺口冲左后方的东门。饼走了，白汽还罩在旧布上。 鲁七[脱口喊]：「哎，那张我送的！」"}},{"id":"S02","seg":"SEG01","sec":2,"start":3,"size":"近景","move":"固定镜头","text":"田酥背着镜头，白围腰一转，饼盘已经护在身前。炉案上的饼铲刚刚落稳。","lines":[{"who":"田酥","line":"借我送一张，趁它脆。"}],"focus":"围腰背结","cue":"炉案前朝北偏西定机，田酥背身护盘，回话时只微偏头。","keep":"两条白带系在腰后，铲已落案，双手仍端盘。","risk":null,"people":{"CHAR-003-L01":"田酥"},"marks":{"田酥":[84,40]},"refs":["CHAR-003-L01-v-back","SCENE-002-v-right","PROP-003","PROP-017-v-side"],"frame":"","variation":{"base":"近景 · 固定镜头｜田酥背着镜头，白围腰一转，饼盘已经护在身前。炉案上的饼铲刚刚落稳。 田酥[回头]：「借我送一张，趁它脆。」","new":"近景 · 固定镜头｜从鲁七肩头的高度看，白围腰一转，盘子仍端平在胸前。右前景炉案上，饼铲贴着面粉印落稳。 田酥[背着身抢话]：「让我送，一捂就软边了。」"}},{"id":"S03","seg":"SEG01","sec":3,"start":5,"size":"中景","move":"镜头拉远","text":"鲁七抬起脸，灰白鬓角和两只深眼窝一齐入画，手上的篮口又抬高半尺。田酥用肘朝空铺一指，盘沿没挨他的手。","lines":[{"who":"鲁七","line":"西棚的饼，你往人家屋里端？"}],"focus":"抬高半尺的篮口","cue":"拉开到双人，鲁七沿街口追近半步，田酥用肘引向左后方的东门。","keep":"盘沿不碰篮手，接下镜仍朝西走。","risk":null,"people":{"CHAR-002-L01":"鲁七","CHAR-003-L01":"田酥"},"marks":{"鲁七":[80,54],"田酥":[76,44]},"refs":["CHAR-002-L01","CHAR-003-L01-v-right","SCENE-002","PROP-003-v-side","PROP-004"],"frame":"","variation":{"base":"中景 · 镜头拉远｜鲁七抬起脸，灰白鬓角和两只深眼窝一齐入画，手上的篮口又抬高半尺。田酥用肘朝空铺一指，盘沿没挨他的手。 鲁七[怕她走错]：「西棚的饼，你往人家屋里端？」","new":"近景 · 镜头拉远｜反打鲁七，右肩两层蓝褐补布挨着篮耳，眼睛还盯着篮底。再一抬眼，田酥的白围腰已经停在左后方两处浅榫印下。他把篮口又往前送了半尺。 鲁七[赶着接活]：「那我敞着送！西棚的饼，端屋里去？」"}},{"id":"S04","seg":"SEG02","sec":3,"start":8,"size":"中景","move":"镜头跟随","text":"阿芥肩顶东扇，把门顶到墙根。隔着门框，她朝田酥让出身前的一线亮处。","lines":[{"who":"阿芥","line":"进来呀，我这屋后头也有门。"}],"focus":"门框里一线亮处","cue":"从东门外向西跟，阿芥用肩顶平左侧门扇，侧身让田酥进铺。","keep":"浅榫在近框，铁钩在右，门后是南墙。","risk":null,"people":{"CHAR-001-L01":"阿芥","CHAR-003-L01":"田酥"},"marks":{"阿芥":[65,60],"田酥":[71,48]},"refs":["CHAR-001-L01-v-left","CHAR-003-L01-v-back","SCENE-001","PROP-003"],"frame":"","variation":{"base":"中景 · 镜头跟随｜阿芥肩顶东扇，把门顶到墙根。隔着门框，她朝田酥让出身前的一线亮处。 阿芥[接应]：「进来呀，我这屋后头也有门。」","new":"中景 · 镜头跟随｜从东门向西跟。阿芥侧肩把半开的东扇顶平在左墙，赶到前头，葱绿巾结在暗处一闪。田酥双手托盘跨进晨光，饼缺口仍朝西。 阿芥[一路招手]：「走我这铺子，穿过去就是西棚！」"}},{"id":"S05","seg":"SEG02","sec":2,"start":11,"size":"中景","move":"横移","text":"田酥托稳饼盘，贴着阿芥的胳膊穿门。阿芥赶在盘前用肩抵开西扇，两道门框套住一张茶桌。","lines":[{"who":"田酥","line":"门闩别刮了脆边。"}],"focus":"两框套住茶桌","cue":"保持向西横移，阿芥先贴南侧赶到西扇，田酥沿中线护盘跟上。","keep":"西框梁上是暗方栓，饼缺口朝西，不翻盘。","risk":"两秒内既要穿铺又要开门，先排三四步，承接上镜让阿芥先行，别让盘超前。","people":{"CHAR-001-L01":"阿芥","CHAR-003-L01":"田酥"},"marks":{"阿芥":[34,60],"田酥":[42,48]},"refs":["CHAR-001-L01-v-back","CHAR-003-L01-v-back","SCENE-001","PROP-003"],"frame":"","variation":{"base":"中景 · 横移｜田酥托稳饼盘，贴着阿芥的胳膊穿门。阿芥赶在盘前用肩抵开西扇，两道门框套住一张茶桌。 田酥[护饼]：「门闩别刮了脆边。」","new":"中景 · 横移｜阿芥用肩把虚掩的西扇推到左墙，贴门让开。田酥从她身边过，盘沿刚掠过门框，隔街的茶桌就露了出来。 田酥[扬声招呼]：「客官，接头炉喽！」"}},{"id":"S06","seg":"SEG02","sec":2,"start":13,"size":"近景","move":"缓推","text":"镜位贴西门框朝东，田酥双手托盘停在门框边，缺角朝着等饼的茶客。茶客撕住一角，烫得换手；东门尽头，鲁七的空篮还举着。","lines":[{"who":"田酥","line":"哎，还烫手呢。"}],"focus":"烫手的饼角","cue":"移到西门贴框朝东缓推，越过茶客背肩只取近手，田酥端稳，鲁七远处举篮。","keep":"钩转画左；茶客右手撕角倒左掌，整盘仍在田酥手上。","risk":"两秒拍不完隔街迎人再换手；切入时茶客已迎到西门，手指已触饼角。","people":{"CHAR-003-L01":"田酥","CHAR-GRP-01-L01":"茶客","CHAR-002-L01":"鲁七"},"marks":{"田酥":[33,51],"茶客":[27,42],"鲁七":[75,54]},"refs":["CHAR-003-L01","CHAR-GRP-01-L01-v-back","CHAR-002-L01","SCENE-001-v-reverse","PROP-003-v-detail","PROP-004"],"frame":"","variation":{"base":"近景 · 缓推｜镜位贴西门框朝东，田酥双手托盘停在门框边，缺角朝着等饼的茶客。茶客撕住一角，烫得换手；东门尽头，鲁七的空篮还举着。 田酥[失笑]：「哎，还烫手呢。」","new":"近景 · 固定镜头｜东门内向西望，鲁七的空篮耳虚在下角，西门框中只取桌边。田酥把盘托稳在画幅中腰，茶客右手取下缺口旁的脆角，烫得倒到左手。盘还在田酥手上。 田酥[忙拦]：「慢点儿，先吹吹！」"}},{"id":"S07","seg":"SEG03","sec":3,"start":15,"size":"特写","move":"固定镜头","text":"茶客咬了小块一口，烫得嘬嘴，忙搁在自己的醋碟沿上吹气。刚才倒的一线黑醋还沿着碟底流。","lines":[{"who":"茶客","line":"今儿这饼还烫嘴，我这醋才倒上呢。"}],"focus":"碟底流动的醋","cue":"切到棚内朝北定机，茶客在桌边把咬过的饼角搁上浅碟沿，低头吹气。","keep":"左手接上镜，饼还没蘸醋，碟在滴水线内。","risk":"三秒内咬、吹、说容易争气口，起镜先见已咬下的一口，试读时把吹气放在句间。","people":{"CHAR-GRP-01-L01":"茶客"},"marks":{"茶客":[12,36]},"refs":["CHAR-GRP-01-L01","SCENE-003-v-left","PROP-003","PROP-015-v-detail"],"frame":"","variation":{"base":"特写 · 固定镜头｜茶客咬了小块一口，烫得嘬嘴，忙搁在自己的醋碟沿上吹气。刚才倒的一线黑醋还沿着碟底流。 茶客[吹着手指]：「今儿这饼还烫嘴，我这醋才倒上呢。」","new":"特写 · 固定镜头｜茶客左手的饼角上多了个小牙印。他刚咬了一口就忙往外吹气，手悬在灰白醋碟上，黑醋还没淌满碟底。 茶客[笑得直吸气]：「才倒个醋就到啦？还烫嘴！」"}},{"id":"S08","seg":"SEG03","sec":4,"start":18,"size":"近景","move":"镜头推近","text":"田酥面向茶客，将自己托着的饼盘放在醋碟旁，笑时眉尾还沾着面粉。茶客拿回碟沿那一角，轻轻一咬，脆皮咔嚓碎了一层。","lines":[{"who":"田酥","line":"您先咬那圈边，再蘸醋就软了。"}],"focus":"碟沿那一角脆皮","cue":"从棚内向东推近，田酥把盘放到碟旁，茶客从同一碟沿拈回小角。","keep":"桌在画左，两人隔桌角；白粉留在田酥原来那侧眉尾。","risk":null,"people":{"CHAR-003-L01":"田酥","CHAR-GRP-01-L01":"茶客"},"marks":{"田酥":[19,43],"茶客":[12,36]},"refs":["CHAR-003-L01","CHAR-GRP-01-L01-v-right","SCENE-003","PROP-003-v-side","PROP-015"],"frame":"","variation":{"base":"近景 · 镜头推近｜田酥面向茶客，将自己托着的饼盘放在醋碟旁，笑时眉尾还沾着面粉。茶客拿回碟沿那一角，轻轻一咬，脆皮咔嚓碎了一层。 田酥[劝他尝]：「您先咬那圈边，再蘸醋就软了。」","new":"近景 · 镜头推近｜田酥把盘子放在碟旁，眉尾那一点面粉跟着笑纹动了动。她偏过耳朵，茶客把那一角从醋上挪开。脆皮咔嚓一响，她才直起腰。 田酥[等他尝]：「中间还得晾，您咬外头这一圈，听听。」"}},{"id":"S09","seg":"SEG03","sec":3,"start":22,"size":"中景","move":"固定镜头","text":"茶客向双门深处望去，鲁七的篮耳还露在尽头。他举起咬过的饼，冲那篮耳晃晃；桌上的茶碗还冒着热气。","lines":[{"who":"茶客","line":"老鲁，到了！省你一趟！"}],"focus":"隔门晃饼致谢","cue":"棚内向东定机，茶客转向门洞举饼，给两扇门后的篮耳留一条视线。","keep":"只露远处篮耳，不补人；桌上热气来自茶碗而非醋碟。","risk":null,"people":{"CHAR-GRP-01-L01":"茶客"},"marks":{"茶客":[13,39]},"refs":["CHAR-GRP-01-L01-v-left","SCENE-003","PROP-003-v-detail","PROP-006","PROP-004"],"frame":"","variation":{"base":"中景 · 固定镜头｜茶客向双门深处望去，鲁七的篮耳还露在尽头。他举起咬过的饼，冲那篮耳晃晃；桌上的茶碗还冒着热气。 茶客[隔门道谢]：「老鲁，到了！省你一趟！」","new":"中景 · 固定镜头｜左前景的深茶碗还冒着热气。茶客侧过脸，越过冒气的碗沿看向深方栓下的双门，朝门尽头的篮耳举起左手。 茶客[扬声道谢]：「老鲁，到了！省你一趟！」"}},{"id":"S10","seg":"SEG04","sec":4,"start":25,"size":"近景","move":"缓推","text":"阿芥循着茶客的声音回过脸，眉梢还带笑。东门框里，鲁七把为头炉饼垫好的布卷回掌心，空篮慢慢垂下。","lines":[{"who":"阿芥","line":"师傅，您这篮还给他垫了块干净布？"}],"focus":"笑脸后垂下的篮","cue":"从西门回望东门缓推，阿芥循声回脸，再让开鲁七收布垂篮的视线。","keep":"茶客谢声先到，鲁七的篮子从上镜高位落下。","risk":null,"people":{"CHAR-001-L01":"阿芥","CHAR-002-L01":"鲁七"},"marks":{"阿芥":[56,56],"鲁七":[73,49]},"refs":["CHAR-001-L01","CHAR-002-L01","SCENE-001-v-reverse","PROP-004"],"frame":"","variation":{"base":"近景 · 缓推｜阿芥循着茶客的声音回过脸，眉梢还带笑。东门框里，鲁七把为头炉饼垫好的布卷回掌心，空篮慢慢垂下。 阿芥[见他收篮]：「师傅，您这篮还给他垫了块干净布？」","new":"近景 · 缓推｜阿芥已走回东门，迎着晨光笑眯眯地抬手招呼。鲁七垂眼捏起篮布的一角，她那只手还扬着，笑先停了。 阿芥[笑声收住]：「师傅，您这下能歇……哎，怎么把布收了？」"}},{"id":"S11","seg":"SEG04","sec":3,"start":29,"size":"特写","move":"固定镜头","text":"鲁七没看西棚，把篮布的油面朝里折好。右肩双层布上还压着旧折痕。","lines":[{"who":"鲁七","line":"头回带你送饼，垫的就是它。"}],"focus":"向里折的油面","cue":"沿东向视线取鲁七右肩与掌心，他低头沿旧折痕卷好篮布。","keep":"补布只在本人右肩；旧布仍是一方，油面折到里侧。","risk":null,"people":{"CHAR-002-L01":"鲁七"},"marks":{"鲁七":[73,49]},"refs":["CHAR-002-L01-v-right","SCENE-001-v-reverse","PROP-004-v-detail"],"frame":"","variation":{"base":"特写 · 固定镜头｜鲁七没看西棚，把篮布的油面朝里折好。右肩双层布上还压着旧折痕。 鲁七[平声]：「头回带你送饼，垫的就是它。」","new":"特写 · 固定镜头｜反打鲁七，他把油面向里，沿旧折痕叠好这块布。布放回篮底，才盖住巴掌大一片。 鲁七[低头答她]：「带你送头一趟饼，垫的就这块。」"}},{"id":"S12","seg":"SEG04","sec":3,"start":32,"size":"近景","move":"固定镜头","text":"阿芥伸手替他提，手指碰到篮底才发现轻。鲁七顺势接回去，朝东街来的担头让了半步。","lines":[{"who":"阿芥","line":"刚听人谢您，我还跟着高兴呢。"}],"focus":"手指一触篮底","cue":"从铺内朝东定机，阿芥试托篮底，鲁七接稳篮子再向北让半步。","keep":"师傅始终握住提梁；让出的中路接下一担。","risk":null,"people":{"CHAR-001-L01":"阿芥","CHAR-002-L01":"鲁七"},"marks":{"阿芥":[64,55],"鲁七":[74,37]},"refs":["CHAR-001-L01-v-left","CHAR-002-L01-v-right","SCENE-001-v-reverse","PROP-004"],"frame":"","variation":{"base":"近景 · 固定镜头｜阿芥伸手替他提，手指碰到篮底才发现轻。鲁七顺势接回去，朝东街来的担头让了半步。 阿芥[把声音收住]：「刚听人谢您，我还跟着高兴呢。」","new":"近景 · 固定镜头｜阿芥把摊开的手转过来，替师傅托篮底，篮子一下就顶到了他胸口。鲁七接稳空篮，听见东街的担钩响，往门柱旁让出半步。 阿芥[手上卸了劲]：「坏了，我把您这趟脚钱也省了。」"}},{"id":"S13","seg":"SEG05","sec":3,"start":35,"size":"中景","move":"镜头跟随","text":"阿芥听见担钩碰响，回到东门。石榴的赭色坎肩挨到门框，两头茶篮还在街上。","lines":[{"who":"阿芥","line":"石榴，走我的门去西市试试？"}],"focus":"门边的赭色肩头","cue":"从铺内跟阿芥走到东门，石榴在门外侧身近框，露出两头还在街上的篮。","keep":"右肩一块深垫，担与两篮同在东街，尚未付钱。","risk":null,"people":{"CHAR-001-L01":"阿芥","CHAR-004-L01":"石榴"},"marks":{"阿芥":[64,57],"石榴":[74,48]},"refs":["CHAR-001-L01","CHAR-004-L01-v-right","SCENE-001-v-reverse","PROP-004-tea"],"frame":"","variation":{"base":"中景 · 镜头跟随｜阿芥听见担钩碰响，回到东门。石榴的赭色坎肩挨到门框，两头茶篮还在街上。 阿芥[招呼]：「石榴，走我的门去西市试试？」","new":"中景 · 镜头跟随｜铺内迎着东门看，阿芥收回托篮的手，转掌招人。石榴的茶担先探进一头，右肩的深垫从赭色坎肩下露出半寸。 阿芥[朝门外招呼]：「石榴，走我这儿试试，省得绕街角！」"}},{"id":"S14","seg":"SEG05","sec":5,"start":38,"size":"近景","move":"缓推","text":"石榴不挪脚，朝阿芥皱起眉头，将扁担稍稍压低。外篮过去了，内篮擦上斜出的空货架，茶包的麻线叫木刺勾得笔直。","lines":[{"who":"石榴","line":"我这两篮可是人家称过的，蹭掉一把算谁的？"}],"focus":"木刺绷紧麻丝","cue":"改向南墙缓推，东门在画左，石榴脚不动，压低担头，朝西送出的篮往画右走。","keep":"外篮先过让位点，内篮挂南侧架脚；只绷住一根麻丝。","risk":"上镜两篮都在街上，先排原地转担能否让外篮先过、内篮刚好挂刺；若够不到，回编剧核对，不让篮跳位。","people":{"CHAR-004-L01":"石榴"},"marks":{"石榴":[74,48]},"refs":["CHAR-004-L01-v-right","SCENE-001-v-left","PROP-004-tea","PROP-002-v-detail"],"frame":"","variation":{"base":"近景 · 缓推｜石榴不挪脚，朝阿芥皱起眉头，将扁担稍稍压低。外篮过去了，内篮擦上斜出的空货架，茶包的麻线叫木刺勾得笔直。 石榴[压住担]：「我这两篮可是人家称过的，蹭掉一把算谁的？」","new":"近景 · 固定镜头｜石榴的脸在前篮上方，晨光下她眉头一紧，膝盖往下一沉。旧货架斜出北墙，近端架脚的木刺勾住了茶包的一根麻丝。她压稳担，没再往前迈。 石榴[收住脚问她]：「慢着，这两包茶人家都过了秤的，蹭掉一撮算谁的？」"}},{"id":"S15","seg":"SEG05","sec":3,"start":43,"size":"特写","move":"固定镜头","text":"阿芥蹲下，把一根扯开的麻丝从木刺上挑出来。她的拇指抵住硌着篮皮的架脚，另一只手伸进架与墙的夹缝。","lines":[{"who":"阿芥","line":"你等我把架脚挪开，先别挤。"}],"focus":"抵紧架脚的拇指","cue":"从通道朝南低机位，阿芥背身蹲下，抵脚挑丝；石榴在画左压稳担。","keep":"麻丝松开前不退担，架脚、木刺和包角保持在同一侧。","risk":null,"people":{"CHAR-001-L01":"阿芥","CHAR-004-L01":"石榴"},"marks":{"阿芥":[60,60],"石榴":[74,48]},"refs":["CHAR-001-L01-v-back","CHAR-004-L01-v-right","SCENE-001-v-left","PROP-002-v-detail","PROP-004-tea"],"frame":"","variation":{"base":"特写 · 固定镜头｜阿芥蹲下，把一根扯开的麻丝从木刺上挑出来。她的拇指抵住硌着篮皮的架脚，另一只手伸进架与墙的夹缝。 阿芥[试着摸]：「你等我把架脚挪开，先别挤。」","new":"特写 · 固定镜头｜前篮停在门槛里，阿芥蹲下，把竹篾往回轻推。绷直的麻丝从刺尖滑落，松松地贴回包角，包口还扎得严实。 阿芥[蹲下就答]：「算我的，你别往回拽，给我松点劲。」"}},{"id":"S16","seg":"SEG06","sec":4,"start":46,"size":"中景","move":"横移","text":"石榴从门槛退开一脚，稳住两筐。阿芥提起架子的窄边转身，让架面一点点贴回墙上。","lines":[{"who":"石榴","line":"十年脚钱买下这么间铺，你的货往哪儿摆？"}],"focus":"贴墙的窄架","cue":"面南横移，石榴往画左退一步稳担，阿芥借空当沿架子窄边转向南墙。","keep":"两篮全退离架脚才转架，搁板留到下镜再折。","risk":null,"people":{"CHAR-001-L01":"阿芥","CHAR-004-L01":"石榴"},"marks":{"阿芥":[55,64],"石榴":[78,48]},"refs":["CHAR-001-L01-v-back","CHAR-004-L01-v-right","SCENE-001-v-left","PROP-002-v-side","PROP-004-tea"],"frame":"","variation":{"base":"中景 · 横移｜石榴从门槛退开一脚，稳住两筐。阿芥提起架子的窄边转身，让架面一点点贴回墙上。 石榴[打趣]：「十年脚钱买下这么间铺，你的货往哪儿摆？」","new":"中景 · 横移｜石榴后撤一步，让前篮退回门槛外。跟着她让出的空当横移，阿芥提起旧架的窄边，让架脚落在地上，宽面转回北墙。 石榴[瞅着铺面打趣]：「跟师傅跑了十年腿，就买这间铺？货往哪儿摆？」"}},{"id":"S17","seg":"SEG06","sec":3,"start":50,"size":"近景","move":"固定镜头","text":"阿芥的葱绿头巾从架子边探出来。她把原来朝街的空搁板折进去，用脚抵稳架底。","lines":[{"who":"阿芥","line":"我卖路。借你的担，试试它值不值钱。"}],"focus":"脚跟抵住架底","cue":"面南定机，阿芥从架边探出头，折平朝街的搁板，脚跟抵稳下沿。","keep":"贴南墙但避开门扇扫动区，木刺没被拔掉。","risk":null,"people":{"CHAR-001-L01":"阿芥"},"marks":{"阿芥":[55,64]},"refs":["CHAR-001-L01","SCENE-001-v-left","PROP-002-v-side"],"frame":"","variation":{"base":"近景 · 固定镜头｜阿芥的葱绿头巾从架子边探出来。她把原来朝街的空搁板折进去，用脚抵稳架底。 阿芥[腾手]：「我卖路。借你的担，试试它值不值钱。」","new":"近景 · 固定镜头｜阿芥把空搁板收平，脚踩实架底，抬眼冲街上笑。葱绿头巾往北墙边一贴，门洞正中亮了。 阿芥[请她亲自量]：「我卖近路呀。来，再拿你这担试试。」"}},{"id":"S18","seg":"SEG06","sec":4,"start":53,"size":"特写","move":"镜头跟随","text":"石榴从外面把前篮探进东门再收回，篮耳与墙之间还留一指宽。她摸过篮边，干干净净，篮皮上连一根木刺也没有。","lines":[{"who":"石榴","line":"这下连篮皮都没挨着。走你的门，怎么算？"}],"focus":"篮耳旁一指亮缝","cue":"面南跟前篮从画左探入，再原路退出，石榴摸过篮边，阿芥守着架脚。","keep":"只做一次试进试退，两包仍满，缝隙里留光。","risk":"正文先写内篮被挂、再用前篮试宽；取景要看得见同一根木刺，别把无刺的另一侧当验证。","people":{"CHAR-001-L01":"阿芥","CHAR-004-L01":"石榴"},"marks":{"阿芥":[55,64],"石榴":[74,48]},"refs":["CHAR-001-L01","CHAR-004-L01-v-right","SCENE-001-v-left","PROP-004-tea","PROP-002-v-side"],"frame":"","variation":{"base":"特写 · 镜头跟随｜石榴从外面把前篮探进东门再收回，篮耳与墙之间还留一指宽。她摸过篮边，干干净净，篮皮上连一根木刺也没有。 石榴[松口]：「这下连篮皮都没挨着。走你的门，怎么算？」","new":"特写 · 镜头跟随｜同一处架脚，同一个包角。前篮从阿芥护着木刺的手背旁探过，两者中间漏进一线晨光。石榴让前篮退回槛外，稳住不晃了。 石榴[说到钱停一下]：「那我走。先问一句，你是按篮收，还是按担收？」"}},{"id":"S19","seg":"SEG07","sec":3,"start":57,"size":"近景","move":"固定镜头","text":"石榴放平担头，把两边的茶篮一并给阿芥看。阿芥顺着她的视线，指向同一根扁担。","lines":[{"who":"阿芥","line":"一根担一文，两头的茶算一趟。"}],"focus":"两篮之间一根担","cue":"回东门向西定机，石榴放平担头，阿芥从两篮之间指向同一根扁担。","keep":"斜摆出两头高低，避免前篮遮后篮；一担只算一次。","risk":null,"people":{"CHAR-001-L01":"阿芥","CHAR-004-L01":"石榴"},"marks":{"阿芥":[63,56],"石榴":[74,48]},"refs":["CHAR-001-L01-v-left","CHAR-004-L01-v-right","SCENE-001","PROP-004-tea"],"frame":"","variation":{"base":"近景 · 固定镜头｜石榴放平担头，把两边的茶篮一并给阿芥看。阿芥顺着她的视线，指向同一根扁担。 阿芥[报个实价]：「一根担一文，两头的茶算一趟。」","new":"近景 · 固定镜头｜贴东门槛往西看，石榴右肩挑担，阿芥贴在右门框旁。她先看前后两篮，抬眼对上石榴的视线，只伸出一根指头。 阿芥[一字一顿报价]：「两篮一担，进门一文，出门不收。」"}},{"id":"S20","seg":"SEG07","sec":3,"start":60,"size":"近景","move":"缓推","text":"石榴掂出一枚铜钱，先攥在拳里。西棚那边是收茶的地方，她朝西门努努嘴。","lines":[{"who":"石榴","line":"我出了这个，送茶的钱还归我领吧？"}],"focus":"尚未松开的拳头","cue":"顺西向缓推，石榴朝西棚努嘴，右手掂出一枚钱，再合指握住。","keep":"担仍在肩上，钱在右拳里，东碗还空着。","risk":null,"people":{"CHAR-004-L01":"石榴"},"marks":{"石榴":[73,48]},"refs":["CHAR-004-L01-v-right","SCENE-001","PROP-001","PROP-004-tea"],"frame":"","variation":{"base":"近景 · 缓推｜石榴掂出一枚铜钱，先攥在拳里。西棚那边是收茶的地方，她朝西门努努嘴。 石榴[确认买卖]：「我出了这个，送茶的钱还归我领吧？」","new":"近景 · 缓推｜反打石榴，左手搭上担头，右拳从腰间抬起，指缝里露出铜钱。她朝铺那头瞥一眼，拳没松。 石榴[试探]：「脚钱归我，这文让收茶的姐姐添？」"}},{"id":"S21","seg":"SEG07","sec":4,"start":63,"size":"特写","move":"固定镜头","text":"阿芥朝西棚边那个烟蓝的背影指了指，给石榴认收茶人的位置。她带茧的掌心一翻，示意近处的东碗。","lines":[{"who":"阿芥","line":"茶是你挑的。脚钱你跟她结，我只收这一步。"}],"focus":"指远又翻回的手","cue":"从东门向西定机，阿芥指向西棚的烟蓝背影，再把掌心翻回北柱旁。","keep":"东碗在近处画右，收茶人仍背朝双门，不提前转身。","risk":null,"people":{"CHAR-001-L01":"阿芥","CHAR-GRP-02-L01":"收茶人"},"marks":{"阿芥":[65,44],"收茶人":[12,57]},"refs":["CHAR-001-L01-v-left","CHAR-GRP-02-L01-v-back","SCENE-001","PROP-001"],"frame":"","variation":{"base":"特写 · 固定镜头｜阿芥朝西棚边那个烟蓝的背影指了指，给石榴认收茶人的位置。她带茧的掌心一翻，示意近处的东碗。 阿芥[说给两头听]：「茶是你挑的。脚钱你跟她结，我只收这一步。」","new":"近景 · 固定镜头｜顺她的目光望过去，西棚檐下的烟蓝背影朝着街角。阿芥张了张嘴，又转向石榴；近处北柱上挂着空铜碗。 阿芥[不替人应承]：「脚钱你照领。她肯不肯添，你得当面问她呀。」"}},{"id":"S22","seg":"SEG08","sec":3,"start":67,"size":"特写","move":"固定镜头","text":"石榴松拳，铜钱从指节落到东碗。碗薄，响声隔着门框直透到西棚。","lines":[{"who":"石榴","line":"那我自己掏，回程还能赶下一家。"}],"focus":"第一文落东碗","cue":"就东门朝北俯看，石榴右拳悬在碗口，松指让铜钱落底。","keep":"一次落钱、一声响；只进东碗，手空了才收回。","risk":null,"people":{"CHAR-004-L01":"石榴"},"marks":{"石榴":[72,45]},"refs":["CHAR-004-L01-v-right","SCENE-001-v-right","PROP-001"],"frame":"","variation":{"base":"特写 · 固定镜头｜石榴松拳，铜钱从指节落到东碗。碗薄，响声隔着门框直透到西棚。 石榴[应了]：「那我自己掏，回程还能赶下一家。」","new":"特写 · 固定镜头｜东碗还在右门框内，取景把碗口留在画幅正中。石榴松开右拳，第一枚铜钱碰在碗壁上，叮的一声，滑到碗底躺平。 石榴[拿定主意]：「少绕一圈还赶得上下家，我先掏。」"}},{"id":"S23","seg":"SEG08","sec":4,"start":70,"size":"中景","move":"镜头跟随","text":"石榴一边篮先入门，阿芥的手还护在架边。第二只篮直直过去，墙上贴好的架子纹丝没动。","lines":[{"who":"阿芥","line":"去喊她一声，她还朝街角等你呢。"}],"focus":"第二篮擦架而过","cue":"朝南墙跟拍，满担从画左往右穿过，阿芥护住架边，等第二篮过去。","keep":"搁板贴墙不弹出，茶包还在篮内，不能再收一文。","risk":null,"people":{"CHAR-001-L01":"阿芥","CHAR-004-L01":"石榴"},"marks":{"阿芥":[55,64],"石榴":[44,49]},"refs":["CHAR-001-L01","CHAR-004-L01-v-right","SCENE-001-v-left","PROP-004-tea-v-side","PROP-002"],"frame":"","variation":{"base":"中景 · 镜头跟随｜石榴一边篮先入门，阿芥的手还护在架边。第二只篮直直过去，墙上贴好的架子纹丝没动。 阿芥[让她看前面]：「去喊她一声，她还朝街角等你呢。」","new":"中景 · 镜头跟随｜石榴挑满担跨槛，两篮逐一过了架脚。阿芥还护着木刺，钱响过了才笑起来，视线还追着篮底。她踮起脚往西棚望。 阿芥[喜得差点误事]：「开张啦！快喊住你那位姐姐，别叫她白跑到街角。」"}},{"id":"S24","seg":"SEG08","sec":3,"start":74,"size":"近景","move":"固定镜头","text":"石榴的赭色坎肩从西门框滑过，两头篮子跟着出门。收茶人还朝着老路张望，石榴冲她扬起下巴。","lines":[{"who":"石榴","line":"拿茶的姐姐，今天我从这头来。"}],"focus":"西门外扬起的下巴","cue":"沿通道朝西定机，石榴出西框扬下巴喊人，远处烟蓝背影仍望老路。","keep":"赭肩与两篮朝同一方向，远端茶棚不能变成长巷。","risk":null,"people":{"CHAR-004-L01":"石榴","CHAR-GRP-02-L01":"收茶人"},"marks":{"石榴":[28,50],"收茶人":[12,57]},"refs":["CHAR-004-L01-v-back","CHAR-GRP-02-L01-v-back","SCENE-001","PROP-004-tea"],"frame":"","variation":{"base":"近景 · 固定镜头｜石榴的赭色坎肩从西门框滑过，两头篮子跟着出门。收茶人还朝着老路张望，石榴冲她扬起下巴。 石榴[朝西棚喊]：「拿茶的姐姐，今天我从这头来。」","new":"近景 · 固定镜头｜赭色坎肩从西门的深方栓下穿出，后篮也出了门。石榴朝烟蓝背影喊了一声，收茶人往街角迈的那一步收住了。 石榴[隔街问实价]：「姐姐，抄近路花了一文，您给添吗？」"}},{"id":"S25","seg":"SEG09","sec":4,"start":77,"size":"中景","move":"镜头跟随","text":"烟蓝短袄的收茶人本来望着绕街的方向，听见喊声，回身从檐内接住前篮。石榴托住后篮底，把两份茶包齐在她面前。","lines":[{"who":"收茶人","line":"亏你喊我，我都要去街角迎你了。"}],"focus":"前后篮齐到檐下","cue":"西棚朝东跟前篮，收茶人闻声转身从檐内接住，石榴托住后篮底并近。","keep":"两包各在一篮，前篮有人接才收后篮，公道不卸货。","risk":null,"people":{"CHAR-004-L01":"石榴","CHAR-GRP-02-L01":"收茶人"},"marks":{"石榴":[19,55],"收茶人":[10,58]},"refs":["CHAR-004-L01","CHAR-GRP-02-L01-v-left","SCENE-003","PROP-004-tea"],"frame":"","variation":{"base":"中景 · 镜头跟随｜烟蓝短袄的收茶人本来望着绕街的方向，听见喊声，回身从檐内接住前篮。石榴托住后篮底，把两份茶包齐在她面前。 收茶人[回身接货]：「亏你喊我，我都要去街角迎你了。」","new":"中景 · 镜头跟随｜西门的方栓正对着镜头，茶碗还在左边桌角，公道留空。烟蓝短袄的收茶人转回来，往檐里让出右侧的空地。石榴把两篮并拢，她手背朝上提近前篮，抬起左眉。 收茶人[先把话说在前头]：「我叫你送到手，可没叫你花钱抄近道。」"}},{"id":"S26","seg":"SEG09","sec":3,"start":81,"size":"特写","move":"缓推","text":"收茶人把两包茶提起来，一手一包。石榴把两只空篮收回钩上，指给她看完整的包角。","lines":[{"who":"石榴","line":"您摸摸底下，可有一包漏了茶？"}],"focus":"包提起，钩接重","cue":"沿棚下交接位朝南缓推，收茶人一手一包提起，石榴把两只空篮送回原钩。","keep":"肩承担、手托篮、钩受重后再松手；包角朝镜头。","risk":"三秒内回钩和指包争用同一只手；先试让两篮提环贴近钩口，验明挂稳后才能指包。","people":{"CHAR-004-L01":"石榴","CHAR-GRP-02-L01":"收茶人"},"marks":{"石榴":[19,55],"收茶人":[10,58]},"refs":["CHAR-004-L01-v-right","CHAR-GRP-02-L01-v-left","SCENE-003-v-right","PROP-004-tea-v-detail"],"frame":"","variation":{"base":"特写 · 缓推｜收茶人把两包茶提起来，一手一包。石榴把两只空篮收回钩上，指给她看完整的包角。 石榴[等她点清]：「您摸摸底下，可有一包漏了茶？」","new":"特写 · 缓推｜借篮沿挡一下，收茶人把两包茶一并兜进臂弯，手从包底抹过。两只空篮各归原钩，石榴扶稳担头。 石榴[认了价再请她验]：「成，门钱我出。您摸摸底，漏茶没？」"}},{"id":"S27","seg":"SEG09","sec":4,"start":84,"size":"近景","move":"固定镜头","text":"收茶人的手从包底收回，往石榴空着的掌心按下约好的脚钱。她将两包茶并在自己的臂弯里。","lines":[{"who":"收茶人","line":"两包都好。这是我叫你送到手的脚钱，收着。"}],"focus":"脚钱按进左掌","cue":"原侧朝南定机，收茶人用臂弯承包，腾右手把脚钱按进石榴左掌。","keep":"烟蓝袖口先退再握钱，两篮已空；这笔钱不来自门碗。","risk":"上镜两手各占一包，先让右包靠住左臂，右手卸重后才付款，最后并拢两包。","people":{"CHAR-004-L01":"石榴","CHAR-GRP-02-L01":"收茶人"},"marks":{"石榴":[19,55],"收茶人":[10,58]},"refs":["CHAR-004-L01-v-right","CHAR-GRP-02-L01-v-left","SCENE-003-v-right","PROP-004-tea"],"frame":"","variation":{"base":"近景 · 固定镜头｜收茶人的手从包底收回，往石榴空着的掌心按下约好的脚钱。她将两包茶并在自己的臂弯里。 收茶人[照约给钱]：「两包都好。这是我叫你送到手的脚钱，收着。」","new":"近景 · 固定镜头｜从臂弯上方看收茶人点了头。她把约好的脚钱按进石榴摊开的左掌，交手处在画幅中腰。烟蓝袖子先撤，石榴才把左拳攥紧。 收茶人[交清]：「两包都好。哪怕只走这几步，脚钱也照给。」"}},{"id":"S28","seg":"SEG10","sec":3,"start":88,"size":"近景","move":"镜头跟随","text":"两只空篮在西门外相碰，石榴用肘压住。她捏着刚领的脚钱，目光先落在西碗，再落到阿芥手上。","lines":[{"who":"石榴","line":"阿芥，才挣到手，你就等在这里啦？"}],"focus":"空担停在西碗前","cue":"铺内朝西跟石榴回到西门外，她用肘压稳空篮，先看西碗再看阿芥的手。","keep":"脚钱还在左手；阿芥只挡门，西碗不响。","risk":null,"people":{"CHAR-001-L01":"阿芥","CHAR-004-L01":"石榴"},"marks":{"阿芥":[35,45],"石榴":[27,53]},"refs":["CHAR-001-L01","CHAR-004-L01-v-right","SCENE-001","PROP-004-tea","PROP-001"],"frame":"","variation":{"base":"近景 · 镜头跟随｜两只空篮在西门外相碰，石榴用肘压住。她捏着刚领的脚钱，目光先落在西碗，再落到阿芥手上。 石榴[逗她]：「阿芥，才挣到手，你就等在这里啦？」","new":"近景 · 镜头跟随｜门里向西看，石榴挑着空担往回走。她把刚收的脚钱攥在左拳里，贴着坎肩，斜眼瞅瞅右门框的西碗，又瞅瞅阿芥。 石榴[冲老同班挤眼]：「阿芥，才挣到手的，你又惦记上了？」"}},{"id":"S29","seg":"SEG10","sec":4,"start":91,"size":"中景","move":"固定镜头","text":"阿芥手掌横在碗边，给她挡开一片晃荡的门扇。西碗里只映着石榴的指缝，一文钱也没有。","lines":[{"who":"阿芥","line":"你空着担，我还跟你收什么？把钱揣好。"}],"focus":"空空的西碗","cue":"朝西定机略俯，阿芥在西门挡住晃动的门扇，沿掌边给西碗留出亮底。","keep":"西碗在北柱，门扇从南侧摆来；只留指影，不见钱。","risk":"中景未必读得出指缝倒影；排镜先看能否读出空碗，别让手掌遮住碗底。","people":{"CHAR-001-L01":"阿芥"},"marks":{"阿芥":[35,46]},"refs":["CHAR-001-L01-v-left","SCENE-001","PROP-001"],"frame":"","variation":{"base":"中景 · 固定镜头｜阿芥手掌横在碗边，给她挡开一片晃荡的门扇。西碗里只映着石榴的指缝，一文钱也没有。 阿芥[让出门口]：「你空着担，我还跟你收什么？把钱揣好。」","new":"中景 · 固定镜头｜阿芥笑着一手遮住碗口，侧身把过道让出来。空担钩擦着她袖外过去，她一松手，露出光溜溜的碗底。 阿芥[笑着撵人]：「快揣好。空手走我又不收钱，挑副空担也一样。」"}},{"id":"S30","seg":"SEG10","sec":3,"start":95,"size":"近景","move":"缓推","text":"石榴把钱收进坎肩，空担从阿芥身边擦过。她朝东门那只始终没走的取饼篮抬抬下巴。","lines":[{"who":"石榴","line":"瞧瞧师傅，他还在等什么呢？"}],"focus":"一抬下巴指向空篮","cue":"从西门朝东缓推，石榴收好脚钱，空担当面擦过阿芥，偏头示意东门。","keep":"近处是石榴的两只空篮，远处是鲁七的单只取饼篮。","risk":null,"people":{"CHAR-001-L01":"阿芥","CHAR-004-L01":"石榴"},"marks":{"阿芥":[35,42],"石榴":[42,54]},"refs":["CHAR-001-L01-v-back","CHAR-004-L01","SCENE-001-v-reverse","PROP-004-tea","PROP-004"],"frame":"","variation":{"base":"近景 · 缓推｜石榴把钱收进坎肩，空担从阿芥身边擦过。她朝东门那只始终没走的取饼篮抬抬下巴。 石榴[轻声提醒]：「瞧瞧师傅，他还在等什么呢？」","new":"近景 · 缓推｜石榴把左手里的钱揣进坎肩，笑还挂在脸上，脚步先慢了。她望着东门那只垫旧布的篮子，贴着阿芥的耳朵问了一句。 石榴[放轻]：「哎，师傅的篮子还空着，等谁呢？」"}},{"id":"S31","seg":"SEG11","sec":3,"start":98,"size":"中景","move":"镜头跟随","text":"阿芥沿门框走到师傅跟前，托起他篮口的一边。鲁七没把篮子给她，从怀里抽出边角磨白的工钱簿。","lines":[{"who":"阿芥","line":"我请田酥试这道门，忘了跟您说。"}],"focus":"篮没交，簿先出","cue":"朝东跟在阿芥背后，她沿北侧走近试托篮口，鲁七仍握提梁，另手抽簿。","keep":"师傅没把篮交出去，先露磨白的外页角。","risk":null,"people":{"CHAR-001-L01":"阿芥","CHAR-002-L01":"鲁七"},"marks":{"阿芥":[62,45],"鲁七":[72,44]},"refs":["CHAR-001-L01-v-back","CHAR-002-L01","SCENE-001-v-reverse","PROP-004","PROP-005"],"frame":"","variation":{"base":"中景 · 镜头跟随｜阿芥沿门框走到师傅跟前，托起他篮口的一边。鲁七没把篮子给她，从怀里抽出边角磨白的工钱簿。 阿芥[想起来]：「我请田酥试这道门，忘了跟您说。」","new":"中景 · 镜头跟随｜阿芥几步赶到东门，伸手去接那只空篮。鲁七自己把篮子搁在门柱脚下，腾出手取了本磨白边的工钱簿。 阿芥[急着认错]：「忘了跟您说，田酥是我请来试路的。」"}},{"id":"S32","seg":"SEG11","sec":4,"start":101,"size":"特写","move":"固定镜头","text":"鲁七把薄簿斜搁在东碗边，碗口还露着一弯铜光。他向徒弟摊开记着西棚头炉的外页。","lines":[{"who":"鲁七","line":"你说不说，那张饼今天都用不着我送了。"}],"focus":"簿边一弯铜光","cue":"到东门朝北定机，鲁七把薄簿斜搁碗边，摊开头炉那一笔给徒弟看。","keep":"东碗里仍是第一文，外页未划，不露内页指印。","risk":null,"people":{"CHAR-002-L01":"鲁七"},"marks":{"鲁七":[72,44]},"refs":["CHAR-002-L01-v-right","SCENE-001-v-right","PROP-005","PROP-001"],"frame":"","variation":{"base":"特写 · 固定镜头｜鲁七把薄簿斜搁在东碗边，碗口还露着一弯铜光。他向徒弟摊开记着西棚头炉的外页。 鲁七[找给她看]：「你说不说，那张饼今天都用不着我送了。」","new":"特写 · 固定镜头｜鲁七斜托着薄簿，短边搭在东碗口，露出一弯铜光。外页上是头炉的趟钱记号，夹在页边的秃笔还没动。 鲁七[没抬嗓门]：「跟我打个招呼，这趟就算我送的了？」"}},{"id":"S33","seg":"SEG11","sec":4,"start":105,"size":"近景","move":"缓推","text":"阿芥在外页找到了自己熟识的那一行。她指尖朝师傅腰间的秃笔点去，试着算那趟脚钱。","lines":[{"who":"阿芥","line":"这两道我认得，以前送到了您才勾第二道。"}],"focus":"还没勾的那一行","cue":"北柱旁缓推，阿芥循外页那一行把指尖移向师傅腰间，鲁七稳住薄簿。","keep":"只指笔不拿笔，篮梁保持在簿前下方。","risk":null,"people":{"CHAR-001-L01":"阿芥","CHAR-002-L01":"鲁七"},"marks":{"阿芥":[62,45],"鲁七":[72,44]},"refs":["CHAR-001-L01-v-left","CHAR-002-L01-v-right","SCENE-001-v-right","PROP-005-v-detail"],"frame":"","variation":{"base":"近景 · 缓推｜阿芥在外页找到了自己熟识的那一行。她指尖朝师傅腰间的秃笔点去，试着算那趟脚钱。 阿芥[还想补上]：「这两道我认得，以前送到了您才勾第二道。」","new":"近景 · 缓推｜隔着鲁七右肩的双层补布，阿芥盯住外页，手伸到秃笔旁。她忽然抬眼去找师傅的眼睛，朝西棚偏了偏头。 阿芥[照他教的算]：「您教我的，饼送到了就勾第二道。饼到了呀。」"}},{"id":"S34","seg":"SEG12","sec":3,"start":109,"size":"特写","move":"固定镜头","text":"空篮的提梁压在前景，鲁七抽出随簿的秃笔，从梁下横划掉头炉那一趟。他将下面的一页翻平，露出两排按得深浅不一的指印。","lines":[{"who":"鲁七","line":"趟钱按趟结，他们可按月来。"}],"focus":"一笔横划后翻页","cue":"朝北定机，越过篮梁看鲁七抽笔横划，再翻开内页，阿芥收指让开。","keep":"先划外页再翻内页；一支秃笔，篮梁不遮落笔处。","risk":"上镜笔在腰间，此镜说随簿；按同一支记账笔排练，从腰际抽出，不在页边凭空再添一支。","people":{"CHAR-001-L01":"阿芥","CHAR-002-L01":"鲁七"},"marks":{"阿芥":[62,45],"鲁七":[72,44]},"refs":["CHAR-001-L01-v-left","CHAR-002-L01-v-right","SCENE-001-v-right","PROP-005-v-detail","PROP-005-inner","PROP-004-v-side"],"frame":"","variation":{"base":"特写 · 固定镜头｜空篮的提梁压在前景，鲁七抽出随簿的秃笔，从梁下横划掉头炉那一趟。他将下面的一页翻平，露出两排按得深浅不一的指印。 鲁七[给她认账]：「趟钱按趟结，他们可按月来。」","new":"特写 · 固定镜头｜阿芥把手让开，鲁七用秃笔横划掉外页上头炉那一趟。笔停，他把内页翻平，纸边落在东碗沿上。 鲁七[停一拍才往下说]：「没送这趟，我找谁结？你再往下算。」"}},{"id":"S35","seg":"SEG12","sec":3,"start":112,"size":"大特写","move":"缓推","text":"门外担钩声远去，阿芥的拇指从第一排六个印子移到第二排。两排一样长，她的手停了。","lines":[{"who":"阿芥","line":"这趟活没了，十二人的底钱还照发？"}],"focus":"两排各六个指印","cue":"东碗旁转正俯拍缓推，鲁七压住页角，阿芥拇指沿页边从第一排移到第二排。","keep":"两排六加六同框，拇指不遮印，末印下留空。","risk":null,"people":{"CHAR-001-L01":"阿芥","CHAR-002-L01":"鲁七"},"marks":{"阿芥":[62,45],"鲁七":[72,44]},"refs":["CHAR-001-L01-v-left","CHAR-002-L01-v-right","SCENE-001-v-right","PROP-005-inner-v-detail"],"frame":"","variation":{"base":"大特写 · 缓推｜门外担钩声远去，阿芥的拇指从第一排六个印子移到第二排。两排一样长，她的手停了。 阿芥[看见数目]：「这趟活没了，十二人的底钱还照发？」","new":"大特写 · 缓推｜俯看簿页，两排各六个深浅不同的指印，纸边以外是东碗里躺平的一文。阿芥的拇指顺着第一排移到行尾，到了第二排却没再数下去。 阿芥[算到半截放慢]：「十二个人的底钱，月底还得照发？」"}},{"id":"S36","seg":"SEG12","sec":5,"start":115,"size":"近景","move":"固定镜头","text":"鲁七把工钱簿往她眼下推。簿角一顶，东碗斜了斜，那枚铜钱沿弧底兜起圈来。阿芥指尖停在那一文钱上方。切黑。","lines":[{"who":"鲁七","line":"这一趟我能划。这十二个，你指给我，划谁？"}],"focus":"指尖停在一文上","cue":"北柱旁越鲁七右肩定机，阿芥抬眼后，跟簿角顶碗的动作转焦到停住的指尖。","keep":"钱只在东碗兜圈，不拿走；手停切黑，不给下集答话。","risk":"近景不必让两张脸、内页和钱同时清楚；留住师傅补肩作前景，给碗口完整焦点。","people":{"CHAR-001-L01":"阿芥","CHAR-002-L01":"鲁七"},"marks":{"阿芥":[62,45],"鲁七":[72,44]},"refs":["CHAR-001-L01","CHAR-002-L01-v-back","SCENE-001-v-right","PROP-005-inner","PROP-001"],"frame":"","variation":{"base":"近景 · 固定镜头｜鲁七把工钱簿往她眼下推。簿角一顶，东碗斜了斜，那枚铜钱沿弧底兜起圈来。阿芥指尖停在那一文钱上方。切黑。 鲁七[等徒弟抬头]：「这一趟我能划。这十二个，你指给我，划谁？」","new":"近景 · 固定镜头｜鲁七的侧脸和补肩压在左前景，右边露出阿芥的双眼。他把簿子朝她一送，簿角顶偏东碗，钱才沿弧底兜起圈来。阿芥的指尖从纸边伸出去，停在那一文上方。切黑。 鲁七[等她抬眼]：「这一趟我能划。这十二个，你指给我，划谁？」"}}],"groups":[{"id":"SEG01","seconds":8,"refs":["CHAR-002-L01","CHAR-003-L01-v-right","SCENE-002","PROP-003-v-side","PROP-004"]},{"id":"SEG02","seconds":7,"refs":["CHAR-001-L01-v-left","CHAR-003-L01-v-back","CHAR-GRP-01-L01-v-back","CHAR-002-L01","SCENE-001","PROP-003-v-detail"]},{"id":"SEG03","seconds":10,"refs":["CHAR-GRP-01-L01-v-right","CHAR-003-L01","SCENE-003","PROP-003-v-side","PROP-015-v-detail"]},{"id":"SEG04","seconds":10,"refs":["CHAR-001-L01","CHAR-002-L01-v-right","SCENE-001-v-reverse","PROP-004"]},{"id":"SEG05","seconds":11,"refs":["CHAR-001-L01","CHAR-004-L01-v-right","SCENE-001-v-left","PROP-002-v-detail","PROP-004-tea"]},{"id":"SEG06","seconds":11,"refs":["CHAR-001-L01","CHAR-004-L01-v-right","SCENE-001-v-left","PROP-002-v-side","PROP-004-tea"]},{"id":"SEG07","seconds":10,"refs":["CHAR-001-L01-v-left","CHAR-004-L01-v-right","CHAR-GRP-02-L01-v-back","SCENE-001","PROP-001","PROP-004-tea"]},{"id":"SEG08","seconds":10,"refs":["CHAR-004-L01-v-right","CHAR-001-L01","CHAR-GRP-02-L01-v-back","SCENE-001","PROP-001","PROP-004-tea"]},{"id":"SEG09","seconds":11,"refs":["CHAR-004-L01-v-right","CHAR-GRP-02-L01-v-left","SCENE-003-v-right","PROP-004-tea"]},{"id":"SEG10","seconds":10,"refs":["CHAR-001-L01-v-left","CHAR-004-L01-v-right","SCENE-001","PROP-001","PROP-004-tea"]},{"id":"SEG11","seconds":11,"refs":["CHAR-001-L01-v-left","CHAR-002-L01-v-right","SCENE-001-v-right","PROP-005","PROP-001"]},{"id":"SEG12","seconds":11,"refs":["CHAR-001-L01","CHAR-002-L01-v-right","SCENE-001-v-right","PROP-005-inner-v-detail","PROP-001"]}],"images":{"CHAR-001-L01":{"src":"../assets/looks/CHAR-001-L01.png","asset":"CHAR-001-L01","type":"looks","angle":"正面","state":"已登记","name":"阿芥","size":"941 × 1672","issues":[],"hint":"Preserve her scarf line, both hands and flat left hip sash knot."},"CHAR-001-L01-v-left":{"src":"EP01_补角/CHAR-001-L01-v-left.png","asset":"CHAR-001-L01","type":"looks","angle":"本人左侧","state":"未生成","name":"阿芥","size":"941 × 1672","issues":["小于交付尺寸 1600×2848"],"hint":"Left hip knot and two short sash tails visible; thumb callus at the near hand.","local":true,"digest":"9259427f28fa5f593373e096c514ddf81b2be380268ccc9abf67f504370414fc"},"CHAR-001-L01-v-right":{"src":null,"asset":"CHAR-001-L01","type":"looks","angle":"本人右侧","state":"未生成","name":"阿芥","size":"","issues":[],"hint":"Right hip plain. Scarf knot barely clears the nape, not a second sash."},"CHAR-001-L01-v-back":{"src":null,"asset":"CHAR-001-L01","type":"looks","angle":"背面","state":"未生成","name":"阿芥","size":"","issues":[],"hint":"Back knot centered below the covered bun, small pointed green tails; plain shoulder seam."},"CHAR-002-L01":{"src":"../assets/looks/CHAR-002-L01.png","asset":"CHAR-002-L01","type":"looks","angle":"正面","state":"已登记","name":"鲁七","size":"940 × 1672","issues":[],"hint":"Right shoulder patch at screen left. Brown waist sash tied on his left."},"CHAR-002-L01-v-left":{"src":null,"asset":"CHAR-002-L01","type":"looks","angle":"本人左侧","state":"未生成","name":"鲁七","size":"","issues":[],"hint":"Unpatched left shoulder nearest lens, exposed sash ends; no false second patch."},"CHAR-002-L01-v-right":{"src":"EP01_补角/CHAR-002-L01-v-right.png","asset":"CHAR-002-L01","type":"looks","angle":"本人右侧","state":"未生成","name":"鲁七","size":"940 × 1672","issues":["小于交付尺寸 1600×2848"],"hint":"Two stitched overlapping hems on the high right shoulder; deep eye crease.","local":true,"digest":"80ae7080b84bef01513346ebfe1fdd18f20010fe522df22330f4aa50c0e6da44"},"CHAR-002-L01-v-back":{"src":null,"asset":"CHAR-002-L01","type":"looks","angle":"背面","state":"未生成","name":"鲁七","size":"","issues":[],"hint":"Show the repair crossing onto his right shoulder blade on screen right. Narrow nape under topknot."},"CHAR-003-L01":{"src":"../assets/looks/CHAR-003-L01.png","asset":"CHAR-003-L01","type":"looks","angle":"正面","state":"已登记","name":"田酥","size":"941 × 1672","issues":[],"hint":"Apron panel centered. Keep eyebrow flour on the same side as the approved portrait."},"CHAR-003-L01-v-left":{"src":null,"asset":"CHAR-003-L01","type":"looks","angle":"本人左侧","state":"未生成","name":"田酥","size":"","issues":[],"hint":"Left cuff and apron edge meet at waist; tie returns along the hip."},"CHAR-003-L01-v-right":{"src":"EP01_补角/CHAR-003-L01-v-right.png","asset":"CHAR-003-L01","type":"looks","angle":"本人右侧","state":"未生成","name":"田酥","size":"941 × 1672","issues":["小于交付尺寸 1600×2848"],"hint":"Faint flour ring on right cuff, no second apron panel.","local":true,"digest":"1dee2fd5066ec5223d7a3030880178b3431f27164f3d43cdd0cff7adbd6df317"},"CHAR-003-L01-v-back":{"src":"EP01_补角/CHAR-003-L01-v-back.png","asset":"CHAR-003-L01","type":"looks","angle":"背面","state":"未生成","name":"田酥","size":"941 × 1672","issues":["小于交付尺寸 1600×2848"],"hint":"Show two thin apron bands knotted above the small of the back, short ends, no white panel at rear; compact bun.","local":true,"digest":"4d67159c9f4e3da2a4daeadb4e8c1ed173294205cb6c1a5e707ce7a1ef543c22"},"CHAR-004-L01":{"src":"../assets/looks/CHAR-004-L01.png","asset":"CHAR-004-L01","type":"looks","angle":"正面","state":"已登记","name":"石榴","size":"941 × 1672","issues":[],"hint":"Single dark worn edge by right armhole on frame left; plain cord at waist."},"CHAR-004-L01-v-left":{"src":null,"asset":"CHAR-004-L01","type":"looks","angle":"本人左侧","state":"未生成","name":"石榴","size":"","issues":[],"hint":"Plain left armhole. Vest slit at hip and a low unbleached hair tie."},"CHAR-004-L01-v-right":{"src":"EP01_补角/CHAR-004-L01-v-right.png","asset":"CHAR-004-L01","type":"looks","angle":"本人右侧","state":"未生成","name":"石榴","size":"941 × 1672","issues":["小于交付尺寸 1600×2848"],"hint":"Charcoal pad shows at the upper right armhole, no loose belt over it.","local":true,"digest":"4e3c1c0d68a732ad96456a5b9091630ccd2576aa22c7371d9e68b80ff60d29bd"},"CHAR-004-L01-v-back":{"src":null,"asset":"CHAR-004-L01","type":"looks","angle":"背面","state":"未生成","name":"石榴","size":"","issues":[],"hint":"Hair bundle falls down centre. Right armhole visibly thicker, no second pad or equipment."},"CHAR-GRP-01-L01":{"src":"../assets/looks/CHAR-GRP-01-L01.png","asset":"CHAR-GRP-01-L01","type":"looks","angle":"正面","state":"已登记","name":"茶客","size":"941 × 1672","issues":[],"hint":"Broad robe tapers over black shoes. Flat knot on screen right."},"CHAR-GRP-01-L01-v-left":{"src":null,"asset":"CHAR-GRP-01-L01","type":"looks","angle":"本人左侧","state":"未生成","name":"茶客","size":"","issues":[],"hint":"Knot, hem overlap and cloth shoe visible; no purse."},"CHAR-GRP-01-L01-v-right":{"src":"EP01_补角/CHAR-GRP-01-L01-v-right.png","asset":"CHAR-GRP-01-L01","type":"looks","angle":"本人右侧","state":"未生成","name":"茶客","size":"941 × 1672","issues":["小于交付尺寸 1600×2848"],"hint":"Bare side of the belt and smooth robe side seam.","local":true,"digest":"cc17e1fba121e4a64d459f708c974d12943df3db2caa6f267d7bdfb9b1bd4e74"},"CHAR-GRP-01-L01-v-back":{"src":"EP01_补角/CHAR-GRP-01-L01-v-back.png","asset":"CHAR-GRP-01-L01","type":"looks","angle":"背面","state":"未生成","name":"茶客","size":"941 × 1672","issues":["小于交付尺寸 1600×2848"],"hint":"Single topknot, brown belt crosses the lower back in one line.","local":true,"digest":"2d30c09bd825a4a8e47c2c2ca800911a8de6a2212b6120db2f07e4b88e04aa6f"},"CHAR-GRP-02-L01":{"src":"../assets/looks/CHAR-GRP-02-L01.png","asset":"CHAR-GRP-02-L01","type":"looks","angle":"正面","state":"已登记","name":"收茶人","size":"941 × 1672","issues":[],"hint":"Slightly raised left brow, sash ends on screen right."},"CHAR-GRP-02-L01-v-left":{"src":"EP01_补角/CHAR-GRP-02-L01-v-left.png","asset":"CHAR-GRP-02-L01","type":"looks","angle":"本人左侧","state":"未生成","name":"收茶人","size":"941 × 1672","issues":["小于交付尺寸 1600×2848"],"hint":"Left sash tails and raised brow on near side, sleeves at wrist.","local":true,"digest":"4ae511f572baa07a12c64d76e6990081900dbd3e26d28a3e9e82b7def85c44c8"},"CHAR-GRP-02-L01-v-right":{"src":null,"asset":"CHAR-GRP-02-L01","type":"looks","angle":"本人右侧","state":"未生成","name":"收茶人","size":"","issues":[],"hint":"Continuous pale waist band without tails on near side."},"CHAR-GRP-02-L01-v-back":{"src":"EP01_补角/CHAR-GRP-02-L01-v-back.png","asset":"CHAR-GRP-02-L01","type":"looks","angle":"背面","state":"未生成","name":"收茶人","size":"941 × 1672","issues":["小于交付尺寸 1600×2848"],"hint":"Tight bun and short jacket hem, unbroken blue back; knot remains on left hip.","local":true,"digest":"6c7d386794171f1a2ad0dc20e48e3eebb55a3ccf37348b23940c32986b04fd3b"},"SCENE-001":{"src":"../assets/scenes/SCENE-001.png","asset":"SCENE-001","type":"scenes","angle":"主机位","state":"已登记","name":"双门小铺","size":"941 × 1672","issues":[],"hint":"West along the door axis: south leaf at left and both hooks to the right; tea eave beyond west door."},"SCENE-001-v-left":{"src":"EP01_补角/SCENE-001-v-left.png","asset":"SCENE-001","type":"scenes","angle":"左向","state":"未生成","name":"双门小铺","size":"941 × 1672","issues":["小于交付尺寸 1600×2848"],"hint":"South wall. East opening at frame left, open leaf rests along south wall, empty floor strip for a folding rack.","local":true,"digest":"4847d9e08eb248a71c326f9c899b74715d8bf6cd2c477d92a12ce06a38a16aa9"},"SCENE-001-v-right":{"src":"EP01_补角/SCENE-001-v-right.png","asset":"SCENE-001","type":"scenes","angle":"右向","state":"未生成","name":"双门小铺","size":"941 × 1672","issues":["小于交付尺寸 1600×2848"],"hint":"North wall. East opening at frame right, north jamb with empty iron hook, worn plaster recedes to the left.","local":true,"digest":"8eff7901fe677304c9dbae99dacd32fb051df5e469194cdd39eef9e51afc59b5"},"SCENE-001-v-reverse":{"src":"EP01_补角/SCENE-001-v-reverse.png","asset":"SCENE-001","type":"scenes","angle":"反打","state":"未生成","name":"双门小铺","size":"941 × 1672","issues":["小于交付尺寸 1600×2848"],"hint":"Near dark square peg above camera at west end. Far east pale lintel patches bracket the bakery. Hooks to frame left, folded door leaves to right; no bowl, rack or passing load.","local":true,"digest":"f5237ede22447b61436a6dd053da352a5c9da3c52724bc46fd4b01e676b13561"},"SCENE-002":{"src":"../assets/scenes/SCENE-002.png","asset":"SCENE-002","type":"scenes","angle":"主机位","state":"已登记","name":"东口饼炉","size":"941 × 1672","issues":[],"hint":"West-southwest. Square masonry firebox and counter on right, double door axis beyond on left."},"SCENE-002-v-left":{"src":null,"asset":"SCENE-002","type":"scenes","angle":"左向","state":"未生成","name":"东口饼炉","size":"","issues":[],"hint":"South-southeast, open stone path under end rafter, low plaster shop wall, shallow side light. No second hearth."},"SCENE-002-v-right":{"src":null,"asset":"SCENE-002","type":"scenes","angle":"右向","state":"未生成","name":"东口饼炉","size":"","issues":[],"hint":"North-northwest across the worn counter toward the original stove wall, soot above the firebox, single supporting post."},"SCENE-002-v-reverse":{"src":null,"asset":"SCENE-002","type":"scenes","angle":"反打","state":"未生成","name":"东口饼炉","size":"","issues":[],"hint":"East-northeast toward the alley behind the baker, morning glare filtered by roof beams, oven wall recedes along frame left."},"SCENE-003":{"src":"../assets/scenes/SCENE-003.png","asset":"SCENE-003","type":"scenes","angle":"主机位","state":"已登记","name":"西口茶棚","size":"941 × 1672","issues":[],"hint":"East. Table corner on frame left under eave, handoff space on right, dark square peg on west lintel across street."},"SCENE-003-v-left":{"src":null,"asset":"SCENE-003","type":"scenes","angle":"左向","state":"未生成","name":"西口茶棚","size":"","issues":[],"hint":"North. Bare table close, north eave post and peg at frame right by drip line, road along right edge."},"SCENE-003-v-right":{"src":"EP01_补角/SCENE-003-v-right.png","asset":"SCENE-003","type":"scenes","angle":"右向","state":"未生成","name":"西口茶棚","size":"941 × 1672","issues":["小于交付尺寸 1600×2848"],"hint":"South along the unobstructed delivery strip, drip edge to left, plain low side wall to right.","local":true,"digest":"32d0b1c229117566b6b60d8a2cd9082668b55140345e8dab121ee18d82cb4768"},"SCENE-003-v-reverse":{"src":null,"asset":"SCENE-003","type":"scenes","angle":"反打","state":"未生成","name":"西口茶棚","size":"","issues":[],"hint":"West, plaster rear of tea booth shaded below dark beam ends; bare table ends on frame right. No entrance into the paired shop."},"PROP-001":{"src":"../assets/props/PROP-001.png","asset":"PROP-001","type":"props","angle":"主视图","state":"已登记","name":"门碗与铜钱","size":"941 × 1672","issues":[],"hint":"Rubbed lip surrounds bare bowl floor, coin lies separately."},"PROP-001-v-side":{"src":null,"asset":"PROP-001","type":"props","angle":"侧面","state":"未生成","name":"门碗与铜钱","size":"","issues":[],"hint":"Show wall thickness in profile and the rear tab clear of the rim."},"PROP-001-v-back":{"src":null,"asset":"PROP-001","type":"props","angle":"背面","state":"未生成","name":"门碗与铜钱","size":"","issues":[],"hint":"Suspension lug nearest lens, exterior tea brown and worn, no extra hardware."},"PROP-001-v-detail":{"src":null,"asset":"PROP-001","type":"props","angle":"细节","state":"未生成","name":"门碗与铜钱","size":"","issues":[],"hint":"Rivet, upright perforated lug and narrow rubbed band below lip."},"PROP-002":{"src":"../assets/props/PROP-002.png","asset":"PROP-002","type":"props","angle":"主视图","state":"已登记","name":"旧货架","size":"941 × 1672","issues":[],"hint":"Near foot at left, free end receding right, pivot visible."},"PROP-002-v-side":{"src":"EP01_补角/PROP-002-v-side.png","asset":"PROP-002","type":"props","angle":"侧面","state":"未生成","name":"旧货架","size":"941 × 1672","issues":["小于交付尺寸 1600×2848"],"hint":"Look down long axis; both frames align and show shelf travel gap.","local":true,"digest":"05a4a73ccc8f3170a9772c6ee5ce61ac3bb1464ef96c2911b7ecdc58155f7bc1"},"PROP-002-v-back":{"src":null,"asset":"PROP-002","type":"props","angle":"背面","state":"未生成","name":"旧货架","size":"","issues":[],"hint":"Underside of brace and rear edge of shelf. Same raised wood fibre at original foot."},"PROP-002-v-detail":{"src":"EP01_补角/PROP-002-v-detail.png","asset":"PROP-002","type":"props","angle":"细节","state":"未生成","name":"旧货架","size":"941 × 1672","issues":["小于交付尺寸 1600×2848"],"hint":"Identify the single raised splinter on the worn foot with surrounding grain.","local":true,"digest":"6e4fcd9ddc5d9dbd139d30e38d480eba0e5c7b1c46ba710d9e3f2a78fec92954"},"PROP-003":{"src":"../assets/props/PROP-003.png","asset":"PROP-003","type":"props","angle":"主视图","state":"已登记","name":"缺角饼与饼盘","size":"941 × 1672","issues":[],"hint":"Three-quarter overhead; notch upper right. Narrow lip beyond crust."},"PROP-003-v-side":{"src":"EP01_补角/PROP-003-v-side.png","asset":"PROP-003","type":"props","angle":"侧面","state":"未生成","name":"缺角饼与饼盘","size":"941 × 1672","issues":["小于交付尺寸 1600×2848"],"hint":"Low raking view along the rim showing layered white crumb at the existing notch.","local":true,"digest":"dfeaef633cc6c3c83019835307fdf8ea75fe917f0abd92e1b4b4d2f2930ff57e"},"PROP-003-v-back":{"src":null,"asset":"PROP-003","type":"props","angle":"背面","state":"未生成","name":"缺角饼与饼盘","size":"","issues":[],"hint":"Original far rim nearest camera, notch lower left in the rotated overhead projection. No new break."},"PROP-003-v-detail":{"src":"EP01_补角/PROP-003-v-detail.png","asset":"PROP-003","type":"props","angle":"细节","state":"未生成","name":"缺角饼与饼盘","size":"941 × 1672","issues":["小于交付尺寸 1600×2848"],"hint":"Triangular notch, char specks and fine white layers above unbroken grey rim.","local":true,"digest":"6079ab1e9e6474c532397d7125cb37919f6bb1eda5e19995f7042b8b4217226d"},"PROP-004":{"src":"../assets/props/PROP-004.png","asset":"PROP-004","type":"props","angle":"主视图","state":"已登记","name":"鲁七的空篮","size":"941 × 1672","issues":[],"hint":"Both handle roots visible above pale worn lip."},"PROP-004-v-side":{"src":null,"asset":"PROP-004","type":"props","angle":"侧面","state":"未生成","name":"鲁七的空篮","size":"","issues":[],"hint":"Arch edge-on above short end, folded cloth stays inside."},"PROP-004-v-back":{"src":null,"asset":"PROP-004","type":"props","angle":"背面","state":"未生成","name":"鲁七的空篮","size":"","issues":[],"hint":"Opposite long side, same crease direction in world space. Keep basket empty."},"PROP-004-v-detail":{"src":null,"asset":"PROP-004","type":"props","angle":"细节","state":"未生成","name":"鲁七的空篮","size":"","issues":[],"hint":"Polished handle root joins pale worn wicker rim above the cloth."},"PROP-004-tea":{"src":"../assets/props/PROP-004-tea.png","asset":"PROP-004-tea","type":"props","angle":"主视图","state":"已登记","name":"石榴的茶担","size":"940 × 1672","issues":[],"hint":"Both baskets fully visible and separate under pole ends."},"PROP-004-tea-v-side":{"src":null,"asset":"PROP-004-tea","type":"props","angle":"侧面","state":"未生成","name":"石榴的茶担","size":"","issues":[],"hint":"Right end of pole nearest camera, far basket partly occluded but no added parcel."},"PROP-004-tea-v-back":{"src":null,"asset":"PROP-004-tea","type":"props","angle":"背面","state":"未生成","name":"石榴的茶担","size":"","issues":[],"hint":"Opposite side of same load; previous right basket now at frame left, hook heights unchanged."},"PROP-004-tea-v-detail":{"src":null,"asset":"PROP-004-tea","type":"props","angle":"细节","state":"未生成","name":"石榴的茶担","size":"","issues":[],"hint":"One hemp loop meets the pole and its hook; include pole end for scale."},"PROP-005":{"src":"../assets/props/PROP-005.png","asset":"PROP-005","type":"props","angle":"主视图","state":"已登记","name":"工钱簿外页","size":"941 × 1672","issues":[],"hint":"Tally at left; repair at lower right. No impressions on outer sheet."},"PROP-005-v-side":{"src":null,"asset":"PROP-005","type":"props","angle":"侧面","state":"未生成","name":"工钱簿外页","size":"","issues":[],"hint":"Grazing angle along deckled edge, tan paper layers and spine."},"PROP-005-v-back":{"src":null,"asset":"PROP-005","type":"props","angle":"背面","state":"未生成","name":"工钱簿外页","size":"","issues":[],"hint":"From the far edge look down at the same open outer sheet without turning it over; brush now to left."},"PROP-005-v-detail":{"src":null,"asset":"PROP-005","type":"props","angle":"细节","state":"未生成","name":"工钱簿外页","size":"","issues":[],"hint":"Single unfinished tally with paper fibres and space for a check. No crossing stroke."},"PROP-005-inner":{"src":"../assets/props/PROP-005-inner.png","asset":"PROP-005-inner","type":"props","angle":"主视图","state":"已登记","name":"工钱簿内页","size":"941 × 1672","issues":[],"hint":"Overhead, both rows visible, brush at right, lower cloth repair unchanged."},"PROP-005-inner-v-side":{"src":null,"asset":"PROP-005-inner","type":"props","angle":"侧面","state":"未生成","name":"工钱簿内页","size":"","issues":[],"hint":"Low oblique side, curled edge only, keep visible marks aligned."},"PROP-005-inner-v-back":{"src":null,"asset":"PROP-005-inner","type":"props","angle":"背面","state":"未生成","name":"工钱簿内页","size":"","issues":[],"hint":"Far edge nearest camera, same two rows of six, brush appears on left."},"PROP-005-inner-v-detail":{"src":"EP01_补角/PROP-005-inner-v-detail.png","asset":"PROP-005-inner","type":"props","angle":"细节","state":"未生成","name":"工钱簿内页","size":"941 × 1672","issues":["小于交付尺寸 1600×2848"],"hint":"Frame the entire two-by-six block and a narrow blank gutter, exactly twelve marks.","local":true,"digest":"f0e3549b6b78c36d32b7a15021ca06525c792a22da3c2b91fd339e0a5ea1cf13"},"PROP-006":{"src":"../assets/props/PROP-006.png","asset":"PROP-006","type":"props","angle":"主视图","state":"已登记","name":"茶碗","size":"941 × 1672","issues":[],"hint":"Surface just below plain rim, thin curl of steam."},"PROP-006-v-side":{"src":null,"asset":"PROP-006","type":"props","angle":"侧面","state":"未生成","name":"茶碗","size":"","issues":[],"hint":"Show the throwing rings and worn caramel foot in side profile."},"PROP-006-v-back":{"src":null,"asset":"PROP-006","type":"props","angle":"背面","state":"未生成","name":"茶碗","size":"","issues":[],"hint":"Opposing wall has same glaze, no decoration or chips."},"PROP-006-v-detail":{"src":null,"asset":"PROP-006","type":"props","angle":"细节","state":"未生成","name":"茶碗","size":"","issues":[],"hint":"Tea line inside the unbroken rounded lip with fine throwing grooves."},"PROP-015":{"src":"../assets/props/PROP-015.png","asset":"PROP-015","type":"props","angle":"主视图","state":"已登记","name":"醋碟","size":"941 × 1672","issues":[],"hint":"Low saucer with vinegar along original right inner arc."},"PROP-015-v-side":{"src":null,"asset":"PROP-015","type":"props","angle":"侧面","state":"未生成","name":"醋碟","size":"","issues":[],"hint":"Thin rising lip and very low foot visible, no tall tea bowl."},"PROP-015-v-back":{"src":null,"asset":"PROP-015","type":"props","angle":"背面","state":"未生成","name":"醋碟","size":"","issues":[],"hint":"Look down at opposite rim, vinegar streak now on left, no spill."},"PROP-015-v-detail":{"src":"EP01_补角/PROP-015-v-detail.png","asset":"PROP-015","type":"props","angle":"细节","state":"未生成","name":"醋碟","size":"941 × 1672","issues":["小于交付尺寸 1600×2848"],"hint":"Isolate the narrow liquid meniscus and uneven slip near the two firing freckles.","local":true,"digest":"0b73f3bdc44f7eebef5bf922cd2bbede2743315befb070d43ac9b9679b8e6a9b"},"PROP-017":{"src":"../assets/props/PROP-017.png","asset":"PROP-017","type":"props","angle":"主视图","state":"已登记","name":"饼铲","size":"941 × 1672","issues":[],"hint":"Blade in foreground, grip recedes diagonally right."},"PROP-017-v-side":{"src":null,"asset":"PROP-017","type":"props","angle":"侧面","state":"未生成","name":"饼铲","size":"","issues":[],"hint":"Flat profile along sharpened edge and slight socket rise."},"PROP-017-v-back":{"src":null,"asset":"PROP-017","type":"props","angle":"背面","state":"未生成","name":"饼铲","size":"","issues":[],"hint":"Smooth handle closest to camera, dark blade beyond; implement does not flip."},"PROP-017-v-detail":{"src":null,"asset":"PROP-017","type":"props","angle":"细节","state":"未生成","name":"饼铲","size":"","issues":[],"hint":"Show thin flour line at iron and wood joint, hammer marks and soot."}},"beats":{"SEG01":"饼从空篮上越过","SEG02":"两扇门，一条近路","SEG03":"醋还没倒完","SEG04":"师傅收起垫布","SEG05":"一根麻丝拦住担","SEG06":"腾出一指宽","SEG07":"一担算几趟","SEG08":"第一文落东碗","SEG09":"茶交到手，脚钱照付","SEG10":"空担过门不收钱","SEG11":"头炉这笔怎么勾","SEG12":"一文钱，十二个指印"},"map":"twin-doors","usage":{"CHAR-002-L01":{"shots":["EP01-S01","EP01-S03","EP01-S06","EP01-S10","EP01-S31"],"segments":["EP01-SEG01","EP01-SEG02"]},"CHAR-003-L01-v-right":{"shots":["EP01-S01","EP01-S03"],"segments":["EP01-SEG01"]},"SCENE-002":{"shots":["EP01-S01","EP01-S03"],"segments":["EP01-SEG01"]},"PROP-003-v-side":{"shots":["EP01-S01","EP01-S03","EP01-S08"],"segments":["EP01-SEG01","EP01-SEG03"]},"PROP-004":{"shots":["EP01-S01","EP01-S03","EP01-S06","EP01-S09","EP01-S10","EP01-S12","EP01-S30","EP01-S31"],"segments":["EP01-SEG01","EP01-SEG04"]},"CHAR-003-L01-v-back":{"shots":["EP01-S02","EP01-S04","EP01-S05"],"segments":["EP01-SEG02"]},"SCENE-002-v-right":{"shots":["EP01-S02"],"segments":[]},"PROP-003":{"shots":["EP01-S02","EP01-S04","EP01-S05","EP01-S07"],"segments":[]},"PROP-017-v-side":{"shots":["EP01-S02"],"segments":[]},"CHAR-001-L01-v-left":{"shots":["EP01-S04","EP01-S12","EP01-S19","EP01-S21","EP01-S29","EP01-S33","EP01-S34","EP01-S35"],"segments":["EP01-SEG02","EP01-SEG07","EP01-SEG10","EP01-SEG11"]},"SCENE-001":{"shots":["EP01-S04","EP01-S05","EP01-S19","EP01-S20","EP01-S21","EP01-S24","EP01-S28","EP01-S29"],"segments":["EP01-SEG02","EP01-SEG07","EP01-SEG08","EP01-SEG10"]},"CHAR-001-L01-v-back":{"shots":["EP01-S05","EP01-S15","EP01-S16","EP01-S30","EP01-S31"],"segments":[]},"CHAR-003-L01":{"shots":["EP01-S06","EP01-S08"],"segments":["EP01-SEG03"]},"CHAR-GRP-01-L01-v-back":{"shots":["EP01-S06"],"segments":["EP01-SEG02"]},"SCENE-001-v-reverse":{"shots":["EP01-S06","EP01-S10","EP01-S11","EP01-S12","EP01-S13","EP01-S30","EP01-S31"],"segments":["EP01-SEG04"]},"PROP-003-v-detail":{"shots":["EP01-S06","EP01-S09"],"segments":["EP01-SEG02"]},"CHAR-GRP-01-L01":{"shots":["EP01-S07"],"segments":[]},"SCENE-003-v-left":{"shots":["EP01-S07"],"segments":[]},"PROP-015-v-detail":{"shots":["EP01-S07"],"segments":["EP01-SEG03"]},"CHAR-GRP-01-L01-v-right":{"shots":["EP01-S08"],"segments":["EP01-SEG03"]},"SCENE-003":{"shots":["EP01-S08","EP01-S09","EP01-S25"],"segments":["EP01-SEG03"]},"PROP-015":{"shots":["EP01-S08"],"segments":[]},"CHAR-GRP-01-L01-v-left":{"shots":["EP01-S09"],"segments":[]},"PROP-006":{"shots":["EP01-S09"],"segments":[]},"CHAR-001-L01":{"shots":["EP01-S10","EP01-S13","EP01-S17","EP01-S18","EP01-S23","EP01-S28","EP01-S36"],"segments":["EP01-SEG04","EP01-SEG05","EP01-SEG06","EP01-SEG08","EP01-SEG12"]},"CHAR-002-L01-v-right":{"shots":["EP01-S11","EP01-S12","EP01-S32","EP01-S33","EP01-S34","EP01-S35"],"segments":["EP01-SEG04","EP01-SEG11","EP01-SEG12"]},"PROP-004-v-detail":{"shots":["EP01-S11"],"segments":[]},"CHAR-004-L01-v-right":{"shots":["EP01-S13","EP01-S14","EP01-S15","EP01-S16","EP01-S18","EP01-S19","EP01-S20","EP01-S22","EP01-S23","EP01-S26","EP01-S27","EP01-S28"],"segments":["EP01-SEG05","EP01-SEG06","EP01-SEG07","EP01-SEG08","EP01-SEG09","EP01-SEG10"]},"PROP-004-tea":{"shots":["EP01-S13","EP01-S14","EP01-S15","EP01-S16","EP01-S18","EP01-S19","EP01-S20","EP01-S24","EP01-S25","EP01-S27","EP01-S28","EP01-S30"],"segments":["EP01-SEG05","EP01-SEG06","EP01-SEG07","EP01-SEG08","EP01-SEG09","EP01-SEG10"]},"SCENE-001-v-left":{"shots":["EP01-S14","EP01-S15","EP01-S16","EP01-S17","EP01-S18","EP01-S23"],"segments":["EP01-SEG05","EP01-SEG06"]},"PROP-002-v-detail":{"shots":["EP01-S14","EP01-S15"],"segments":["EP01-SEG05"]},"PROP-002-v-side":{"shots":["EP01-S16","EP01-S17","EP01-S18"],"segments":["EP01-SEG06"]},"PROP-001":{"shots":["EP01-S20","EP01-S21","EP01-S22","EP01-S28","EP01-S29","EP01-S32","EP01-S36"],"segments":["EP01-SEG07","EP01-SEG08","EP01-SEG10","EP01-SEG11","EP01-SEG12"]},"CHAR-GRP-02-L01-v-back":{"shots":["EP01-S21","EP01-S24"],"segments":["EP01-SEG07","EP01-SEG08"]},"SCENE-001-v-right":{"shots":["EP01-S22","EP01-S32","EP01-S33","EP01-S34","EP01-S35","EP01-S36"],"segments":["EP01-SEG11","EP01-SEG12"]},"PROP-004-tea-v-side":{"shots":["EP01-S23"],"segments":[]},"PROP-002":{"shots":["EP01-S23"],"segments":[]},"CHAR-004-L01-v-back":{"shots":["EP01-S24"],"segments":[]},"CHAR-004-L01":{"shots":["EP01-S25","EP01-S30"],"segments":[]},"CHAR-GRP-02-L01-v-left":{"shots":["EP01-S25","EP01-S26","EP01-S27"],"segments":["EP01-SEG09"]},"SCENE-003-v-right":{"shots":["EP01-S26","EP01-S27"],"segments":["EP01-SEG09"]},"PROP-004-tea-v-detail":{"shots":["EP01-S26"],"segments":[]},"PROP-005":{"shots":["EP01-S31","EP01-S32"],"segments":["EP01-SEG11"]},"PROP-005-v-detail":{"shots":["EP01-S33","EP01-S34"],"segments":[]},"PROP-005-inner":{"shots":["EP01-S34","EP01-S36"],"segments":[]},"PROP-004-v-side":{"shots":["EP01-S34"],"segments":[]},"PROP-005-inner-v-detail":{"shots":["EP01-S35"],"segments":["EP01-SEG12"]},"CHAR-002-L01-v-back":{"shots":["EP01-S36"],"segments":[]}},"ratio":"9:16","duration":120,"cut":"https://drama-reference-images.tos-cn-beijing.volces.com/generated/这间铺子只卖近路/EP01/EP01_成片_字幕.mp4","notesVersion":"7ae12d97e527","comparison":"EP01_正反打对比.html","sheets":[{"asset":"CHAR-001-L01","kind":"standard","src":"EP01_拼版/CHAR-001-L01-sheet-standard-fdc3dd312cf2.jpg","size":[1890,1672],"sources":["CHAR-001-L01","CHAR-001-L01-v-left"]},{"asset":"CHAR-001-L01","kind":"pro","src":"EP01_拼版/CHAR-001-L01-sheet-pro-a45bd39c0e5b.jpg","size":[2734,1672],"sources":["CHAR-001-L01","CHAR-001-L01-v-left"]},{"asset":"CHAR-002-L01","kind":"standard","src":"EP01_拼版/CHAR-002-L01-sheet-standard-80f5887b6263.jpg","size":[1888,1672],"sources":["CHAR-002-L01","CHAR-002-L01-v-right"]},{"asset":"CHAR-002-L01","kind":"pro","src":"EP01_拼版/CHAR-002-L01-sheet-pro-cd807515f68b.jpg","size":[2732,1672],"sources":["CHAR-002-L01","CHAR-002-L01-v-right"]},{"asset":"CHAR-003-L01","kind":"standard","src":"EP01_拼版/CHAR-003-L01-sheet-standard-5254fc415a64.jpg","size":[2839,1672],"sources":["CHAR-003-L01","CHAR-003-L01-v-right","CHAR-003-L01-v-back"]},{"asset":"CHAR-003-L01","kind":"pro","src":"EP01_拼版/CHAR-003-L01-sheet-pro-8c66041bfa20.jpg","size":[3683,1672],"sources":["CHAR-003-L01","CHAR-003-L01-v-right","CHAR-003-L01-v-back"]},{"asset":"CHAR-003-L01","kind":"pair","src":"EP01_拼版/CHAR-003-L01-sheet-pair-f4dd5a860c09.jpg","size":[1890,1672],"sources":["CHAR-003-L01","CHAR-003-L01-v-back"]},{"asset":"CHAR-004-L01","kind":"standard","src":"EP01_拼版/CHAR-004-L01-sheet-standard-0e951064660d.jpg","size":[1890,1672],"sources":["CHAR-004-L01","CHAR-004-L01-v-right"]},{"asset":"CHAR-004-L01","kind":"pro","src":"EP01_拼版/CHAR-004-L01-sheet-pro-c09de0fee8c3.jpg","size":[2734,1672],"sources":["CHAR-004-L01","CHAR-004-L01-v-right"]},{"asset":"CHAR-GRP-01-L01","kind":"standard","src":"EP01_拼版/CHAR-GRP-01-L01-sheet-standard-e037e837af4e.jpg","size":[2839,1672],"sources":["CHAR-GRP-01-L01","CHAR-GRP-01-L01-v-right","CHAR-GRP-01-L01-v-back"]},{"asset":"CHAR-GRP-01-L01","kind":"pro","src":"EP01_拼版/CHAR-GRP-01-L01-sheet-pro-8738a21f38ce.jpg","size":[3683,1672],"sources":["CHAR-GRP-01-L01","CHAR-GRP-01-L01-v-right","CHAR-GRP-01-L01-v-back"]},{"asset":"CHAR-GRP-01-L01","kind":"pair","src":"EP01_拼版/CHAR-GRP-01-L01-sheet-pair-dc919606a3c8.jpg","size":[1890,1672],"sources":["CHAR-GRP-01-L01","CHAR-GRP-01-L01-v-back"]},{"asset":"CHAR-GRP-02-L01","kind":"standard","src":"EP01_拼版/CHAR-GRP-02-L01-sheet-standard-161577cc2af1.jpg","size":[2839,1672],"sources":["CHAR-GRP-02-L01","CHAR-GRP-02-L01-v-left","CHAR-GRP-02-L01-v-back"]},{"asset":"CHAR-GRP-02-L01","kind":"pro","src":"EP01_拼版/CHAR-GRP-02-L01-sheet-pro-196310ff38b1.jpg","size":[3683,1672],"sources":["CHAR-GRP-02-L01","CHAR-GRP-02-L01-v-left","CHAR-GRP-02-L01-v-back"]},{"asset":"CHAR-GRP-02-L01","kind":"pair","src":"EP01_拼版/CHAR-GRP-02-L01-sheet-pair-1e30ae79c55c.jpg","size":[1890,1672],"sources":["CHAR-GRP-02-L01","CHAR-GRP-02-L01-v-back"]},{"asset":"PROP-002","kind":"standard","src":"EP01_拼版/PROP-002-sheet-standard-af6f4a68cdfc.jpg","size":[2839,1672],"sources":["PROP-002","PROP-002-v-side","PROP-002-v-detail"]},{"asset":"PROP-003","kind":"standard","src":"EP01_拼版/PROP-003-sheet-standard-cd0c1c00df46.jpg","size":[2839,1672],"sources":["PROP-003","PROP-003-v-side","PROP-003-v-detail"]},{"asset":"PROP-005-inner","kind":"standard","src":"EP01_拼版/PROP-005-inner-sheet-standard-3014681bb346.jpg","size":[1890,1672],"sources":["PROP-005-inner","PROP-005-inner-v-detail"]},{"asset":"PROP-015","kind":"standard","src":"EP01_拼版/PROP-015-sheet-standard-b06e827a2c71.jpg","size":[1890,1672],"sources":["PROP-015","PROP-015-v-detail"]},{"asset":"SCENE-001","kind":"standard","src":"EP01_拼版/SCENE-001-sheet-standard-94443a841610.jpg","size":[1890,3352],"sources":["SCENE-001","SCENE-001-v-reverse","SCENE-001-v-left","SCENE-001-v-right"]},{"asset":"SCENE-001","kind":"pair","src":"EP01_拼版/SCENE-001-sheet-pair-736d78489f71.jpg","size":[1890,1672],"sources":["SCENE-001","SCENE-001-v-reverse"]},{"asset":"SCENE-003","kind":"standard","src":"EP01_拼版/SCENE-003-sheet-standard-0723f04a40b9.jpg","size":[1890,1672],"sources":["SCENE-003","SCENE-003-v-right"]}],"trials":{"SEG02":{"segment":"SEG02","rounds":2,"summary":"本段首选 C：人物用多视图，场景与道具用单图。第二轮约 5.5 秒对照 A 与 C 的围腰。每条按人物、空间、动作、连续各 3 项计分；未拍清不计分。8 条小样，无一确认钩换边或撕饼换掌。","preferred":["G","H"],"original":"EP01_拼版/SEG02/original.mp4","variants":[{"id":"A","title":"按段单图","refs":["EP01_补角/CHAR-001-L01-v-left.png","EP01_补角/CHAR-003-L01-v-back.png","EP01_补角/CHAR-GRP-01-L01-v-back.png","../assets/looks/CHAR-002-L01.png","../assets/scenes/SCENE-001.png","EP01_补角/PROP-003-v-detail.png"],"clips":[{"round":1,"src":"EP01_拼版/SEG02/A1.mp4","note":"9/12　人物 3　空间 1　动作 2　连续 3。1.5 秒田酥已在远门；3 秒就切成正面，末镜仍是近浅榫、远暗栓。5.9 秒茶客直接吃饼。"},{"round":2,"src":"EP01_拼版/SEG02/A2.mp4","note":"7/12　人物 2　空间 2　动作 1　连续 2。2.75 秒两门清楚，3.3 秒同一门框两侧都生出钩。行进中盘被挡，5.1 秒围腰正片消失。"}],"note":"均分 8/12 · 单角保住背结，正面有丢围腰风险。"},{"id":"B","title":"场景正反双视图","refs":["EP01_补角/CHAR-001-L01-v-left.png","EP01_补角/CHAR-003-L01-v-back.png","EP01_补角/CHAR-GRP-01-L01-v-back.png","../assets/looks/CHAR-002-L01.png","EP01_拼版/SCENE-001-sheet-pair-736d78489f71.jpg","EP01_补角/PROP-003-v-detail.png"],"clips":[{"round":1,"src":"EP01_拼版/SEG02/B1.mp4","note":"9/12　人物 3　空间 2　动作 2　连续 2。3.1 秒开第二道门，4.8 秒背结清楚；5.1 秒切到暗栓门，篮子却挂在前景茶客手边。"},{"round":2,"src":"EP01_拼版/SEG02/B2.mp4","note":"9/12　人物 2　空间 2　动作 2　连续 3。3.1 秒从铺内跳回屋外再入门。5.6 秒鲁七有篮，田酥正面只剩腰绳，白围腰消失。"}],"note":"均分 9/12 · 背转正清楚，但篮子或围腰各错一次。"},{"id":"C","title":"人物多视图","refs":["EP01_拼版/CHAR-001-L01-sheet-standard-fdc3dd312cf2.jpg","EP01_拼版/CHAR-003-L01-sheet-standard-5254fc415a64.jpg","EP01_拼版/CHAR-GRP-01-L01-sheet-standard-e037e837af4e.jpg","EP01_拼版/CHAR-002-L01-sheet-standard-80f5887b6263.jpg","../assets/scenes/SCENE-001.png","EP01_补角/PROP-003-v-detail.png"],"clips":[{"round":1,"src":"EP01_拼版/SEG02/C1.mp4","note":"10/12　人物 3　空间 2　动作 2　连续 3。3.1 秒重置到门外，5.25 秒呈现正面围腰、远端篮子；门钩仍在右，暗栓仍在远处。"},{"round":2,"src":"EP01_拼版/SEG02/C2.mp4","note":"10/12　人物 3　空间 2　动作 2　连续 3。4.8 秒茶桌与背结可见，5.46 秒围腰、远端空篮都在。近框仍为浅榫，右钩没有换边。"}],"note":"均分 10/12 · 两轮服装和空篮最稳；反打仍沿用正向门框。"},{"id":"D","title":"人物多视图＋场景正反","refs":["EP01_拼版/CHAR-001-L01-sheet-standard-fdc3dd312cf2.jpg","EP01_拼版/CHAR-003-L01-sheet-standard-5254fc415a64.jpg","EP01_拼版/CHAR-GRP-01-L01-sheet-standard-e037e837af4e.jpg","EP01_拼版/CHAR-002-L01-sheet-standard-80f5887b6263.jpg","EP01_拼版/SCENE-001-sheet-pair-736d78489f71.jpg","EP01_补角/PROP-003-v-detail.png"],"clips":[{"round":1,"src":"EP01_拼版/SEG02/D1.mp4","note":"9/12　人物 3　空间 1　动作 2　连续 3。3.1 秒田酥提前正面迎镜，5.4 秒近框有暗栓、篮在远端；6.9 秒双手持饼，未见明确换掌。"}],"note":"9/12 · 仅初筛。门梁有暗栓，但转正过早。"},{"id":"E","title":"人物细节＋完整场景与道具","refs":["EP01_拼版/CHAR-001-L01-sheet-pro-a45bd39c0e5b.jpg","EP01_拼版/CHAR-003-L01-sheet-pro-8c66041bfa20.jpg","EP01_拼版/CHAR-GRP-01-L01-sheet-pro-8738a21f38ce.jpg","EP01_拼版/CHAR-002-L01-sheet-pro-cd807515f68b.jpg","EP01_拼版/SCENE-001-sheet-standard-94443a841610.jpg","EP01_拼版/PROP-003-sheet-standard-cd0c1c00df46.jpg"],"clips":[{"round":1,"src":"EP01_拼版/SEG02/E1.mp4","note":"7/12　人物 3　空间 1　动作 1　连续 2。5.1 秒尚在门外，5.3 秒已递饼；6.23 秒手里拿起大块饼，盘里却仍是完整圆饼。"}],"note":"7/12 · 仅初筛。细节多不等于穿门连得上。"},{"id":"G","title":"四格角色板＋带人构图","refs":["EP01_角色设定板/CHAR-001-L01-sheet-portrait4-5f54b2111b18.jpg","EP01_角色设定板/CHAR-003-L01-sheet-portrait4-32a60ee86948.jpg","EP01_角色设定板/CHAR-GRP-01-L01-sheet-portrait4-a78ae45d2e6e.jpg","EP01_角色设定板/CHAR-002-L01-sheet-portrait4-03ba2e10391e.jpg","EP01_构图/SEG02/coverage.jpg","EP01_补角/PROP-003-v-detail.png"],"clips":[{"round":1,"src":"EP01_角色设定板/SEG02/G1.mp4","note":"G1 · 四格设定板＋带人构图"}],"note":"图 1–4 各为一人四格板，图 5 为带人构图板，图 6 沿用 C 组道具。"},{"id":"H","title":"有锚直出混合板 · 试验","refs":["EP01_角色设定板/整板实测/CHAR-001-L01-direct.png","EP01_角色设定板/CHAR-003-L01-sheet-portrait4-32a60ee86948.jpg","EP01_角色设定板/CHAR-GRP-01-L01-sheet-portrait4-a78ae45d2e6e.jpg","EP01_角色设定板/整板实测/CHAR-002-L01-direct.png","EP01_构图/SEG02/coverage.jpg","EP01_补角/PROP-003-v-detail.png"],"clips":[{"round":1,"src":"EP01_角色设定板/整板实测/SEG02/H1.mp4","note":"H1 · 阿芥、鲁七有锚直出＋带人构图"}],"note":"仅将 G 方案图 1、4 换成有锚直出板。试验片不替换正式素材。"}]}},"boards":[{"asset":"CHAR-001-L01","kind":"portrait4","src":"EP01_角色设定板/CHAR-001-L01-sheet-portrait4-5f54b2111b18.jpg","size":[3768,1664],"views":["face","front","left","back"],"sha256":"5f54b2111b185dea19f98689ac845834b38b0e58583518cc0c97e8b69ef6778c","sources":[{"src":"EP01_角色设定板/CHAR-001-L01-face.png","view":"face"},{"src":"../assets/looks/CHAR-001-L01.png","view":"front"},{"src":"EP01_补角/CHAR-001-L01-v-left.png","view":"left"},{"src":"EP01_角色设定板/CHAR-001-L01-back.png","view":"back"}]},{"asset":"CHAR-002-L01","kind":"portrait4","src":"EP01_角色设定板/CHAR-002-L01-sheet-portrait4-03ba2e10391e.jpg","size":[3768,1664],"views":["face","front","right","back"],"sha256":"03ba2e10391e14e67fb7d58d13493d38229dc3ecfa9840229ca400b1a1bed211","sources":[{"src":"EP01_角色设定板/CHAR-002-L01-face.png","view":"face"},{"src":"../assets/looks/CHAR-002-L01.png","view":"front"},{"src":"EP01_补角/CHAR-002-L01-v-right.png","view":"right"},{"src":"EP01_角色设定板/CHAR-002-L01-back.png","view":"back"}]},{"asset":"CHAR-003-L01","kind":"portrait4","src":"EP01_角色设定板/CHAR-003-L01-sheet-portrait4-32a60ee86948.jpg","size":[3768,1664],"views":["face","front","right","back"],"sha256":"32a60ee86948cc857775ab6468e147ebb12a6e1b52c4c938c3746a806b38d35f","sources":[{"src":"EP01_角色设定板/CHAR-003-L01-face.png","view":"face"},{"src":"../assets/looks/CHAR-003-L01.png","view":"front"},{"src":"EP01_补角/CHAR-003-L01-v-right.png","view":"right"},{"src":"EP01_补角/CHAR-003-L01-v-back.png","view":"back"}]},{"asset":"CHAR-004-L01","kind":"portrait4","src":"EP01_角色设定板/CHAR-004-L01-sheet-portrait4-16e56f6b3129.jpg","size":[3768,1664],"views":["face","front","right","back"],"sha256":"16e56f6b312904a085278f953ae9033067a2ed1155f616f9c2363b8d99f37239","sources":[{"src":"EP01_角色设定板/CHAR-004-L01-face.png","view":"face"},{"src":"../assets/looks/CHAR-004-L01.png","view":"front"},{"src":"EP01_补角/CHAR-004-L01-v-right.png","view":"right"},{"src":"EP01_角色设定板/CHAR-004-L01-back.png","view":"back"}]},{"asset":"CHAR-GRP-01-L01","kind":"portrait4","src":"EP01_角色设定板/CHAR-GRP-01-L01-sheet-portrait4-a78ae45d2e6e.jpg","size":[3768,1664],"views":["face","front","right","back"],"sha256":"a78ae45d2e6ef31edc044e01bde6ec8c8a79b1cccd4700b157892d9cbffaba79","sources":[{"src":"EP01_角色设定板/CHAR-GRP-01-L01-face.png","view":"face"},{"src":"../assets/looks/CHAR-GRP-01-L01.png","view":"front"},{"src":"EP01_补角/CHAR-GRP-01-L01-v-right.png","view":"right"},{"src":"EP01_补角/CHAR-GRP-01-L01-v-back.png","view":"back"}]},{"asset":"CHAR-GRP-02-L01","kind":"portrait4","src":"EP01_角色设定板/CHAR-GRP-02-L01-sheet-portrait4-38ca86f2896a.jpg","size":[3768,1664],"views":["face","front","left","back"],"sha256":"38ca86f2896a7a49e00642a70cee0821e668bc56557557507d7a3030b8b81794","sources":[{"src":"EP01_角色设定板/CHAR-GRP-02-L01-face.png","view":"face"},{"src":"../assets/looks/CHAR-GRP-02-L01.png","view":"front"},{"src":"EP01_补角/CHAR-GRP-02-L01-v-left.png","view":"left"},{"src":"EP01_补角/CHAR-GRP-02-L01-v-back.png","view":"back"}]}],"strategy":{"CHAR-001-L01":{"tier":"lead","supplements":["face","emotion","back","detail"],"needs":{"face":["S10","S36"],"emotion":["S36"],"back":["S31"],"detail":["S12","S15","S17","S18","S21","S34","S35"]},"reason":"S10 回脸、S36 抬眼看反应；S31 从背后跟拍，绿头巾与腰带不能漂。","method":"主角近景 G，常规露脸 I","anchor":{"src":"EP01_角色设定板/整板实测/CHAR-001-L01-direct.png","size":[1886,834],"sha256":"ee178b2477321e7b3271594a92a50705336da9ac9c4d5cd015ad8139a2897703","status":"绿巾后结双尾可辨，背面左腰结不清，背跟镜沿用独立背图。"},"hybrid":{"src":"EP01_角色设定板/近景实测/CHAR-001-L01-hybrid.png","size":[1886,834]}},"CHAR-002-L01":{"tier":"complex","supplements":["right"],"needs":{"right":["S11","S36"]},"reason":"S11 和 S36 靠本人右肩双层补布认人，层数和位置都要锁定。","method":"G 独立分图，复核侧别","anchor":{"src":"EP01_角色设定板/整板实测/CHAR-002-L01-direct.png","size":[1886,834],"sha256":"29f2e73fd9db7a013eea190f20530f5e1d180e21d6be065c2d6791248ff6b5ba","status":"右肩双层补布与缝线位置正确，背面垂带偏弱，仅对照实验。"}},"CHAR-003-L01":{"tier":"standard","supplements":["back","face","detail"],"needs":{"back":["S02"],"face":["S08"],"detail":["S01","S06"]},"reason":"S02 护盘露背结，S08 复核眉尾面粉。先查整板，背结不清再补。","method":"常规 H，按镜升级"},"CHAR-004-L01":{"tier":"complex","supplements":["right"],"needs":{"right":["S13"]},"reason":"S13 赭坎肩下只有右肩有深垫，不能和鲁七的补布混用。","method":"G 独立分图，复核侧别"},"CHAR-GRP-01-L01":{"tier":"extra","supplements":["detail"],"needs":{"detail":["S06","S07","S08"]},"reason":"S06 近手和背肩，S07–09 笑眼与麦灰长袍；不用为饼角特写补脸。","method":"群演优先 H，不默认补特写","text":{"src":"EP01_角色设定板/整板实测/CHAR-GRP-01-L01-card.png","size":[1886,834],"sha256":"655e90549f91d67af6befd43d8125e10b595a2f07024399f781337dd14a66f5b","status":"笑眼、顶髻与麦灰袍清楚，正背腰结侧别一致。仅选角，不替换已定装茶客。"}},"CHAR-GRP-02-L01":{"tier":"extra","supplements":["detail"],"needs":{"detail":["S26","S27"]},"reason":"S21、S24 烟蓝背影，S25 再转身，认袖色、发髻和转身方向。","method":"群演优先 H，不默认补特写","text":{"src":"EP01_角色设定板/整板实测/CHAR-GRP-02-L01-card.png","size":[1885,834],"sha256":"b085cfadc6b7d5dd0b1dc014176005e247133a25f6e67210b5f8f26e8f41621d","status":"烟蓝短袄、发髻与左腰系带一致，左右眉高低差较轻。仅选角，不替换已定装货主。"}}},"blocking":{"SEG02":{"frames":[{"shot":"S04","scene":"SCENE-001","people":["CHAR-001-L01","CHAR-003-L01"],"props":["PROP-003"],"src":"EP01_构图/SEG02/S04.png","note":"东门迎人｜阿芥贴画左肩顶门，田酥背入；近浅榫、右钩、远暗栓。"},{"shot":"S05","scene":"SCENE-001","people":["CHAR-001-L01","CHAR-003-L01"],"props":["PROP-003"],"src":"EP01_构图/SEG02/S05.png","note":"向西护盘｜两人背向，阿芥在左前开西扇，田酥居中偏右跟上，双框套茶桌。"},{"shot":"S06","scene":"SCENE-001-v-reverse","people":["CHAR-003-L01","CHAR-GRP-01-L01","CHAR-002-L01"],"props":["PROP-003","PROP-004"],"src":"EP01_构图/SEG02/S06.png","note":"西门反打｜茶客近肩伸手，田酥正面托盘，鲁七在东门举空篮；左钩、近暗栓、远浅榫。"}],"board":"EP01_构图/SEG02/coverage.jpg","summary":"图 1–4 锁人物，图 5 从左到右对应 S04、S05、S06 的站位和门框方向，图 6 锁缺角饼。与 C 相比只换图 5 及其读图指令。","boardRefs":["EP01_角色设定板/CHAR-001-L01-sheet-portrait4-5f54b2111b18.jpg","EP01_角色设定板/CHAR-003-L01-sheet-portrait4-32a60ee86948.jpg","EP01_角色设定板/CHAR-GRP-01-L01-sheet-portrait4-a78ae45d2e6e.jpg","EP01_角色设定板/CHAR-002-L01-sheet-portrait4-03ba2e10391e.jpg","EP01_构图/SEG02/coverage.jpg","EP01_补角/PROP-003-v-detail.png"],"anchorRefs":["EP01_角色设定板/整板实测/CHAR-001-L01-direct.png","EP01_角色设定板/CHAR-003-L01-sheet-portrait4-32a60ee86948.jpg","EP01_角色设定板/CHAR-GRP-01-L01-sheet-portrait4-a78ae45d2e6e.jpg","EP01_角色设定板/整板实测/CHAR-002-L01-direct.png","EP01_构图/SEG02/coverage.jpg","EP01_补角/PROP-003-v-detail.png"]}},"closeups":{"S10":{"duration":4,"variants":[{"id":"G","title":"独立特写拼版","refs":["EP01_角色设定板/CHAR-001-L01-sheet-portrait4-5f54b2111b18.jpg","EP01_角色设定板/CHAR-002-L01-sheet-portrait4-03ba2e10391e.jpg","EP01_补角/SCENE-001-v-reverse.png","../assets/props/PROP-004.png"],"clips":[{"round":1,"src":"EP01_角色设定板/近景实测/S10/G1.mp4","note":"独立特写拼版"}]},{"id":"H","title":"有锚一次整板","refs":["EP01_角色设定板/整板实测/CHAR-001-L01-direct.png","EP01_角色设定板/CHAR-002-L01-sheet-portrait4-03ba2e10391e.jpg","EP01_补角/SCENE-001-v-reverse.png","../assets/props/PROP-004.png"],"clips":[{"round":1,"src":"EP01_角色设定板/近景实测/S10/H1.mp4","note":"有锚一次整板"}]},{"id":"I","title":"独立特写混合板","refs":["EP01_角色设定板/近景实测/CHAR-001-L01-hybrid.png","EP01_角色设定板/CHAR-002-L01-sheet-portrait4-03ba2e10391e.jpg","EP01_补角/SCENE-001-v-reverse.png","../assets/props/PROP-004.png"],"clips":[{"round":1,"src":"EP01_角色设定板/近景实测/S10/I1.mp4","note":"独立特写混合板"}]}]},"S36":{"duration":5,"variants":[{"id":"G","title":"独立特写拼版","refs":["EP01_角色设定板/CHAR-001-L01-sheet-portrait4-5f54b2111b18.jpg","EP01_角色设定板/CHAR-002-L01-sheet-portrait4-03ba2e10391e.jpg","EP01_补角/SCENE-001-v-right.png","../assets/props/PROP-005-inner.png","../assets/props/PROP-001.png"],"clips":[{"round":1,"src":"EP01_角色设定板/近景实测/S36/G1.mp4","note":"独立特写拼版"}]},{"id":"H","title":"有锚一次整板","refs":["EP01_角色设定板/整板实测/CHAR-001-L01-direct.png","EP01_角色设定板/CHAR-002-L01-sheet-portrait4-03ba2e10391e.jpg","EP01_补角/SCENE-001-v-right.png","../assets/props/PROP-005-inner.png","../assets/props/PROP-001.png"],"clips":[{"round":1,"src":"EP01_角色设定板/近景实测/S36/H1.mp4","note":"有锚一次整板"}]},{"id":"I","title":"独立特写混合板","refs":["EP01_角色设定板/近景实测/CHAR-001-L01-hybrid.png","EP01_角色设定板/CHAR-002-L01-sheet-portrait4-03ba2e10391e.jpg","EP01_补角/SCENE-001-v-right.png","../assets/props/PROP-005-inner.png","../assets/props/PROP-001.png"],"clips":[{"round":1,"src":"EP01_角色设定板/近景实测/S36/I1.mp4","note":"独立特写混合板"}]}]}},"routing":{"shots":{"S01":[{"asset":"CHAR-002-L01","target":"G","selected":"G","state":"ready","reason":"复杂衣装，锁定非对称细节","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-002-L01-sheet-portrait4-03ba2e10391e.jpg"},{"asset":"CHAR-003-L01","target":"H","selected":"G","state":"reuse","reason":"只拍手或物件，不按脸部特写处理","detail":"缺 H，复用现有 G","src":"EP01_角色设定板/CHAR-003-L01-sheet-portrait4-32a60ee86948.jpg"}],"S02":[{"asset":"CHAR-003-L01","target":"G","selected":"G","state":"ready","reason":"指定侧背细节需独立原图","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-003-L01-sheet-portrait4-32a60ee86948.jpg"}],"S03":[{"asset":"CHAR-002-L01","target":"G","selected":"G","state":"ready","reason":"复杂衣装，锁定非对称细节","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-002-L01-sheet-portrait4-03ba2e10391e.jpg"},{"asset":"CHAR-003-L01","target":"H","selected":"G","state":"reuse","reason":"普通角色常规出镜","detail":"缺 H，复用现有 G","src":"EP01_角色设定板/CHAR-003-L01-sheet-portrait4-32a60ee86948.jpg"}],"S04":[{"asset":"CHAR-001-L01","target":"I","selected":"I","state":"ready","reason":"主角常规出镜","detail":"I · 混合板","src":"EP01_角色设定板/近景实测/CHAR-001-L01-hybrid.png"},{"asset":"CHAR-003-L01","target":"H","selected":"G","state":"reuse","reason":"仅背影，未指定服装细节","detail":"缺 H，复用现有 G","src":"EP01_角色设定板/CHAR-003-L01-sheet-portrait4-32a60ee86948.jpg"}],"S05":[{"asset":"CHAR-001-L01","target":"G","selected":"G","state":"ready","reason":"有锚板背面未通过验收，I 共用背面，改用独立分图","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-001-L01-sheet-portrait4-5f54b2111b18.jpg"},{"asset":"CHAR-003-L01","target":"H","selected":"G","state":"reuse","reason":"仅背影，未指定服装细节","detail":"缺 H，复用现有 G","src":"EP01_角色设定板/CHAR-003-L01-sheet-portrait4-32a60ee86948.jpg"}],"S06":[{"asset":"CHAR-003-L01","target":"H","selected":"G","state":"reuse","reason":"只拍手或物件，不按脸部特写处理","detail":"缺 H，复用现有 G","src":"EP01_角色设定板/CHAR-003-L01-sheet-portrait4-32a60ee86948.jpg"},{"asset":"CHAR-GRP-01-L01","target":"H","selected":"G","state":"reuse","reason":"只拍手或物件，不按脸部特写处理","detail":"缺 H，复用现有 G","src":"EP01_角色设定板/CHAR-GRP-01-L01-sheet-portrait4-a78ae45d2e6e.jpg"},{"asset":"CHAR-002-L01","target":"G","selected":"G","state":"ready","reason":"复杂衣装，锁定非对称细节","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-002-L01-sheet-portrait4-03ba2e10391e.jpg"}],"S07":[{"asset":"CHAR-GRP-01-L01","target":"H","selected":"G","state":"reuse","reason":"只拍手或物件，不按脸部特写处理","detail":"缺 H，复用现有 G","src":"EP01_角色设定板/CHAR-GRP-01-L01-sheet-portrait4-a78ae45d2e6e.jpg"}],"S08":[{"asset":"CHAR-003-L01","target":"I","selected":"G","state":"reuse","reason":"指定面部辨识","detail":"缺 I，复用现有 G","src":"EP01_角色设定板/CHAR-003-L01-sheet-portrait4-32a60ee86948.jpg"},{"asset":"CHAR-GRP-01-L01","target":"H","selected":"G","state":"reuse","reason":"只拍手或物件，不按脸部特写处理","detail":"缺 H，复用现有 G","src":"EP01_角色设定板/CHAR-GRP-01-L01-sheet-portrait4-a78ae45d2e6e.jpg"}],"S09":[{"asset":"CHAR-GRP-01-L01","target":"H","selected":"G","state":"reuse","reason":"群演常规出镜","detail":"缺 H，复用现有 G","src":"EP01_角色设定板/CHAR-GRP-01-L01-sheet-portrait4-a78ae45d2e6e.jpg"}],"S10":[{"asset":"CHAR-001-L01","target":"G","selected":"G","state":"ready","reason":"主角明确要求锁脸","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-001-L01-sheet-portrait4-5f54b2111b18.jpg"},{"asset":"CHAR-002-L01","target":"G","selected":"G","state":"ready","reason":"复杂衣装，锁定非对称细节","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-002-L01-sheet-portrait4-03ba2e10391e.jpg"}],"S11":[{"asset":"CHAR-002-L01","target":"G","selected":"G","state":"ready","reason":"复杂衣装，锁定非对称细节","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-002-L01-sheet-portrait4-03ba2e10391e.jpg"}],"S12":[{"asset":"CHAR-001-L01","target":"H","selected":"H","state":"ready","reason":"只拍手或物件，不按脸部特写处理","detail":"H · 有锚整板","src":"EP01_角色设定板/整板实测/CHAR-001-L01-direct.png"},{"asset":"CHAR-002-L01","target":"G","selected":"G","state":"ready","reason":"复杂衣装，锁定非对称细节","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-002-L01-sheet-portrait4-03ba2e10391e.jpg"}],"S13":[{"asset":"CHAR-001-L01","target":"I","selected":"I","state":"ready","reason":"主角常规出镜","detail":"I · 混合板","src":"EP01_角色设定板/近景实测/CHAR-001-L01-hybrid.png"},{"asset":"CHAR-004-L01","target":"G","selected":"G","state":"ready","reason":"复杂衣装，锁定非对称细节","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-004-L01-sheet-portrait4-16e56f6b3129.jpg"}],"S14":[{"asset":"CHAR-004-L01","target":"G","selected":"G","state":"ready","reason":"复杂衣装，锁定非对称细节","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-004-L01-sheet-portrait4-16e56f6b3129.jpg"}],"S15":[{"asset":"CHAR-001-L01","target":"G","selected":"G","state":"ready","reason":"有锚板背面未通过验收，I 共用背面，改用独立分图","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-001-L01-sheet-portrait4-5f54b2111b18.jpg"},{"asset":"CHAR-004-L01","target":"G","selected":"G","state":"ready","reason":"复杂衣装，锁定非对称细节","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-004-L01-sheet-portrait4-16e56f6b3129.jpg"}],"S16":[{"asset":"CHAR-001-L01","target":"G","selected":"G","state":"ready","reason":"有锚板背面未通过验收，I 共用背面，改用独立分图","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-001-L01-sheet-portrait4-5f54b2111b18.jpg"},{"asset":"CHAR-004-L01","target":"G","selected":"G","state":"ready","reason":"复杂衣装，锁定非对称细节","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-004-L01-sheet-portrait4-16e56f6b3129.jpg"}],"S17":[{"asset":"CHAR-001-L01","target":"H","selected":"H","state":"ready","reason":"只拍手或物件，不按脸部特写处理","detail":"H · 有锚整板","src":"EP01_角色设定板/整板实测/CHAR-001-L01-direct.png"}],"S18":[{"asset":"CHAR-001-L01","target":"H","selected":"H","state":"ready","reason":"只拍手或物件，不按脸部特写处理","detail":"H · 有锚整板","src":"EP01_角色设定板/整板实测/CHAR-001-L01-direct.png"},{"asset":"CHAR-004-L01","target":"G","selected":"G","state":"ready","reason":"复杂衣装，锁定非对称细节","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-004-L01-sheet-portrait4-16e56f6b3129.jpg"}],"S19":[{"asset":"CHAR-001-L01","target":"G","selected":"G","state":"ready","reason":"主角近景表演","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-001-L01-sheet-portrait4-5f54b2111b18.jpg"},{"asset":"CHAR-004-L01","target":"G","selected":"G","state":"ready","reason":"复杂衣装，锁定非对称细节","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-004-L01-sheet-portrait4-16e56f6b3129.jpg"}],"S20":[{"asset":"CHAR-004-L01","target":"G","selected":"G","state":"ready","reason":"复杂衣装，锁定非对称细节","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-004-L01-sheet-portrait4-16e56f6b3129.jpg"}],"S21":[{"asset":"CHAR-001-L01","target":"H","selected":"H","state":"ready","reason":"只拍手或物件，不按脸部特写处理","detail":"H · 有锚整板","src":"EP01_角色设定板/整板实测/CHAR-001-L01-direct.png"},{"asset":"CHAR-GRP-02-L01","target":"H","selected":"G","state":"reuse","reason":"仅背影，未指定服装细节","detail":"缺 H，复用现有 G","src":"EP01_角色设定板/CHAR-GRP-02-L01-sheet-portrait4-38ca86f2896a.jpg"}],"S22":[{"asset":"CHAR-004-L01","target":"G","selected":"G","state":"ready","reason":"复杂衣装，锁定非对称细节","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-004-L01-sheet-portrait4-16e56f6b3129.jpg"}],"S23":[{"asset":"CHAR-001-L01","target":"I","selected":"I","state":"ready","reason":"主角常规出镜","detail":"I · 混合板","src":"EP01_角色设定板/近景实测/CHAR-001-L01-hybrid.png"},{"asset":"CHAR-004-L01","target":"G","selected":"G","state":"ready","reason":"复杂衣装，锁定非对称细节","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-004-L01-sheet-portrait4-16e56f6b3129.jpg"}],"S24":[{"asset":"CHAR-004-L01","target":"G","selected":"G","state":"ready","reason":"复杂衣装，锁定非对称细节","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-004-L01-sheet-portrait4-16e56f6b3129.jpg"},{"asset":"CHAR-GRP-02-L01","target":"H","selected":"G","state":"reuse","reason":"仅背影，未指定服装细节","detail":"缺 H，复用现有 G","src":"EP01_角色设定板/CHAR-GRP-02-L01-sheet-portrait4-38ca86f2896a.jpg"}],"S25":[{"asset":"CHAR-004-L01","target":"G","selected":"G","state":"ready","reason":"复杂衣装，锁定非对称细节","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-004-L01-sheet-portrait4-16e56f6b3129.jpg"},{"asset":"CHAR-GRP-02-L01","target":"H","selected":"G","state":"reuse","reason":"群演常规出镜","detail":"缺 H，复用现有 G","src":"EP01_角色设定板/CHAR-GRP-02-L01-sheet-portrait4-38ca86f2896a.jpg"}],"S26":[{"asset":"CHAR-004-L01","target":"G","selected":"G","state":"ready","reason":"复杂衣装，锁定非对称细节","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-004-L01-sheet-portrait4-16e56f6b3129.jpg"},{"asset":"CHAR-GRP-02-L01","target":"H","selected":"G","state":"reuse","reason":"只拍手或物件，不按脸部特写处理","detail":"缺 H，复用现有 G","src":"EP01_角色设定板/CHAR-GRP-02-L01-sheet-portrait4-38ca86f2896a.jpg"}],"S27":[{"asset":"CHAR-004-L01","target":"G","selected":"G","state":"ready","reason":"复杂衣装，锁定非对称细节","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-004-L01-sheet-portrait4-16e56f6b3129.jpg"},{"asset":"CHAR-GRP-02-L01","target":"H","selected":"G","state":"reuse","reason":"只拍手或物件，不按脸部特写处理","detail":"缺 H，复用现有 G","src":"EP01_角色设定板/CHAR-GRP-02-L01-sheet-portrait4-38ca86f2896a.jpg"}],"S28":[{"asset":"CHAR-001-L01","target":"I","selected":"I","state":"ready","reason":"主角常规出镜","detail":"I · 混合板","src":"EP01_角色设定板/近景实测/CHAR-001-L01-hybrid.png"},{"asset":"CHAR-004-L01","target":"G","selected":"G","state":"ready","reason":"复杂衣装，锁定非对称细节","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-004-L01-sheet-portrait4-16e56f6b3129.jpg"}],"S29":[{"asset":"CHAR-001-L01","target":"I","selected":"I","state":"ready","reason":"主角常规出镜","detail":"I · 混合板","src":"EP01_角色设定板/近景实测/CHAR-001-L01-hybrid.png"}],"S30":[{"asset":"CHAR-001-L01","target":"G","selected":"G","state":"ready","reason":"有锚板背面未通过验收，I 共用背面，改用独立分图","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-001-L01-sheet-portrait4-5f54b2111b18.jpg"},{"asset":"CHAR-004-L01","target":"G","selected":"G","state":"ready","reason":"复杂衣装，锁定非对称细节","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-004-L01-sheet-portrait4-16e56f6b3129.jpg"}],"S31":[{"asset":"CHAR-001-L01","target":"G","selected":"G","state":"ready","reason":"指定侧背细节需独立原图","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-001-L01-sheet-portrait4-5f54b2111b18.jpg"},{"asset":"CHAR-002-L01","target":"G","selected":"G","state":"ready","reason":"复杂衣装，锁定非对称细节","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-002-L01-sheet-portrait4-03ba2e10391e.jpg"}],"S32":[{"asset":"CHAR-002-L01","target":"G","selected":"G","state":"ready","reason":"复杂衣装，锁定非对称细节","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-002-L01-sheet-portrait4-03ba2e10391e.jpg"}],"S33":[{"asset":"CHAR-001-L01","target":"G","selected":"G","state":"ready","reason":"主角近景表演","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-001-L01-sheet-portrait4-5f54b2111b18.jpg"},{"asset":"CHAR-002-L01","target":"G","selected":"G","state":"ready","reason":"复杂衣装，锁定非对称细节","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-002-L01-sheet-portrait4-03ba2e10391e.jpg"}],"S34":[{"asset":"CHAR-001-L01","target":"H","selected":"H","state":"ready","reason":"只拍手或物件，不按脸部特写处理","detail":"H · 有锚整板","src":"EP01_角色设定板/整板实测/CHAR-001-L01-direct.png"},{"asset":"CHAR-002-L01","target":"G","selected":"G","state":"ready","reason":"复杂衣装，锁定非对称细节","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-002-L01-sheet-portrait4-03ba2e10391e.jpg"}],"S35":[{"asset":"CHAR-001-L01","target":"H","selected":"H","state":"ready","reason":"只拍手或物件，不按脸部特写处理","detail":"H · 有锚整板","src":"EP01_角色设定板/整板实测/CHAR-001-L01-direct.png"},{"asset":"CHAR-002-L01","target":"G","selected":"G","state":"ready","reason":"复杂衣装，锁定非对称细节","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-002-L01-sheet-portrait4-03ba2e10391e.jpg"}],"S36":[{"asset":"CHAR-001-L01","target":"G","selected":"G","state":"ready","reason":"关键情绪反应","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-001-L01-sheet-portrait4-5f54b2111b18.jpg"},{"asset":"CHAR-002-L01","target":"G","selected":"G","state":"ready","reason":"复杂衣装，锁定非对称细节","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-002-L01-sheet-portrait4-03ba2e10391e.jpg"}]},"segments":{"SEG01":[{"asset":"CHAR-002-L01","target":"G","selected":"G","state":"ready","reason":"S01 · 复杂衣装，锁定非对称细节","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-002-L01-sheet-portrait4-03ba2e10391e.jpg"},{"asset":"CHAR-003-L01","target":"G","selected":"G","state":"ready","reason":"S02 · 指定侧背细节需独立原图","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-003-L01-sheet-portrait4-32a60ee86948.jpg"}],"SEG02":[{"asset":"CHAR-001-L01","target":"G","selected":"G","state":"ready","reason":"S05 · 有锚板背面未通过验收，I 共用背面，改用独立分图","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-001-L01-sheet-portrait4-5f54b2111b18.jpg"},{"asset":"CHAR-003-L01","target":"H","selected":"G","state":"reuse","reason":"S04 · 仅背影，未指定服装细节","detail":"缺 H，复用现有 G","src":"EP01_角色设定板/CHAR-003-L01-sheet-portrait4-32a60ee86948.jpg"},{"asset":"CHAR-GRP-01-L01","target":"H","selected":"G","state":"reuse","reason":"S06 · 只拍手或物件，不按脸部特写处理","detail":"缺 H，复用现有 G","src":"EP01_角色设定板/CHAR-GRP-01-L01-sheet-portrait4-a78ae45d2e6e.jpg"},{"asset":"CHAR-002-L01","target":"G","selected":"G","state":"ready","reason":"S06 · 复杂衣装，锁定非对称细节","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-002-L01-sheet-portrait4-03ba2e10391e.jpg"}],"SEG03":[{"asset":"CHAR-GRP-01-L01","target":"H","selected":"G","state":"reuse","reason":"S07 · 只拍手或物件，不按脸部特写处理","detail":"缺 H，复用现有 G","src":"EP01_角色设定板/CHAR-GRP-01-L01-sheet-portrait4-a78ae45d2e6e.jpg"},{"asset":"CHAR-003-L01","target":"I","selected":"G","state":"reuse","reason":"S08 · 指定面部辨识","detail":"缺 I，复用现有 G","src":"EP01_角色设定板/CHAR-003-L01-sheet-portrait4-32a60ee86948.jpg"}],"SEG04":[{"asset":"CHAR-001-L01","target":"G","selected":"G","state":"ready","reason":"S10 · 主角明确要求锁脸","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-001-L01-sheet-portrait4-5f54b2111b18.jpg"},{"asset":"CHAR-002-L01","target":"G","selected":"G","state":"ready","reason":"S10 · 复杂衣装，锁定非对称细节","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-002-L01-sheet-portrait4-03ba2e10391e.jpg"}],"SEG05":[{"asset":"CHAR-001-L01","target":"G","selected":"G","state":"ready","reason":"S15 · 有锚板背面未通过验收，I 共用背面，改用独立分图","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-001-L01-sheet-portrait4-5f54b2111b18.jpg"},{"asset":"CHAR-004-L01","target":"G","selected":"G","state":"ready","reason":"S13 · 复杂衣装，锁定非对称细节","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-004-L01-sheet-portrait4-16e56f6b3129.jpg"}],"SEG06":[{"asset":"CHAR-001-L01","target":"G","selected":"G","state":"ready","reason":"S16 · 有锚板背面未通过验收，I 共用背面，改用独立分图","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-001-L01-sheet-portrait4-5f54b2111b18.jpg"},{"asset":"CHAR-004-L01","target":"G","selected":"G","state":"ready","reason":"S16 · 复杂衣装，锁定非对称细节","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-004-L01-sheet-portrait4-16e56f6b3129.jpg"}],"SEG07":[{"asset":"CHAR-001-L01","target":"G","selected":"G","state":"ready","reason":"S19 · 主角近景表演","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-001-L01-sheet-portrait4-5f54b2111b18.jpg"},{"asset":"CHAR-004-L01","target":"G","selected":"G","state":"ready","reason":"S19 · 复杂衣装，锁定非对称细节","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-004-L01-sheet-portrait4-16e56f6b3129.jpg"},{"asset":"CHAR-GRP-02-L01","target":"H","selected":"G","state":"reuse","reason":"S21 · 仅背影，未指定服装细节","detail":"缺 H，复用现有 G","src":"EP01_角色设定板/CHAR-GRP-02-L01-sheet-portrait4-38ca86f2896a.jpg"}],"SEG08":[{"asset":"CHAR-004-L01","target":"G","selected":"G","state":"ready","reason":"S22 · 复杂衣装，锁定非对称细节","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-004-L01-sheet-portrait4-16e56f6b3129.jpg"},{"asset":"CHAR-001-L01","target":"I","selected":"I","state":"ready","reason":"S23 · 主角常规出镜","detail":"I · 混合板","src":"EP01_角色设定板/近景实测/CHAR-001-L01-hybrid.png"},{"asset":"CHAR-GRP-02-L01","target":"H","selected":"G","state":"reuse","reason":"S24 · 仅背影，未指定服装细节","detail":"缺 H，复用现有 G","src":"EP01_角色设定板/CHAR-GRP-02-L01-sheet-portrait4-38ca86f2896a.jpg"}],"SEG09":[{"asset":"CHAR-004-L01","target":"G","selected":"G","state":"ready","reason":"S25 · 复杂衣装，锁定非对称细节","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-004-L01-sheet-portrait4-16e56f6b3129.jpg"},{"asset":"CHAR-GRP-02-L01","target":"H","selected":"G","state":"reuse","reason":"S25 · 群演常规出镜","detail":"缺 H，复用现有 G","src":"EP01_角色设定板/CHAR-GRP-02-L01-sheet-portrait4-38ca86f2896a.jpg"}],"SEG10":[{"asset":"CHAR-001-L01","target":"G","selected":"G","state":"ready","reason":"S30 · 有锚板背面未通过验收，I 共用背面，改用独立分图","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-001-L01-sheet-portrait4-5f54b2111b18.jpg"},{"asset":"CHAR-004-L01","target":"G","selected":"G","state":"ready","reason":"S28 · 复杂衣装，锁定非对称细节","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-004-L01-sheet-portrait4-16e56f6b3129.jpg"}],"SEG11":[{"asset":"CHAR-001-L01","target":"G","selected":"G","state":"ready","reason":"S31 · 指定侧背细节需独立原图","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-001-L01-sheet-portrait4-5f54b2111b18.jpg"},{"asset":"CHAR-002-L01","target":"G","selected":"G","state":"ready","reason":"S31 · 复杂衣装，锁定非对称细节","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-002-L01-sheet-portrait4-03ba2e10391e.jpg"}],"SEG12":[{"asset":"CHAR-001-L01","target":"G","selected":"G","state":"ready","reason":"S36 · 关键情绪反应","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-001-L01-sheet-portrait4-5f54b2111b18.jpg"},{"asset":"CHAR-002-L01","target":"G","selected":"G","state":"ready","reason":"S34 · 复杂衣装，锁定非对称细节","detail":"G · 独立分图","src":"EP01_角色设定板/CHAR-002-L01-sheet-portrait4-03ba2e10391e.jpg"}]},"summary":{"shots":{"G":37,"H":20,"I":6},"segments":{"G":20,"H":6,"I":2},"shotSelections":{"G":52,"H":6,"I":5},"segmentSelections":{"G":27,"H":0,"I":1},"reuse":15,"blocked":0,"pinned":0,"segmentBlocked":0,"segmentPinned":0}},"version":"dc601b6ce838"}</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), data=JSON.parse($("payload").textContent);
+const {items,groups,images,usage,duration}=data;
+const {sheets=[],boards=[],trials={},blocking={},strategy={},closeups={}}=data, kinds={standard:"标准",pair:"正反",pro:"脸与服装"};
+const tiers={lead:"主角",supporting:"重要配角",complex:"复杂造型",standard:"普通角色",extra:"群演"};
+const boardModes={original:"原拼版",anchor:"单次有锚",hybrid:"I · 混合板",text:"纯卡选角"};
+const sheetsFor=asset=>sheets.filter(s=>s.asset===asset);
+const boardFor=asset=>boards.find(b=>b.asset===asset);
+const standardFor=asset=>sheetsFor(asset).find(s=>s.kind==="standard");
+const previewFor=asset=>boardFor(asset)||standardFor(asset);
+const formats=sheet=>sheet.kind==="portrait4"?"四格角色板":kinds[sheet.kind]+" · "+sheet.sources.length+" 视角";
+const boardAngles={face:"独立特写",front:"正面",left:"本人左侧",right:"本人右侧",back:"背面",emotion:"关键情绪",reverse:"连续正反打",detail:"仅手物"};
+const boardCaption=b=>b.views.map(x=>boardAngles[x]).join(" / ");
+const sourceLink=(src,title,caption)=>{
+ const a=el("a"),img=el("img");a.href=src;a.target="_blank";a.rel="noopener";a.title=title;
+ img.src=src;img.alt=title;a.append(img);if(caption)a.append(el("span",caption));return a
+};
+const issueIds=items.map((s,i)=>s.risk?i:null).filter(x=>x!==null);
+const key="director:1/"+data.title+"/"+data.ep+"/"+(data.notesVersion||data.version);
+let index=-1,time=0,playing=false,mode="shot",notes={},fileUrl=null,localOK=true,prevTime=0,raf=0;
+const movie=$("movie"), modal=$("box"), details=$("detail");
+const mmss=t=>[Math.floor(t/60),Math.floor(t%60)].map(x=>String(x).padStart(2,"0")).join(":");
+const compact=x=>x.split("-").pop();
+const el=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n};
+const btn=(txt,fn,cls)=>{const b=el("button",txt,cls);b.onclick=fn;return b};
+const stage=s=>s.refs.find(id=>images[id].type==="scenes");
+const ready=x=>images[x].state==="已登记";
+const state=x=>images[x].local?"本地审片 · 未登记":images[x].state;
+const statusClass=x=>images[x].local?"local":ready(x)?"ok":"bad";
+const shorten=s=>s.endsWith("-mesh")?s.slice(0,-5):s;
+const localIds=Object.keys(images).filter(k=>images[k].local);
+const byAngle={};
+for(const [id,u] of Object.entries(usage)){
+ const p=byAngle[shorten(id)]??={segments:new Set(),shots:new Set()};
+ for(const f of ["segments","shots"])for(const ref of u[f])p[f].add(ref);
+}
+if(data.comparison){$("comparison").href=data.comparison;$("comparison").hidden=false}
+if(localIds.length){$("gallery").textContent="本地补角 "+localIds.length;$("gallery").hidden=false}
+function label(id){const v=images[id];return v.name+" · "+v.angle}
+function fail(t){$("message").textContent=t}
+function clean(s){return String(s||"").replace(/\s+/g," ").trim()}
+try{const old=JSON.parse(localStorage.getItem(key)||"{}");if(old&&typeof old==="object")notes=old}catch(_){localOK=false}
+$("title").textContent=data.title+" · "+data.ep;
+document.title=$("title").textContent+" ｜ 逐镜导演台";
+document.documentElement.style.setProperty("--aspect",data.ratio.replace(":","/"));
+$("end").textContent="/ "+mmss(duration);
+$("seek").max=duration;
+$("stats").textContent=groups.length+" 段　"+items.length+" 镜　"+data.ratio;
+$("nextRisk").textContent="排练风险 "+issueIds.length+" 处 ↗";
+$("nextRisk").disabled=!issueIds.length;
+for(const g of groups){
+ const cell=el("div",undefined,"unit");cell.style.flex=g.seconds;
+ const first=items.findIndex(s=>s.seg===g.id);
+ const seg=btn(g.id.slice(3)+" · "+g.seconds+"s",()=>go(first),"seg");
+ seg.id=g.id;seg.title=data.beats[g.id];seg.setAttribute("aria-label",g.id+" "+seg.title);
+ const tray=el("div",undefined,"shots");
+ items.forEach((s,i)=>{if(s.seg!==g.id)return;
+ const t=btn(s.id.slice(1),()=>go(i),"tick"+(s.risk?" hot":""));t.style.flex=s.sec;t.title=s.id+" "+s.focus+" · "+s.sec+"s"+(s.risk?" · 建议排练":"");t.id=s.id;t.setAttribute("aria-label",t.title);tray.append(t)});
+ cell.append(seg,tray);$("rail").append(cell)
+}
+function floor(s,scene){
+ const svg=$("floor");svg.replaceChildren();
+ const add=(tag,props,txt)=>{let n=document.createElementNS("http://www.w3.org/2000/svg",tag);for(let k in props)n.setAttribute(k,props[k]);if(txt)n.textContent=txt;svg.append(n);return n};
+ const path=(d,stroke="#788980",width=2,fill="none")=>add("path",{d,stroke,fill,"stroke-width":width});
+ const word=(x,y,v,fill="#bbc7be")=>add("text",{x,y,fill,"text-anchor":"middle"},v);
+ const box=(x,y,width,height,fill)=>add("rect",{x,y,width,height,fill,rx:4});
+ const twin=data.map==="twin-doors";
+ if(twin){
+ box(11,39,83,134,"#202b26");box(144,57,192,98,"#1d2924");box(384,39,84,134,"#272b24");
+ path("M144 83V57H336V83 M336 129V155H144V129","#90a99b",3);
+ path("M144 129 H182 M336 129 H298","#c8ac7b",4);path("M194 153H287","#ae8c5e",3);
+ for(let x of [144,336])add("circle",{cx:x,cy:80,r:4,fill:"#e9c183"});
+ box(19,46,54,18,"#374c42");box(408,47,42,18,"#4f4836");
+ for(let x of [103,134,346,377])add("line",{x1:x,x2:x,y1:40,y2:170,stroke:"#54695d","stroke-dasharray":"3 6"});
+ word(46,29,"西棚");word(144,40,"西门");word(240,40,"双门铺");word(336,40,"东门");word(427,29,"东炉");
+ word(240,177,"南墙 · 货架");word(117,192,"公道");word(360,192,"街口");
+ word(240,17,"北 ↑","#e9c183");
+ const views={
+  "SCENE-001":[[351,106,180],[290,76,90],[290,136,270],[145,108,0]],
+  "SCENE-002":[[419,100,158],[419,100,68],[419,100,248],[419,100,-22]],
+  "SCENE-003":[[40,105,0],[40,105,-90],[40,105,90],[40,105,180]]
+ };
+ const v=images[scene], pos=v&&views[v.asset]?.[["主机位","左向","右向","反打"].indexOf(v.angle)];
+ if(pos){const [x,y,a]=pos;
+ add("path",{d:"M0 0L117 -43L117 43Z",transform:"translate("+x+" "+y+")rotate("+a+")",fill:"#f0bd632b",stroke:"#e9bb6880","stroke-width":1});
+ add("path",{d:"M-9 -5H2V-3L9 -7V7L2 3V5H-9Z",transform:"translate("+x+" "+y+")rotate("+a+")",fill:"#ffca75"})}
+ }
+ const used=[];
+ for(const [name,point] of Object.entries(s.marks)){
+ const x=point[0]*4.8,y=point[1]*2.12;
+ const speaking=s.lines.some(r=>r.who===name);const color=speaking?"#ffe0a2":"#a9e2d3";
+ add("circle",{cx:x,cy:y,r:6,fill:color,stroke:"#13271e","stroke-width":2});
+ const tx=Math.min(447,Math.max(x,33));let ty=y+(y>105?24:-14);
+ if(used.some(([a,b])=>Math.abs(tx-a)<45&&Math.abs(ty-b)<18))ty=y+(y>105?-14:24);
+ used.push([tx,ty]);box(tx-24,ty-13,48,17,"#0e1513d9");word(tx,ty,name,color)
+ }
+}
+let endTrial=()=>{};
+function openBox(title){stop();endTrial();$("heading").textContent=title;details.replaceChildren();if(!modal.open)modal.showModal();modal.scrollTop=0}
+modal.addEventListener("close",()=>{if(!modal.open)endTrial()});
+$("dismiss").onclick=()=>modal.close();
+// 同一套平面坐标投影，单位为排演假设；仅用于视线核对，不属于生成资产。
+const positions=[
+ ["主机位","东门外 · 朝西","近梁两处浅榫、远梁深栓。北钩在右，开门后南扇在左。",4.0,0,180],
+ ["左向","东门内 · 朝南","画左为东门，门扇贴南墙。中部留出折架空间，不能把架钉进底图。",1.16,-1.03,90],
+ ["右向","东门内 · 朝北","画右为东门。铜碗是情节物件，底图只保留铁钩与磨痕。",1.16,1.03,-90],
+ ["反打","西门框 · 朝东","西门深方栓近，东门两处浅榫远。北柱转到画左，光仍来自东。",-4.0,0,0]
+];
+function project(canvas,station,drift=0){
+ const ctx=canvas.getContext("2d");canvas.width=680;canvas.height=960;
+ ctx.scale(2,2);
+ const [,,,x,y,heading]=positions[station],a=heading*Math.PI/180,tx=Math.cos(a),ty=Math.sin(a);
+ const sky=ctx.createLinearGradient(0,0,0,480);sky.addColorStop(0,"#688383");sky.addColorStop(.56,"#edcf99");sky.addColorStop(.57,"#887964");sky.addColorStop(1,"#40372e");
+ ctx.fillStyle=sky;ctx.fillRect(0,0,340,480);
+ const polys=[];
+ function face(vertices,c,stroke="#402d22"){
+  const points=vertices.map(([u,v,h])=>{const dx=u-x+drift*ty,dy=v-y-drift*tx;return [dy*tx-dx*ty,1.48-h,dx*tx+dy*ty]});
+  const clipped=[];
+  points.forEach((p,i)=>{
+   const q=points[(i+1)%points.length];if(p[2]>=.12)clipped.push(p);
+   if((p[2]>=.12)!==(q[2]>=.12)){const t=(.12-p[2])/(q[2]-p[2]);clipped.push([p[0]+t*(q[0]-p[0]),p[1]+t*(q[1]-p[1]),.12])}
+  });
+  if(clipped.length>=3)polys.push({c,stroke,pts:clipped.map(([u,v,z])=>[170+223*u/z,235+223*v/z])})
+ }
+ const wall=(x,a,b,h,l,c)=>face([[x,a,h],[x,b,h],[x,b,l],[x,a,l]],c);
+ const side=(y,a,b,h,l,c)=>face([[a,y,h],[b,y,h],[b,y,l],[a,y,l]],c);
+ const flat=(z,u,v,w,q,c)=>face([[u,v,z],[w,v,z],[w,q,z],[u,q,z]],c,"#6e5847");
+ // 门外只给固定建筑轮廓，不能作为远景实物图。
+ for(let k of [-1,1]){
+  wall(k*7.8,-5,5,0,2.95,"#c2ab85");wall(k*7.6,-5,5,2.52,2.89,"#554c45");
+  for(let z=-3;z<=3;z+=2)wall(k*7.4,z,z+.17,0,2.54,"#826347")
+  wall(k*7.5,-.5,.6,.1,2.36,k===1?"#977151":"#a78664");
+  wall(k*7.2,-1.78,-.33,.55,.73,k===1?"#ad8159":"#62472c")
+ }
+ for(let i=-5;i<5;i++)for(let j=-2;j<2;j++){
+  flat(0,i*.92,j*.84,(i+1)*.92,(j+1)*.84,["#a08b70","#b09c81","#aa957b","#93806b"][(i+j+12)%4])
+ }
+ flat(3.22,-2.22,-1.68,2.22,1.68,"#463527");
+ function jamb(k){
+  const at=2.22*k;
+  for(let sign of [-1,1]){
+   wall(at,.94*sign,2.8*sign,0,3.3,"#9e7e60");
+   wall(at,.87*sign,1.07*sign,0,2.76,"#60412c");
+   wall(at,.87*sign,.916*sign,0,2.76,"#b38a55");
+  }
+  wall(at,-2.8,2.8,2.72,3.3,"#765439");wall(at,-1.28,1.28,2.51,2.78,"#543929");
+  if(k===1)for(let y of [-.63,.63])wall(at,y-.09,y+.09,2.57,2.71,"#ffe0a3");
+  else wall(at,-.105,.105,2.54,2.74,"#231d1a")
+ }
+ function hooks(k){
+  const at=k*2.18;
+  wall(at,-1,-.92,1.27,1.53,"#211e1c");wall(at,-.98,-.72,1.29,1.35,"#191e1c");
+  wall(at,-.77,-.71,1.3,1.44,"#282620")
+ }
+ if(station===0||station===3){let k=station===0?1:-1;jamb(-k);hooks(-k)}
+
+ for(let k of [-1,1]){
+  for(let n=-3;n<3;n++)side(1.68*k,n*.74,(n+1)*.74,0,3.22,k===1?"#a37a51":"#ab9073");
+  side(1.67*k,-2.22,2.22,0,.16,"#5f4b36");
+  side(1.67*k,-2.22,2.22,2.74,3.08,"#5e4832");
+  for(let n of [-1,1])side(1.66*k,n*1.76,n*1.9,0,3.22,"#705235")
+ }
+ for(let k of [-1,1]){
+  for(let n=0;n<6;n++)side(1.57,k*(.76+n*.23),k*(.99+n*.23),.07,2.49,n%2===0?"#835733":"#946743");
+  for(let h of [.45,2.04])side(1.55,k*.77,k*2.14,h,h+.12,"#603f24")
+ }
+ if(station===1||station===2){
+  for(let k of [-1,1])jamb(k)
+  if(station===2){
+   side(-1.22,2.04,2.22,0,2.78,"#633d27");side(-1.18,2.08,2.18,1.3,1.52,"#241d19");
+   side(-1.17,1.89,2.18,1.3,1.35,"#1c2221");side(-1.17,1.89,1.94,1.33,1.45,"#1c2221")
+  }
+ }else{let k=station===0?1:-1;jamb(k);hooks(k)}
+ for(let {pts,c,stroke} of polys){
+  ctx.beginPath();for(let [i,j] of pts)ctx.lineTo(i,j);ctx.closePath();ctx.fillStyle=c;ctx.fill();ctx.lineWidth=.7;ctx.strokeStyle=stroke;ctx.stroke()
+ }
+ const glaze=ctx.createLinearGradient(0,0,0,480);glaze.addColorStop(0,"#1b171451");glaze.addColorStop(.44,"#f9d18a15");glaze.addColorStop(1,"#1b16113c");
+ ctx.fillStyle=glaze;ctx.fillRect(0,0,340,480)
+}
+function setModel(){
+ openBox("双门小铺 · 四面空间推演");
+ const set=el("div",undefined,"quad");
+ const views=positions.map(([name,title,why],i)=>{
+ const cell=el("div"), canvas=el("canvas");
+ canvas.style.width="100%";canvas.style.margin="8px 0";canvas.setAttribute("aria-label",title);
+ const f=["SCENE-001","SCENE-001-v-left","SCENE-001-v-right","SCENE-001-v-reverse"][i];
+ const uses=items.flatMap((s,j)=>stage(s)===f?[j]:[]);
+ const jumpTo=btn("定位 "+items[uses[0]]?.id,()=>jump(uses[0]),"thin");jumpTo.hidden=!uses.length;
+ if(stage(items[index])===f)cell.className="used";
+ cell.append(el("b",name+" · "+title),canvas,el("p",why),jumpTo);set.append(cell);
+ return canvas
+ });
+ const rail=el("input");rail.type="range";rail.min="-38";rail.max="38";rail.value="0";rail.setAttribute("aria-label","相对中轴左右移机");
+ const show=()=>views.forEach((c,i)=>project(c,i,Number(rail.value)/100));
+ rail.oninput=show;const move=el("div",undefined,"tools");move.append(el("span","小幅横移"),rail,btn("回到中轴",()=>{rail.value="0";show()}));
+ details.append(el("p","同一组门、梁、铁钩和木扇，换四个机位核对。比例与镜头参数为排演假设，不是测绘、成片或可提交图片。","caption"),set,move);show()
+}
+$("geometry").hidden=data.map!=="twin-doors";$("geometry").onclick=setModel;
+function coverage(ids){
+ const all=Array.from(new Set(ids));
+ return "可看 "+all.filter(k=>images[k].src).length+"/"+all.length+"　已登记 "+all.filter(ready).length+"/"+all.length
+}
+function gallery(){
+ openBox("本地补角 · "+localIds.length+" 张");
+ const segs=groups.flatMap(g=>g.refs);
+ details.append(el("b","整段选图　"+coverage(segs)),el("p","以下均为本地审片图，不代表正式验收。点击任一张，查看同组原图或定位到使用它的镜头。","caption"));
+ const flagged=localIds.filter(id=>images[id].issues.length).length;
+ if(flagged)details.append(el("p",flagged+" 张的尺寸或画幅不满足交付规范。点开查看原尺寸和差异。","bad"));
+ const grid=el("div",undefined,"gallery");
+ for(const id of localIds){
+  const b=btn("",()=>four(id,true)),img=el("img"),u=byAngle[id];
+  img.src=images[id].src;img.loading="lazy";img.alt=label(id);
+  b.append(img,el("b",label(id)),el("small",u?u.segments.size+" 段 · "+u.shots.size+" 镜":"本集未选"));
+  grid.append(b)
+ }
+ details.append(grid)
+}
+$("gallery").onclick=gallery;
+const cast=[...boards,...Object.keys(strategy).filter(asset=>!boardFor(asset)).map(asset=>({asset}))];
+// 镜级和段级均读同一份离线规划；不改任何原始参考图位、试片或批注。
+const routing=data.routing,boardNames={G:"独立分图",H:"有锚整板",I:"混合板"};
+const boardDescriptions={G:"四张单图拼版",H:"定妆图引导一次出板",I:"H 全身 + 独立特写"};
+let showSegment=false;
+const routeName=r=>images[r.asset]?.name||r.asset;
+const routeStatus=r=>r.state==="pinned"?"保留单图":r.state==="blocked"?"缺板":r.state==="reuse"?"复用 "+r.selected:"选用 "+r.selected;
+function routeCard(r,scope,compare=null,back=null){
+ const row=el("div",undefined,"route-row"),info=el("div"),labels=el("div",undefined,"flex");
+ const name=routeName(r),tier=tiers[strategy[r.asset]?.tier];
+ const person=el("b",name);person.title=r.asset;labels.append(person);
+ if(tier)labels.append(el("small",tier));
+ const status=routeStatus(r);
+ labels.append(el("span","目标 "+r.target+" → "+status,"route-pick "+r.state));
+ if(compare){
+  const other=compare.find(x=>x.asset===r.asset);
+  if(!other)labels.append(el("small","本镜未出场"));
+  else if(other.target!==r.target||other.selected!==r.selected)
+   labels.append(el("small","本镜目标 "+other.target+" → "+routeStatus(other),"route-change"))
+ }
+ info.append(labels,el("p",r.reason));
+ if(r.detail)info.append(el("p",r.detail,r.state==="blocked"?"bad":""));
+ if(r.src&&r.selected&&r.state!=="blocked"){
+  const title=scope+" · "+name+" · "+r.selected+" "+boardNames[r.selected];
+  const preview=btn("",()=>{
+   const scroll=modal.scrollTop;
+   openBox(title);
+   if(back)details.append(btn("← 返回选板预案",()=>{back();modal.scrollTop=scroll},"thin"));
+   const anchor=sourceLink(r.src,title,"查看原尺寸 ↗");anchor.className="pack-preview";
+   details.append(anchor,el("p",r.asset+" · "+r.reason),el("p",r.detail,"caption"));
+   const actor=cast.find(b=>b.asset===r.asset);
+   if(actor)details.append(btn("查看角色制板档案",()=>showBoards(actor,false,{G:"original",H:"anchor",I:"hybrid"}[r.selected]),"thin"))
+  });
+  preview.setAttribute("aria-label","放大 "+title);
+  const img=el("img");img.alt="";img.loading="lazy";img.src=r.src;preview.append(img);row.append(preview)
+ }else if(r.state==="pinned")row.append(el("span","已锁定","absent"));
+ else row.append(el("span","待补","absent bad"));
+ row.append(info);
+ return row
+}
+function routePanel(shot){
+ const id=showSegment?shot.seg:shot.id;
+ $("routeShot").textContent="本镜 "+shot.id;
+ $("routeSegment").textContent="本段 "+shot.seg;
+ $("routeShot").setAttribute("aria-pressed",String(!showSegment));
+ $("routeSegment").setAttribute("aria-pressed",String(showSegment));
+ const here=routing.shots[shot.id]||[],merged=routing.segments[shot.seg]||[];
+ const list=showSegment?merged:here;
+ $("routeRows").replaceChildren(...list.map(r=>routeCard(r,id,showSegment?here:null)));
+ if(!list.length)$("routeRows").append(el("small",id+" 没有角色板需求。"));
+ if(!showSegment){
+  const changes=here.flatMap(r=>{
+   const group=merged.find(x=>x.asset===r.asset);
+   return group&&(group.target!==r.target||group.selected!==r.selected)?
+    [routeName(r)+" 目标 "+group.target+" → "+routeStatus(group)]:[]
+  });
+  if(changes.length)$("routeRows").append(el("small",shot.seg+" 合并后："+changes.join("；"),"route-change"))
+ }
+}
+
+function routeOverview(scope="shots",asset="",filter="",position=""){
+ openBox("自动选板 · "+data.ep+" 预案");
+ const byShot=scope==="shots",stats=routing.summary;
+ const resources=byShot?stats.shotSelections:stats.segmentSelections;
+ const counts=el("div",undefined,"route-stats");
+ for(const [group,text] of Object.entries(boardNames)){
+  const cell=el("span");
+  cell.append(el("b",group+" · "+text),el("small",boardDescriptions[group]),
+   el("small","目标 "+stats[scope][group]+"　实选 "+resources[group]));
+  counts.append(cell)
+ }
+ const menu=el("div",undefined,"tools route-filters"),list=el("div",undefined,"route-entries");
+ const tally=el("small");tally.setAttribute("role","status");
+ const rows=byShot?items:groups;
+ const all=rows.flatMap(row=>routing[scope][row.id]||[]);
+ const labels=new Map(all.map(r=>[r.asset,routeName(r)]));
+ if(asset&&!labels.has(asset))labels.set(asset,routeName({asset}));
+ const rerender=()=>routeOverview(scope,asset,filter,position);
+ function select(label,pairs,value,change){
+  const select=el("select");select.setAttribute("aria-label",label);
+  for(const [val,text] of pairs)select.append(new Option(text,val));
+  select.value=value;select.onchange=()=>change(select.value);menu.append(select)
+ }
+ select("选板范围",[["shots","逐镜"],["segments","合段"]],scope,value=>routeOverview(value,asset,filter));
+ select(byShot?"筛选镜号":"筛选段号",[["",byShot?"全部镜头":"全部段落"],...rows.map(({id})=>[id,id])],
+        position,value=>{position=value;drawList()});
+ select("筛选角色",[["","所有角色"],...[...labels].map(([key,text])=>[key,text+" · "+key.split("-").at(-1)])],asset,value=>{asset=value;drawList()});
+ select("筛选方案",[["","全部方案"],["blocked","待补"],["reuse","复用库存"],["pinned","保留单图"],
+  ...Object.keys(boardNames).map(g=>["target"+g,"目标 "+g]),
+  ...Object.keys(boardNames).map(g=>["selected"+g,"实选 "+g])],filter,value=>{filter=value;drawList()});
+ menu.append(tally);
+ function drawList(){
+  list.replaceChildren();
+  let total=0;
+  for(const row of rows){
+   if(position&&row.id!==position)continue;
+   const selected=(routing[scope][row.id]||[]).filter(r=>(!asset||r.asset===asset)
+    &&(!filter||filter===r.state||filter==="target"+r.target||filter==="selected"+r.selected));
+   if(!selected.length)continue;
+   const section=el("section"),head=el("div",undefined,"row"),cards=el("div",undefined,"route-list");
+   total+=selected.length;
+   const offset=byShot?items.indexOf(row):items.findIndex(s=>s.seg===row.id);
+   const name=byShot?row.seg+" / "+row.id+" · "+row.focus:row.id+" · "+data.beats[row.id];
+   head.append(el("b",name),btn("定位 "+row.id+" ↗",()=>{
+    showSegment=!byShot;jump(offset);routePanel(items[offset]);
+    $("routePanel").scrollIntoView({block:"nearest"})
+   },"thin"));
+   for(const r of selected)cards.append(routeCard(r,row.id,null,rerender));
+   section.append(head,cards);list.append(section)
+  }
+  tally.textContent=list.childElementCount+(byShot?" 镜":" 段")+" · "+total+" 项";
+  if(!total)list.append(el("p","没有符合筛选条件的选板项。","caption"))
+ }
+ const gaps=byShot?stats.blocked:all.filter(r=>r.state==="blocked").length;
+ const reused=byShot?stats.reuse:all.filter(r=>r.state==="reuse").length;
+ const pinned=all.filter(r=>r.state==="pinned").length;
+ const bar=el("div",undefined,"tools");
+ bar.append(el("small","全集按角色出场计，不是生图张数。"),
+  btn("复用 "+reused,()=>routeOverview(scope,"","reuse"),"thin"),
+  btn("待补 "+gaps,()=>routeOverview(scope,"","blocked"),"thin"));
+ if(pinned)bar.append(btn("保留单图 "+pinned,()=>routeOverview(scope,"","pinned"),"thin"));
+ if(Object.keys(strategy).length)bar.append(btn("制板分级 ↗",strategyList,"thin"));
+ details.append(el("p","按角色与镜头需求选板。目标是推荐方案，实选是本地可用板。不改原始图位，不自动补图或提交。","caption"),counts,bar,menu,list);
+ drawList()
+}
+if(routing){
+ $("routing").hidden=$("routePanel").hidden=false;
+ $("routing").onclick=$("routeAll").onclick=()=>routeOverview(showSegment?"segments":"shots");
+ $("routeShot").onclick=()=>{showSegment=false;routePanel(items[index])};
+ $("routeSegment").onclick=()=>{showSegment=true;routePanel(items[index])}
+}
+function strategyList(){
+ openBox("角色制板 · 分级与方法");
+ if(routing)details.append(btn("全集自动选板 ↗",()=>routeOverview(),"thin"),el("small"," 仅按现有板规划，不自动补图或提交。"));
+ const list=el("div",undefined,"list");
+ for(const row of cast){
+  const plan=strategy[row.asset];if(!plan)continue;
+  const button=btn("",()=>showBoards(row));
+  const modes=[row.src&&"原拼版",plan.anchor&&"单次有锚",plan.hybrid&&boardModes.hybrid,plan.text&&"纯卡选角"].filter(Boolean);
+  button.append(el("b",images[row.asset].name+" · "+tiers[plan.tier]),el("p",plan.method+"。"+plan.reason),
+                el("small",modes.length?"查看："+modes.join(" / ")+" ↗":"仅有制板计划"));
+  list.append(button)
+ }
+ details.append(list)
+}
+function showBoards(board=cast[0],compare=false,choice="original"){
+ const id=board.asset,v=images[id],old=standardFor(id),plan=strategy[id];
+ if(!plan?.[choice])choice=board.src?"original":plan?.anchor?"anchor":plan?.hybrid?"hybrid":"text";
+ const selected=choice==="original"?board:plan?.[choice];
+ openBox("角色设定板 · "+v.name);
+ const tabs=el("div",undefined,"cast-tabs");tabs.setAttribute("aria-label","切换角色");
+ for(const row of cast){
+  const b=btn("",()=>showBoards(row,compare,choice));
+  const thumb=row.sources?.find(x=>x.view==="face")?.src||images[row.asset].src;
+  if(thumb){const portrait=el("img");portrait.src=thumb;portrait.alt="";b.append(portrait)}
+  b.append(el("span",images[row.asset].name));
+  if(strategy[row.asset])b.title=tiers[strategy[row.asset].tier];
+  b.setAttribute("aria-pressed",String(row===board));tabs.append(b)
+ }
+ details.append(tabs);
+ if(plan){
+  const policy=el("section",undefined,"strategy");
+  const heading=el("div",undefined,"tools");
+  heading.append(el("b",tiers[plan.tier]),el("span",plan.method),btn("全部分级",strategyList,"thin"));
+  if(routing)heading.append(btn("本角色自动选板",()=>routeOverview("shots",id),"thin"));
+  if(id==="CHAR-001-L01")for(const sid of Object.keys(closeups))
+   heading.append(btn(sid+" 近景对照",()=>reviewCloseup(sid),"thin"));
+  policy.append(heading,el("p",plan.reason));
+  const supplements=el("div",undefined,"tools");
+  if(!plan.supplements.length)supplements.append(el("small","本集按整板复核即可"));
+  for(const view of plan.supplements){
+   supplements.append(el("small","按镜复核 · "+boardAngles[view]));
+   for(const shot of plan.needs?.[view]||[]){
+    const offset=items.findIndex(x=>x.id===shot);
+    if(offset>=0)supplements.append(btn(shot+" ↗",()=>jump(offset),"thin"))
+   }
+  }
+  policy.append(supplements);
+  details.append(policy);
+  if(plan.anchor||plan.text||plan.hybrid){
+   const options=el("div",undefined,"tools board-switch");
+   for(const [mode,title] of Object.entries(boardModes)){
+    if(mode==="original"?!board.src:!plan[mode])continue;
+    const b=btn(title,()=>showBoards(board,compare,mode));
+    b.setAttribute("aria-pressed",String(choice===mode));options.append(b)
+   }
+   details.append(options)
+  }
+ }
+ if(!selected){
+  details.append(el("p","当前只有制板计划，暂无角色板或试验样图。","caption"));return
+ }
+ const bar=el("div",undefined,"row"),actions=el("div",undefined,"tools");
+ const compareBoard=selected!==board&&!!board.src,reference=compareBoard?board:old;
+ if(reference){
+  const toggle=btn((compare?"收起":"对比")+(compareBoard?"原四格":"标准版"),()=>showBoards(board,!compare,choice),"thin");
+  toggle.setAttribute("aria-pressed",String(compare));actions.append(toggle)
+ }
+ const download=el("a",selected===board?"下载设定板 ↓":"下载样板 ↓");download.href=selected.src;download.download=selected.src.split("/").pop();
+ actions.append(download);bar.append(el("small",id+" · "+selected.size.join(" × ")),actions);
+ const stage=el("div",undefined,"board-stage"+(compare&&reference?" side-by-side":""));
+ const title=selected===board?"四格设定板":boardModes[choice]+" · 试验样板";
+ const main=sourceLink(selected.src,v.name+" · "+(selected===board?boardCaption(board):title),title+" · 放大 ↗");
+ main.className="pack-preview";stage.append(main);
+ if(compare&&reference){
+  const label=compareBoard?"原四格拼版":"原标准版 · "+reference.sources.length+" 视角";
+  const other=sourceLink(reference.src,v.name+" · "+label,label+" ↗");
+  other.className="pack-preview";stage.append(other)
+ }
+ details.append(bar,stage);
+ if(selected===board){
+  const originals=el("div",undefined,"origin board-sources");
+  for(const row of board.sources){
+   originals.append(sourceLink(row.src,v.name+" · "+boardAngles[row.view],boardAngles[row.view]+" ↗"))
+  }
+  details.append(originals,el("p","上方四格均可打开原图。人脸用独立特写，其余三张看全身；侧向以人物本人为准。","caption"))
+ }else{
+  const note=choice==="hybrid"?"I 组沿用 H 的正面、侧面和背面全身，仅将第一格换成独立高清特写。无需先做 G 板，整板只占一张参考图。":
+   choice==="text"?"仅按角色卡试选，未绑定定妆图，不作为 H 组输入。":"参考已定妆的正面图，一次生成整板。仅供试验，不替换正式角色。";
+  const warning=el("div",undefined,"strategy");
+  warning.append(el("span",note));
+  if(selected.status)warning.append(el("p","审片："+selected.status));
+  details.append(warning)
+ }
+ if(firstBlocking)details.append(el("p","C / F 方案使用原标准版。这里切换的是预览，不会替换历史实片的输入图。","caption"));
+ for(const [sid,row] of Object.entries(blocking))if(row.boardRefs?.includes(board.src)){
+  details.append(boardInputs(sid));
+  if(row.anchorRefs)details.append(boardInputs(sid,"H"))
+ }
+}
+if(cast.length){
+ $("boards").hidden=false;
+ if(boards.length)$("modePack").hidden=false;else $("boards").textContent="角色制板";
+ $("boards").onclick=()=>boards.length?showBoards(cast.find(b=>Object.hasOwn(items[index].people,b.asset))):strategyList()
+}
+function sheetGallery(filter=""){
+ openBox("自动拼版 · "+sheets.length+" 张");
+ const tabs=el("div",undefined,"tools"),grid=el("div",undefined,"gallery packs");
+ for(const [kind,title] of Object.entries({"":"全部",...kinds})){
+  const n=sheets.filter(x=>!kind||x.kind===kind).length;if(!n)continue;
+  const b=btn(title+" "+n,()=>sheetGallery(kind));b.setAttribute("aria-pressed",String(kind===filter));tabs.append(b)
+ }
+ for(const sheet of sheets.filter(x=>!filter||x.kind===filter)){
+  const v=images[sheet.asset],b=btn("",()=>sheetPreview(sheet,filter)),img=el("img");
+  img.loading="lazy";img.src=sheet.src;img.alt=v.name+" "+formats(sheet);
+  b.append(img,el("b",v.name),el("small",formats(sheet)),el("small",sheet.size.join(" × ")));grid.append(b)
+ }
+ const n=new Set(sheets.map(s=>s.asset)).size,total=new Set(Object.values(images).map(x=>x.asset)).size;
+ details.append(el("p",n+" 项素材可拼，另 "+(total-n)+" 项未拼。每张只含同一主体的已有视角，不补画缺角。点缩略图可换版或追溯原图。","caption"),tabs,grid)
+}
+function sheetPreview(sheet,filter=""){
+ const id=sheet.asset,v=images[id];openBox(v.name+" · 自动拼版");
+ const tools=el("div",undefined,"tools");
+ tools.append(btn("← 拼版图册",()=>sheetGallery(filter),"thin"));
+ if(boardFor(id))tools.append(btn("对比四格板",()=>showBoards(boardFor(id),true),"thin"));
+ for(const s of sheetsFor(id)){
+  const b=btn(formats(s),()=>sheetPreview(s,filter));b.setAttribute("aria-pressed",String(s===sheet));tools.append(b)
+ }
+ const a=sourceLink(sheet.src,"原尺寸查看 "+v.name+" "+formats(sheet));a.className="pack-preview";
+ const description=sheet.sources.map(k=>images[k].angle).join(" / ")+(sheet.kind==="pro"?" ＋ 脸和服装局部":"");
+ const links=el("div",undefined,"tools origin");
+ for(const key of sheet.sources)links.append(sourceLink(images[key].src,label(key),images[key].angle+" ↗"));
+ const missing=Object.values(images).filter(x=>x.asset===id&&!x.src).map(x=>x.angle);
+ const download=el("a","下载此版 ↓");download.href=sheet.src;download.download=sheet.src.split("/").pop();
+ const meta=el("div",undefined,"row");meta.append(el("b",description),el("small",sheet.size.join(" × ")+" · 点击放大"),download);
+ const nav=el("div",undefined,"tools");
+ nav.append(btn("查看四面与用镜",()=>four(id),"thin"));
+ for(const g of groups.filter(g=>g.refs.some(k=>images[k].asset===id))){
+  nav.append(btn(g.id,()=>{mode="pack";jump(items.findIndex(s=>s.seg===g.id));assets()},"thin"))
+ }
+ details.append(tools,a,meta,links,nav);
+ if(missing.length)details.append(el("p","素材尚缺："+missing.join("、")+"。这些角度没有被写入拼版。","caption"))
+}
+if(sheets.length){
+ $("sheets").hidden=$("modePack").hidden=false;$("sheets").textContent="自动拼版 "+sheets.length;
+ $("sheets").onclick=()=>sheetGallery()
+}
+function four(id,fromGallery=false){
+ const v=images[id];openBox(v.name+" · 视角档案");
+ const bar=el("div",undefined,"tools");
+ if(fromGallery)bar.append(btn("← 补角图册",gallery,"thin"));
+ if(boardFor(v.asset))bar.append(btn("四格角色板",()=>showBoards(boardFor(v.asset)),"thin"));
+ for(const sheet of sheetsFor(v.asset))bar.append(btn(formats(sheet)+" ↗",()=>sheetPreview(sheet),"thin"));
+ if(v.local)bar.append(el("small","仅供本地审片，未登记。点图查看原尺寸。","local"));
+ details.append(bar);
+ const quad=el("div",undefined,"quad");
+ for(let [k,a] of Object.entries(images)){
+ if(a.asset!==v.asset)continue;
+ const unit=el("div",undefined,k===id?"used":"");unit.append(el("b",a.angle+" · "+state(k),statusClass(k)));
+ const fig=el("figure");
+ if(a.src){const image=el("img");image.src=a.src;image.alt=a.name+a.angle;const z=el("a");z.href=a.src;z.target="_blank";z.rel="noopener";z.append(image);fig.append(z)}
+ else fig.append(el("small","待补 · "+a.angle));
+ unit.append(fig,el("p",a.size),el("p",a.hint));
+ for(let problem of a.issues)unit.append(el("p",problem,"bad"));
+ const uses=byAngle[k];
+ if(uses){
+  const places=el("div",undefined,"tools");
+  for(const ref of uses.shots)places.append(btn(compact(ref),()=>{mode="shot";jump(items.findIndex(s=>s.id===compact(ref)))},"thin"));
+  for(const ref of uses.segments)places.append(btn(compact(ref),()=>{mode="seg";jump(items.findIndex(s=>s.seg===compact(ref)))},"thin"));
+  unit.append(places)
+ }
+ quad.append(unit)}
+ details.append(quad);
+}
+function assets(){
+ const s=items[index], isShot=mode==="shot",packed=mode==="pack", set=isShot?s.refs:groups.find(g=>g.id===s.seg).refs;
+ $("modeShot").setAttribute("aria-pressed",String(isShot));$("modeSeg").setAttribute("aria-pressed",String(mode==="seg"));
+ $("modePack").setAttribute("aria-pressed",String(packed));
+ $("refs").replaceChildren();
+ let count=0;
+ for(let id of set){
+ const v=images[id],sheet=packed&&previewFor(v.asset);
+ if(sheet){
+  count++;
+  const portrait=sheet.kind==="portrait4";
+  const b=btn("",()=>portrait?showBoards(sheet):sheetPreview(sheet),"ref"),img=el("img",undefined,"packed"),text=el("div");
+  img.src=sheet.src;img.alt=v.name+" 拼版";
+  const angles=portrait?boardCaption(sheet):sheet.sources.map(k=>images[k].angle).join(" / ");
+  text.append(el("strong",v.name+" · "+(portrait?"四格角色板":sheet.sources.length+" 视角")),el("small",angles,"local"));
+  b.append(img,text,el("i","↗","arrow"));$("refs").append(b);continue
+ }
+ const src=v.src||images[v.asset]?.src,b=btn("",()=>four(id),"ref");
+ if(src){let img=el("img");img.src=src;img.alt=v.name;if(v.type==="looks")img.className="portrait";const holder=el("span",undefined,"holder");holder.append(img);if(!v.src){img.classList.add("source");holder.append(el("small","主图"))}b.append(holder)}
+ else b.append(el("span","—","blank"));
+ let text=el("div");text.append(el("strong",v.name+" · "+v.angle),el("small",(packed?"未拼 · ":"")+state(id)+(!v.src&&src?" · 仅主图对照":""),statusClass(id)));
+ b.append(text,el("i","↗","arrow"));$("refs").append(b)
+ }
+ $("assetSummary").textContent=packed?s.seg+" · "+set.length+" 图位中有 "+count+" 张拼版。此处为预览，实测输入以对照片下方为准。":(isShot?s.id:s.seg)+" · "+coverage(set)+"。点开核对四面。"
+}
+$("modeShot").onclick=()=>{mode="shot";assets()};$("modeSeg").onclick=()=>{mode="seg";assets()};
+$("modePack").onclick=()=>{mode="pack";assets()};
+function boardInputs(sid,kind="G"){
+ const isH=kind==="H",row=blocking[sid],paths=isH?row.anchorRefs:row.boardRefs,group=groups.find(g=>g.id===sid);
+ const variant=trials[sid].variants.find(v=>v.id===kind);
+ const pane=el("details",undefined,"board-inputs"),refs=el("div",undefined,"variant-refs");
+ pane.dataset.variant=kind;
+ const status=variant?" · "+variant.clips.length+" 条实片":" · 计划，未测";
+ pane.append(el("summary",sid+" · "+kind+" 组 6 张输入图"+status));
+ paths.forEach((src,j)=>{
+  const caption=j===4?"带人构图板":images[group.refs[j]].name;
+  const changed=isH&&src!==row.boardRefs[j];
+  const a=sourceLink(src,"图"+(j+1)+" · "+caption+(changed?" · 有锚直出":""),"图"+(j+1)+" "+caption);
+  if(changed)a.classList.add("changed");refs.append(a)
+ });
+ const tip=isH?"仅将 G 的图 1、4 换成单次有锚直出板（金框）。纯卡选角不参与；非生产配置。":"图 1–4 各用一张四格板，图 5 参考整段走位，图 6 沿用 C 组道具。点图放大。";
+ pane.append(refs,el("p",tip,"caption"));
+ if(isH&&variant){
+  for(const clip of variant.clips)pane.append(el("p",clip.note||"H"+clip.round,"caption"))
+ }
+ return pane
+}
+function showBlocking(sid,shotId){
+ const {frames,board,summary,boardRefs,anchorRefs}=blocking[sid],{variants}=trials[sid];
+ const frame=frames.find(x=>x.shot===shotId)||frames[0],shot=items.find(x=>x.id===frame.shot);
+ const c=variants.find(v=>v.id==="C"),f=variants.find(v=>v.id==="F"),g=variants.find(v=>v.id==="G"),h=variants.find(v=>v.id==="H");
+ openBox(sid+" · 三层构图");
+ const tabs=el("div",undefined,"tools");
+ for(const row of frames){
+  const s=items.find(x=>x.id===row.shot),b=btn(s.id+" · "+s.focus,()=>showBlocking(sid,s.id));
+  b.setAttribute("aria-pressed",String(row===frame));tabs.append(b)
+ }
+ const boardLink=el("a","查看整段构图板 ↗");boardLink.href=board;boardLink.target="_blank";boardLink.rel="noopener";
+ tabs.append(boardLink);
+ const grid=el("div",undefined,"layers");
+ function layer(title){
+  const pane=el("section",undefined,"layer");pane.append(el("h3",title));grid.append(pane);return pane
+ }
+ const people=el("div",undefined,"portraits");
+ for(const id of frame.people){
+  const ref=previewFor(id);
+  people.append(sourceLink(ref.src,images[id].name+" · "+formats(ref),images[id].name+" ↗"))
+ }
+ const usingBoards=frame.people.some(id=>boardFor(id));
+ layer(usingBoards?"01　角色设定板":"01　人物拼版").append(people);
+ layer("02　空场景").append(sourceLink(images[frame.scene].src,label(frame.scene),label(frame.scene)+" ↗"));
+ layer("03　带人构图").append(sourceLink(frame.src,shot.id+" 带人构图",shot.id+" · "+shot.size+" · "+shot.move+" ↗"));
+ const info=el("div",undefined,"block-info");
+ for(const [name,value] of [["走位",shot.cue],["核对",shot.keep],["构图",frame.note]]){
+  if(!value)continue;
+  const row=el("div",undefined,"field");row.append(el("span",name),el("p",value));info.append(row)
+ }
+ const links=el("div",undefined,"tools block-actions");
+ links.append(btn("定位 "+shot.id,()=>jump(items.indexOf(shot)),"thin"));
+ for(const id of frame.props){
+  const ref=shot.refs.find(k=>images[k].asset===id&&images[k].src)||id;
+  const a=el("a",images[id].name+" ↗");a.href=images[ref].src;a.target="_blank";a.rel="noopener";links.append(a)
+ }
+ const tests=el("div",undefined,"tools block-actions");
+ tests.append(el("b",f?"F 组 · "+f.clips.length+" 条实片":"F 组 · 未测",f?"ok":"bad"));
+ if(h){
+  const prev=g?"G":f?"F":"C";
+  tests.append(btn(prev+" / H 同步对照",()=>compareTakes(sid,false,shot.id,[prev,"H"]),"primary"));
+  for(const clip of h.clips){
+   if(!clip.src){tests.append(el("small","H"+clip.round+" 本机缺片"));continue}
+   const a=el("a","H"+clip.round+" 单独播放 ↗");a.href=clip.src;a.target="_blank";a.rel="noopener";tests.append(a)
+  }
+ }
+ if(g)tests.append(btn((f?"F":"C")+" / G 同步对照",()=>compareTakes(sid,false,shot.id,[f?"F":"C","G"]),h?"thin":"primary"));
+ if(f)tests.append(btn("C / F 同步对照",()=>compareTakes(sid,false,shot.id,["C","F"]),g?"thin":"primary"));
+ if([1,2].every(n=>c.clips.some(x=>x.round===n)))tests.append(btn("对照 C1 / C2",()=>compareTakes(sid,true,shot.id)));
+ for(const clip of c.clips){
+  const text="C"+clip.round;
+  if(!clip.src){tests.append(el("small",text+" 本机缺片"));continue}
+  const a=el("a",text+" 单独播放 ↗");a.href=clip.src;a.target="_blank";a.rel="noopener";tests.append(a)
+ }
+ const guide=usingBoards?"第一栏优先预览四格板，C / F 使用原标准版。第三栏为走位示意，非视频抽帧。":"前两层是人物与环境参考，第三层是走位示意，不是视频抽帧。";
+ details.append(tabs,el("p","点图放大。"+guide,"caption"),grid,info,links,tests);
+ if(boardRefs)details.append(boardInputs(sid));
+ if(anchorRefs)details.append(boardInputs(sid,"H"));
+ if(summary)details.append(el("p",(boardRefs?"F 方案："+summary:summary),"caption"));
+ if(!f&&!g&&!h)details.append(el("p","目前仅展示构图参考和已有 C 组样本，尚不能据此判断视频效果。","caption"))
+}
+const firstBlocking=Object.keys(blocking)[0];
+if(firstBlocking){
+ $("blocking").hidden=false;
+ $("blocking").onclick=()=>showBlocking(blocking[items[index].seg]?items[index].seg:firstBlocking,items[index].id)
+}
+// 新片与原片仅在打开对照时加载，播放头按秒对齐，不压缩稍长的生成尾帧。
+function compareTakes(sid,baselineOnly=false,firstShot=null,preferred=null){
+ const closeup=closeups[sid],trial=closeup||trials[sid],{variants,original}=trial;
+ const subject=closeup?items.find(s=>s.id===sid):groups.find(g=>g.id===sid);
+ const seconds=closeup?trial.duration:subject.seconds;
+ const hybrid=closeup&&variants.some(v=>v.id==="I");
+ preferred??=closeup?["G",hybrid?"I":"H"]:trial.preferred;
+ openBox(sid+(closeup?" · 近景对照":" · 实片对照"));
+ const choices=variants.flatMap(v=>v.clips.length?v.clips.map(c=>({...c,v})):[{v}]);
+ if(original)choices.push({v:{title:"原片",id:"原",refs:[]},src:original,note:"历史交付片，不计入本轮样本。"});
+ const n=variants.reduce((sum,v)=>sum+v.clips.length,0),pair=el("div",undefined,"pair");
+ const target=el("aside",undefined,"take target-still"),stills=blocking[sid]?.frames;
+ const shots=closeup?[]:items.filter(s=>s.seg===sid);
+ function shotAt(sec){
+  return shots.find(s=>shots[0].start+sec<s.start+s.sec)||shots[shots.length-1]
+ }
+ function updateTarget(){
+  if(!stills||target.hidden)return;
+  const current=shotAt(t);
+  if(target.dataset.shot===current.id)return;
+  const row=stills.find(x=>x.shot===current.id);
+  if(!row)return;
+  target.dataset.shot=current.id;
+  target.replaceChildren(el("strong",row.shot+" · 目标静帧"),sourceLink(row.src,row.shot+" 构图，非视频"),
+   el("p",row.note),el("p","按计划切镜，不是视频抽帧。实际切点可能稍晚。","caption"));
+ }
+ const missing=choices.filter(c=>c.round&&!c.src).length;
+ const count=el("p",closeup?subject.focus+" · 计划 "+seconds+" 秒 · 各 1 条试片，按实片时长原速同步，默认静音。":
+  variants.length+" 组 · 本机 "+(n-missing)+"/"+n+" 条测试片 · 计划时长 "+seconds+" 秒 / 条。左右独立选片，按实际秒数同步，金框标出不同的输入图。","caption");
+ const controls=el("div",undefined,"tools transport"),slider=el("input",undefined,"take-meter"),clock=el("small");
+ const error=el("p",undefined,"bad");error.setAttribute("role","status");
+ const run=btn("同步播放",toggle,"primary"),speed=el("select");
+ speed.setAttribute("aria-label","对照速度");
+ for(const x of [1,.5,.25])speed.add(new Option(x+" ×",x));
+ slider.type="range";slider.min=0;slider.step=.01;slider.setAttribute("aria-label","对照秒数");
+ const title=(c)=>closeup?c.v.id+c.round+" · "+c.v.title:
+  c.v.id==="原"?"原片 · 历史版":c.v.id+" · "+c.v.title+(c.round?" / 第"+c.round+"轮"+(c.src?"":" · 缺文件"):" / 暂无片");
+ const playable=v=>v.clips.some(c=>c.src);
+ const available=[...variants.filter(playable),...variants.filter(v=>!playable(v))];
+ const sides=["左","右"].map((label,i)=>{
+  const card=el("div",undefined,"take"),sel=el("select"),body=el("div");
+  sel.setAttribute("aria-label",label+"侧对照片");
+  choices.forEach((c,j)=>sel.add(new Option(title(c),String(j))));
+  const fallback=available[i]||available[0];
+  const id=preferred[i]||fallback.id;
+  sel.selectedIndex=baselineOnly?choices.findIndex(c=>c.v.id==="C"&&c.round===i+1):
+   choices.findIndex(c=>c.v.id===id&&(c.src||!playable(c.v)));
+  sel.onchange=refresh;
+  const heading=closeup?el("strong","","take-title"):sel;
+  card.append(heading,body);
+  pair.append(card);return {sel,body,heading}
+ });
+ const players=()=>sides.map(s=>s.video).filter(Boolean);
+ let active=false,frame=0,t=0,limit=seconds,session=0;
+ function showTime(next){
+  t=Math.min(limit,Math.max(0,next));slider.value=t;clock.textContent=t.toFixed(2)+" / "+limit.toFixed(2)+" s";updateTarget()
+ }
+ function pause(){
+  active=false;session++;cancelAnimationFrame(frame);frame=0;players().forEach(v=>v.pause());
+  run.textContent="同步播放"
+ }
+ function align(next){
+  pause();showTime(next);
+  for(const v of players())if(v.readyState)v.currentTime=Math.min(t,v.duration)
+ }
+ function readyToPlay(){
+  const videos=players(),ready=videos.length>0&&videos.every(v=>Number.isFinite(v.duration)&&v.duration>0&&!v.error);
+  // 换组时新片尚未读到实际时长；不要把已定位的尾帧截回计划时长。
+  limit=ready?Math.max(...videos.map(v=>v.duration)):Math.max(seconds,t);
+  slider.max=limit;run.disabled=slider.disabled=!ready;showTime(t)
+ }
+ function tick(){
+  if(!active)return;
+  const running=players().filter(v=>!v.ended);
+  if(!running.length){pause();showTime(limit);return}
+  const [lead,...others]=running;showTime(lead.currentTime);
+  for(const v of others)if(!v.seeking&&Math.abs(v.currentTime-t)>.12)v.currentTime=Math.min(t,v.duration);
+  frame=requestAnimationFrame(tick)
+ }
+ async function toggle(){
+  if(active){pause();return}
+  if(t>=limit-.02)align(0);
+  const current=session;
+  active=true;run.textContent="同步暂停";
+  try{
+   await Promise.all(players().filter(v=>v.duration>t).map(v=>v.play()));
+   if(current===session)tick()
+  }catch(e){if(current===session){pause();error.textContent="同步播放失败，请点原片链接独立播放。"}}
+ }
+ function release(){
+  pause();for(const v of players()){
+   v.onloadedmetadata=v.onerror=null;v.removeAttribute("src");v.load()
+  }
+ }
+ function refresh(keepPosition=false){
+  release();if(keepPosition!==true)t=0;error.textContent="";
+  const picks=sides.map(side=>choices[side.sel.selectedIndex]);
+  sides.forEach((side,i)=>{
+   const {v,src,note}=picks[i],other=picks[1-i].v.refs,body=side.body;
+   if(closeup)side.heading.textContent=title(picks[i]);
+   body.replaceChildren();side.video=null;
+   if(src){
+    const video=side.video=el("video");video.muted=video.playsInline=true;video.preload="metadata";
+    video.setAttribute("aria-label",title(picks[i]));
+    video.onloadedmetadata=()=>{
+     video.playbackRate=Number(speed.value);
+     if(t>0)video.currentTime=Math.min(t,video.duration);
+     readyToPlay()
+    };
+    video.onerror=()=>{pause();readyToPlay();error.textContent="有片段无法解码，请检查本地 MP4。"};
+    video.src=src;body.append(video);
+    const open=el("a","单独播放 · 含声音 ↗");open.href=src;open.target="_blank";open.rel="noopener";body.append(open)
+   }else body.append(el("div",picks[i].round?"本机缺少 MP4":"暂无测试片","waiting"));
+   if(note&&(!closeup||note!==v.title))body.append(el("p",note));
+   if(v.note)body.append(el("p",v.note,"ok"));
+   const refs=el("div",undefined,"variant-refs");
+   v.refs.forEach((path,j)=>{
+    const sheet=sheets.find(s=>s.src===path)||boards.find(b=>b.src===path),asset=images[subject.refs[j]];
+    const name=path===strategy[asset.asset]?.hybrid?.src?"独立特写混合板":
+     path===blocking[sid]?.board?"带人构图板":path===strategy[asset.asset]?.anchor?.src?"单次有锚直出板":
+     sheet?formats(sheet):Object.values(images).find(x=>x.src===path)?.angle||asset.angle;
+    const link=sourceLink(path,"图"+(j+1)+" · "+asset.name+" · "+name,"图"+(j+1));
+    if(other[j]&&other[j]!==path)link.className="changed";refs.append(link)
+   });
+   body.append(refs)
+  });
+  readyToPlay()
+ }
+ slider.oninput=()=>align(Number(slider.value));
+ speed.onchange=()=>players().forEach(v=>v.playbackRate=Number(speed.value));
+ const rewind=btn("回到开头",()=>align(0),"thin");
+ controls.append(run,rewind,speed,slider,clock);
+ const jumps=el("div",undefined,"tools");
+ if(closeup){
+  pair.classList.add("closeup");
+  for(const id of Object.keys(closeups)){
+   const b=btn(id+" · "+closeups[id].duration+"s",()=>reviewCloseup(id),"thin");
+   b.setAttribute("aria-pressed",String(id===sid));jumps.append(b)
+  }
+  jumps.append(btn("镜中",()=>align(limit/2),"thin"),btn("收尾",()=>align(limit-.25),"thin"))
+ }
+ if(stills){
+  pair.append(target);
+  const toggleStill=btn("",()=>showStill(target.hidden),"thin");
+  function showStill(on){
+   target.hidden=!on;pair.classList.toggle("with-target",on);
+   toggleStill.setAttribute("aria-pressed",String(on));
+   toggleStill.textContent=on?"收起目标静帧":"并排看目标静帧";updateTarget()
+  }
+  showStill(!!firstShot);
+  jumps.append(btn("三层构图",()=>showBlocking(sid,shotAt(t).id),"thin"),toggleStill)
+ }
+ if(variants.filter(v=>v.clips.some(c=>c.round===2&&c.src)).length>1){
+  for(const round of [1,2])jumps.append(btn("两侧切第"+round+"轮",()=>{
+   const time=t;
+   for(const s of sides){
+    const v=choices[s.sel.selectedIndex].v;
+    const pos=choices.findIndex(c=>c.v===v&&c.round===round&&c.src);
+    if(pos>=0)s.sel.selectedIndex=pos
+   }
+   refresh();align(time)
+  },"thin"))
+ }
+ let elapsed=0,startAt=0;
+ for(const shot of shots){
+  const at=elapsed+Math.min(.55,shot.sec/2);elapsed+=shot.sec;
+  if(shot.id===firstShot)startAt=at;
+  jumps.append(btn(shot.id+" · "+at.toFixed(2)+"s",()=>align(at),"thin"))
+ }
+ const list=el("div",undefined,"trial-list");
+ if(!closeup)for(const v of variants){
+  const b=btn(v.id+" · "+v.title,()=>{
+   sides[1].sel.selectedIndex=choices.findIndex(c=>c.v===v);refresh();modal.scrollTop=0
+  });
+  b.append(el("small",v.clips.length+" 条 · "+(v.note||"放到右侧")));list.append(b)
+ }
+ const boardTrial=variants.some(v=>v.id==="G"),anchorTrial=variants.some(v=>v.id==="H");
+ const shotTrial=blocking[sid]&&(anchorTrial||boardTrial||variants.some(v=>v.id==="F"));
+ if(hybrid){
+  details.append(el("p","只换图 1 阿芥。G 用独立分图拼版，H 用定装照一次出板，I 将 H 首格换成 G 的独立高清特写。点下方金框看原图。","trial-summary"));
+  const tabs=el("div",undefined,"pair-switch");
+  tabs.setAttribute("role","group");tabs.setAttribute("aria-label","切换近景对照组");
+  for(const ids of [["G","I"],["H","I"],["G","H"]]){
+   const button=btn(ids.join(" / "),()=>{
+    if(button.getAttribute("aria-pressed")==="true")return;
+    sides.forEach((side,i)=>side.sel.selectedIndex=choices.findIndex(c=>c.v.id===ids[i]));
+    for(const tab of tabs.querySelectorAll("button"))tab.setAttribute("aria-pressed",String(tab===button));
+    refresh(true)
+   },"thin");
+   button.setAttribute("aria-pressed",String(ids.every((id,i)=>preferred[i]===id)));
+   tabs.append(button)
+  }
+  tabs.append(el("small","切换时暂停，保留播放位置与倍速"));details.append(tabs)
+ }
+ else if(closeup)details.append(el("p","G1 两人均用分图拼版。H1 仅将图 1 阿芥换为正面定装作锚的一次直出板，鲁七、场景和道具不变。金框标出换图，点图可放大。","trial-summary"));
+ else if(baselineOnly)details.append(el("p","C1 / C2 · 旧方案两次实拍。目标静帧只看人物站位与机位，不计入实片评分。","trial-summary"));
+ else{
+  if(anchorTrial)details.append(el("p","H 试验：相对 G 仅图 1、4 换成单次有锚直出板，不替换正式素材。"+(boardTrial?"":"G 暂无回片，当前对照还包含其他差异。"),"trial-summary"));
+  else if(boardTrial)details.append(el("p","C / F 使用原标准版；G 使用四格角色板。F 和 G 的图 5 均为带人构图板，图 6 沿用 C 组道具。","trial-summary"));
+  else if(shotTrial&&blocking[sid].summary)details.append(el("p",blocking[sid].summary,"trial-summary"));
+  else if(boards.length&&blocking[sid])details.append(el("p","C / F 使用原标准版。","caption"));
+  if(trial.summary)details.append(el("p",(shotTrial?"原 A–E 测试："+trial.summary:trial.summary),shotTrial?"caption":"trial-summary"))
+ }
+ details.append(count,controls,error,jumps,pair);
+ if(!closeup)details.append(el("p","点击方案放入右侧。轮次按钮跳过缺片的一侧，镜号按计划时间定位。同步对照默认静音。","caption"),list);
+ const stopHidden=()=>{if(document.hidden)pause()};
+ document.addEventListener("visibilitychange",stopHidden);
+ endTrial=()=>{release();document.removeEventListener("visibilitychange",stopHidden);endTrial=()=>{}};
+ refresh();if(startAt)align(startAt)
+}
+function reviewSegment(sid){
+ mode="pack";go(items.findIndex(s=>s.seg===sid));assets();compareTakes(sid)
+}
+function reviewCloseup(sid){
+ mode="shot";go(items.findIndex(s=>s.id===sid));assets();compareTakes(sid)
+}
+if(Object.keys(closeups).length){
+ $("closeups").hidden=false;
+ $("closeups").onclick=()=>reviewCloseup(closeups[items[index].id]?items[index].id:Object.keys(closeups)[0])
+}
+if(Object.keys(trials).length){
+ const segments=Object.keys(trials);$("trials").hidden=false;
+ $("trials").textContent=(segments.length===1?segments[0]+" ":"")+"实片对照";
+ $("trials").onclick=()=>{
+  if(segments.length===1){reviewSegment(segments[0]);return}
+  openBox("实片对照 · 选择段落");
+  const list=el("div",undefined,"list");
+  for(const sid of segments)list.append(btn(sid+" · "+data.beats[sid],()=>reviewSegment(sid)));
+  details.append(list)
+ }
+}
+function recount(){
+ let count=0;for(const s of items){let marked=!!(notes[s.id]?.flag||notes[s.id]?.text?.trim());$(s.id).classList.toggle("marked",marked);if(marked)count++}
+ $("total").textContent=count;$("flag").setAttribute("aria-pressed",String(!!notes[items[index].id]?.flag));$("flag").textContent=notes[items[index].id]?.flag?"已标复查 ✓":"标记复查";
+}
+function save(toggle){
+ const s=items[index],flag=!!notes[s.id]?.flag;
+ notes[s.id]={flag:toggle?!flag:flag,text:$("note").value};recount();
+ try{localStorage.setItem(key,JSON.stringify(notes));localOK=true}catch(_){localOK=false}
+ $("memo").textContent=localOK?"已存本机":"暂存本页，请导出"
+}
+$("note").onfocus=()=>stop();$("note").oninput=()=>save(false);$("flag").onclick=()=>{stop();save(true)};
+function draw(i){
+ index=i;let s=items[i],scene=stage(s),v=images[scene];
+ for(let g of groups)$(g.id).classList.toggle("active",s.seg===g.id);
+ for(let k of items){$(k.id).classList.toggle("current",k===s);$(k.id).setAttribute("aria-current",k===s?"step":"false")}
+ $("handShot").textContent=s.id+" · "+s.focus;$("backOne").disabled=i===0;$("forwardOne").disabled=i===items.length-1;
+ if(data.cut){$("archive").hidden=false;$("archive").href=data.cut+"#t="+s.start;$("archive").textContent="打开云端原片 · "+mmss(s.start)+" ↗"}
+ $("beat").textContent=s.seg+" / "+data.beats[s.seg];
+ $("focus").textContent=s.focus;$("frameID").textContent=s.id+" · "+s.sec+"s";
+ $("tags").replaceChildren(...[v?.name||"局部镜头",s.size,s.move,mmss(s.start)+" – "+mmss(s.start+s.sec)].map(x=>el("span",x)));
+ $("scriptText").textContent=s.text;
+ if(routing)routePanel(s);
+ $("dialogue").replaceChildren();
+ for(const l of s.lines){let r=el("div",undefined,"speech");r.append(el("b",l.who),l.line);$("dialogue").append(r)}
+ $("alert").hidden=!s.risk;if(s.risk)$("alert").replaceChildren(el("b","排练"),s.risk);
+ $("cue").textContent=s.cue;$("keep").textContent=s.keep;$("angle").textContent=v?.angle||"无场景图";
+ $("blockShot").hidden=!blocking[s.seg]?.frames.some(x=>x.shot===s.id);
+ $("blockShot").onclick=()=>showBlocking(s.seg,s.id);
+ $("floor").style.display=data.map?"block":"none";if(data.map)floor(s,scene);
+ $("compare").hidden=!s.variation;
+ $("noteTitle").textContent=s.id+" · 批注";$("note").value=notes[s.id]?.text||"";$("memo").textContent=localOK?"":"暂存本页，请导出";recount();
+ $("prev").disabled=i===0;$("next").disabled=i===items.length-1;
+ $("showScene").disabled=!v;$("showScene").onclick=()=>four(scene);
+ let src=s.frame||v?.src||images[v?.asset]?.src;
+ $("preview").hidden=!src||!!fileUrl;if(src)$("preview").src=src;
+ $("preview").alt=s.frame?"首镜定帧":v?.name||"无定帧";
+ $("badge").textContent=fileUrl?"本地成片":s.frame?"首镜定帧":v?.local?"本地补角 · "+v.angle:v?.src?"场景参考图":"主图对照 · 非选定角度";
+ $("frameCaption").textContent=fileUrl?"按原镜表时间对照 · 实际剪辑可能有偏移":s.frame?"本地定帧 · 不是成片":"机位提案："+(v?.angle||"无")+" · 参考图不代表成片";
+ assets()
+}
+function update(t){
+ time=Math.min(duration,Math.max(0,t));let i=items.findIndex(s=>time<s.start+s.sec);if(i<0)i=items.length-1;
+ if(i!==index)draw(i);$("clock").textContent=mmss(time);$("seek").value=time
+}
+function seek(t){update(t);if(fileUrl&&movie.readyState)movie.currentTime=Math.min(time,movie.duration)}
+function stop(){playing=false;cancelAnimationFrame(raf);$("run").textContent="排演";movie.pause();$("play").textContent="▶ 排演"}
+function go(i){if(i<0||i>=items.length)return;stop();seek(items[i].start)}
+function loop(t){if(!playing)return;
+ update(fileUrl?movie.currentTime:time+Math.max(0,t-prevTime)/1000*Number($("speed").value));prevTime=t;
+ if(time>=duration||movie.ended&&fileUrl){stop();return}raf=requestAnimationFrame(loop)}
+async function play(){
+ if(playing){stop();return}if(time>=duration||fileUrl&&movie.ended)seek(0);
+ playing=true;$("run").textContent="暂停";$("play").textContent="Ⅱ 暂停";
+ if(fileUrl){try{await movie.play()}catch(_){stop();fail("无法播放此文件，请检查编码。");return}}
+ prevTime=performance.now();raf=requestAnimationFrame(loop)
+}
+$("play").onclick=play;$("prev").onclick=()=>go(index-1);$("next").onclick=()=>go(index+1);
+$("backOne").onclick=$("prev").onclick;$("forwardOne").onclick=$("next").onclick;$("run").onclick=play;
+$("seek").oninput=e=>{stop();seek(Number(e.target.value))};$("speed").onchange=()=>movie.playbackRate=Number($("speed").value);
+function unload(){
+ stop();if(fileUrl)URL.revokeObjectURL(fileUrl);fileUrl=null;movie.removeAttribute("src");movie.load();$("file").value="";
+ movie.hidden=$("unload").hidden=$("mute").hidden=true;fail("");draw(index)
+}
+$("unload").onclick=unload;
+$("file").onchange=()=>{
+ const f=$("file").files[0];if(!f)return;unload();fileUrl=URL.createObjectURL(f);movie.src=fileUrl;
+ movie.muted=true;$("mute").textContent="开启声音";movie.playbackRate=Number($("speed").value);
+ movie.hidden=$("unload").hidden=$("mute").hidden=false;
+ movie.onloadedmetadata=()=>{
+  if(Math.abs(movie.duration-duration)>.5)fail("本地成片 "+movie.duration.toFixed(1)+" 秒，与镜表长度不同，请核对剪辑版本。");
+  seek(time)
+ };movie.onerror=()=>{if(fileUrl){unload();fail("文件不可播放，已返回排演。")}};draw(index)
+};
+$("mute").onclick=()=>{movie.muted=!movie.muted;$("mute").textContent=movie.muted?"开启声音":"静音"};
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});
+function jump(i){modal.close();go(i);if(innerWidth<=720)$("frame").scrollIntoView({block:"start"})}
+function menu(title,rows){
+ openBox(title);const list=el("div",undefined,"list");
+ for(let [i,why] of rows){let s=items[i];const b=btn("",()=>jump(i));b.append(el("b",s.id+"　"+mmss(s.start)+"　"+s.focus),el("p",why));list.append(b)}
+ details.append(rows.length?list:el("p","还没有批注。标记复查或写下第一条意见。"))
+}
+$("nextRisk").onclick=()=>menu("排练风险 · "+issueIds.length+" 处",issueIds.map(i=>[i,items[i].risk]));
+$("pilot").onclick=()=>menu("关键镜导览 · 先看这几处",items.flatMap((s,i)=>
+ (data.map==="twin-doors"?["S01","S06","S11","S14","S21","S26","S29","S35","S36"].includes(s.id):i===0||s.risk)?[[i,s.cue+"　"+s.keep]]:[]));
+$("compare").onclick=()=>{const s=items[index];openBox(s.id+" · 同秒数对读");
+ let list=el("div",undefined,"list");
+ for(let [name,text] of [["原稿",s.variation.base],["试读稿 · 未定稿",s.variation.new]]){let r=el("article");r.append(el("b",name),el("p",text));list.append(r)}
+ details.append(list,el("p","机位与调度依据原稿。试稿不参与制作；货架方位、交接动作请按修订条复核。","caption"));
+ const a=el("a","整集匿名盲读 ↗");a.href="../../../knowledge/evaluation/v2/盲读.html";a.target="_blank";a.rel="noopener";details.append(a)
+};
+function annotated(){return items.flatMap((s,i)=>{const n=notes[s.id];return n&&(n.flag||clean(n.text))?[[i,(n.flag?"[复查] ":"")+clean(n.text)]]:[]})}
+$("allNotes").onclick=()=>menu("批注与复查",annotated());
+$("export").onclick=()=>{
+ stop();const body=annotated().map(([i,t])=>{const s=items[i];return [s.seg,s.id,mmss(s.start),s.focus,t].join(" · ")});
+ if(!body.length){fail("还没有要导出的批注。");return}
+ const a=el("a");a.href=URL.createObjectURL(new Blob([[data.title+" "+data.ep+" 导演批注 · "+data.version,...body].join("\n\n")],{type:"text/plain;charset=utf-8"}));
+ a.download=data.ep+"_导演批注.txt";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);fail("")
+};
+$("gaps").onclick=()=>{
+ openBox("补图清单 · 分段用途优先");let totals=data.meta;
+ for(const [name,ids] of [["整段选图",groups.flatMap(g=>g.refs)],["单镜与整段合并",Object.keys(byAngle)],["整套四视图",Object.keys(images)]]){
+  details.append(el("p",name+"　"+coverage(ids)+"　缺图 "+ids.filter((k,i)=>!images[k].src&&ids.indexOf(k)===i).length))
+ }
+ details.append(el("p","可看按本机图像去重；未计主图替代。正式提交仍缺 "+totals.segments.missing+" 张整段登记，单镜与整段合并缺 "+totals.total.missing+" 张登记，另有 "+totals.total.blocked+" 张登记异常。范围重叠。","caption"));
+ const list=el("div",undefined,"list");
+ let a=Object.entries(byAngle).filter(([k])=>!ready(k)).sort((a,b)=>b[1].segments.size-a[1].segments.size||b[1].shots.size-a[1].shots.size);
+ for(const [k,u] of a){let b=btn("",()=>four(k));
+ b.append(el("b",label(k)+"　"+u.segments.size+" 段 / "+u.shots.size+" 镜"),el("p",state(k)+"　"+[...u.segments,...u.shots].map(compact).join("　"),statusClass(k)));list.append(b)}
+ details.append(list)
+};
+window.addEventListener("keydown",e=>{
+ if(modal.open||e.altKey||e.metaKey||e.ctrlKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;
+ if(e.key==="ArrowRight")go(index+1);else if(e.key==="ArrowLeft")go(index-1);
+ else if(e.code==="Space"&&e.target.tagName!=="BUTTON")play();else if(e.code==="KeyN")$("note").focus();
+ else if(e.code==="KeyR"&&issueIds.length)go(issueIds.find(i=>i>index)??issueIds[0]);else return;e.preventDefault()
+});
+function navigate(){
+ const target=location.hash.slice(1);
+ if(target==="routing"&&routing){routeOverview();return}
+ if(target.startsWith("close-")&&Object.hasOwn(closeups,target.slice(6))){reviewCloseup(target.slice(6));return}
+ const shot=items.find(s=>blocking[s.seg]?.frames.some(f=>f.shot===s.id)&&
+  (target==="blocking-"+s.id||target==="match-"+s.id));
+ if(shot&&target.startsWith("match-")){
+  const trial=trials[shot.seg], c=trial.variants.find(v=>v.id==="C");
+  const onlyC=!trial.variants.some(v=>["F","G","H"].includes(v.id))&&[1,2].every(n=>c.clips.some(v=>v.round===n));
+  compareTakes(shot.seg,onlyC,shot.id)
+ }
+ else if(shot)showBlocking(shot.seg,shot.id);
+ else if(target==="blocking"&&firstBlocking)showBlocking(firstBlocking);
+ else if(target==="boards"&&cast.length)boards.length?showBoards():strategyList();
+ else if(target==="strategy"&&Object.keys(strategy).length)strategyList();
+ else if(target==="sheets"&&sheets.length)sheetGallery();
+ else if(Object.hasOwn(trials,target))reviewSegment(target);
+ else if(groups.some(g=>g.id===target))jump(items.findIndex(s=>s.seg===target));
+}
+update(0);navigate();window.addEventListener("hashchange",navigate)
+</script>
+</body>
+</html>
